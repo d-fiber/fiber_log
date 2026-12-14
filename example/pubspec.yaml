@@ -1,0 +1,28 @@
+name: log_example
+description: Writes, reads and exports encrypted logs with fiber_log.
+publish_to: none
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+  flutter: ">=3.41.0"
+
+dependencies:
+  fiber_log:
+    path: ../
+  flutter:
+    sdk: flutter
+  material_ui: ^1.13.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  meta: ^1.16.0
+  sqlite3: ^3.9.2
+
+flutter:
+  uses-material-design: true
+
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlite3mc

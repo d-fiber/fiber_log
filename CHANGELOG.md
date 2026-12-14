@@ -1,0 +1,37 @@
+## 1.0.0
+
+* Adds `Log.initialize`, which starts a run per launch of the app with the `device` it reads from, `Log.dispose`, which ends it, and `Log.isInitialized`, an `Observable<bool>` that is `true` from the end of `initialize` to the start of `dispose`.
+* Keeps the logs in the encrypted database of `fiber_database`, shared with the rest of the app, so only the app can read them; logs written by an earlier build of the app are upgraded and read back.
+* Exports `package:fiber_log/fiber_log.dart`, the whole package, for the code that starts and reads the logs, and `package:fiber_log/write.dart`, the writing only (`log`, `LogWriter`, `LogTag`, the log messages and `LogNavigatorObserver`), for the rest of the app.
+* Adds `Log.trace`, `Log.debug`, `Log.info`, `Log.warning`, `Log.error` and `Log.fatal`, each with a `message`, an optional `tag` and `data`, plus an `error` and a `stackTrace` from `warning` up, stored as text in a `LogError`.
+* Writes every entry, `trace` and `debug` included, in every build mode, synchronously, and never throws: an entry that cannot be written is printed instead.
+* Adds `LogWriter`, a `const` writer that gives its tag to every entry without one, and `log`, the `LogWriter` with no tag.
+* Adds `LogTag` to name the part of the app that wrote an entry, with the tags of the entries the package writes itself: `LogTag.uncaught`, `lifecycle`, `route`, `network`, `battery`, `memory`, `thermal` and `locale`.
+* Adds `LogSeverity`, from `trace` to `fatal`, with the matching `dart:developer` level in `LogSeverity.level`.
+* Keeps the entries written before `Log.initialize` completes, or after `Log.dispose`, in memory, up to `Log.pendingLimit` (1000), and writes them to the next run.
+* Adds `@LogMessages`, with `@TraceLog`, `@DebugLog`, `@InfoLog`, `@WarningLog`, `@ErrorLog` and `@FatalLog`, to declare each event of a part of the app once, as an abstract method with its severity, its text and its named parameters, called as `log.<group>.<message>(...)`.
+* Adds the builder of `package:fiber_log/builder.dart`, which writes the part of a group in `lib/gen/log/`, in the tree of its file without `src/features/` or else `src/` (`lib/src/tasks/task_logs.dart` gets `lib/gen/log/tasks/task_logs.g.dart`).
+* Shows the parameters named between braces in the text of a log message, keeps every parameter in the `data` of the entry under its name, and lets a warning, an error or a fatal message take `Object? error` and `StackTrace? stackTrace`.
+* Adds `LogGroups`, which has no member of its own and offers only the groups of log messages, and `LogGroupWriter`, the base of each generated group; a `LogWriter` is a `LogGroups` too.
+* Stops the build, with the fix to make, on a positional parameter, a type an entry cannot keep, a text that names a missing parameter, a missing `part`, a group whose name or tag is taken, and two groups whose parts would be the same file.
+* Adds `LogOptions` with `keepFor`, 7 days by default (`LogOptions.defaultKeepFor`): older entries, and past runs left without entries, are deleted in the background at launch and about once a day, never those of the current run.
+* Prints each entry to the console as one line, with its data and its error below, in a debug build only, in color on Android, Linux and Windows; `isPrintingToConsole: false` turns it off.
+* Writes uncaught errors, app state changes, and network, battery, memory, heat and language changes by itself, and hands uncaught errors back to the handlers that were there before.
+* Adds `LogNavigatorObserver`, which writes the changes of screen and keeps the screen on top as the route of each entry.
+* Records with each entry its `LogContext`: the app state, the screen, the network, the battery, the memory, the heat and the display.
+* Adds `LogContextProvider`, `LogContextData` and `LogDataKey`: a provider added to `Log.contextProviders` adds what it knows to the `data` of each `error` and `fatal` entry.
+* Adds `LogDeviceSource`, which hands the package the app, the device and their changes in its own types (`LogAppReading`, `LogHardwareReading`, `LogNetworkReading`, `LogBatteryReading`, `LogThermalState`...), and `LogDeviceSource.none()`, which keeps only what Flutter knows.
+* Describes each `LogRun` with its `RunId`, its `LogApp`, its `LogDevice` and its `previousRunId`, in the background, without delaying `Log.initialize`.
+* Detects at the next launch how a run that never closed ended, as a `RunEnding`: `crashed` after a fatal entry, otherwise `stoppedInBackground` or `stoppedInForeground`.
+* Adds `Log.logs`, a `LogBook` that holds every read, each a `LogObservable` with a synchronous `value` and a `stream` that answers again when a write or a deletion changes the result.
+* Adds the reads `byId`, `all`, `latest`, `between`, `ofRun`, `ofCurrentRun`, `ofSeverity`, `atLeast`, `tagged`, `onRoute`, `search` and `errors`, each but `byId` a `LogSelection` with its `count`, `isExisting` and `statistics`.
+* Adds `LogQuery` and `LogOrder`, read by `Log.logs.where`, to filter the entries by run, time, severity, tag, screen, text and error, sorted newest or oldest first, with a `limit` and an `offset`.
+* Matches `search` and `LogQuery.text` literally, ignoring case, accented and non-Latin letters included.
+* Adds `Log.logs.page` with `LogPageRequest`, `LogPage` and `LogCursor`, pages that neither repeat nor skip an entry while entries are written.
+* Adds `Log.logs.tail`, a stream of each new matching entry as it is written, for a live view.
+* Adds `LogStatistics`, the counts of a selection by severity, tag and run, and `Log.logs.runs` and `Log.logs.run`, each run as a `LogRunSummary` with its entry and error counts.
+* Adds `Log.logs.toJson`, the entries of a query with their runs as JSON (`"format": "log"`), read back with `LogEntry.fromJson`, and `Log.logs.writeFile`, which writes it to `log-<run>.json` in the temporary folder for a share sheet.
+* Adds `Log.logs.clear`, `clearBefore` and `clearRun`, which return how many entries they deleted and keep the current run.
+* Throws only `LogException`, with a `message`, its `cause` and a `LogErrorCode`: `notInitialized`, `invalidKeepFor`, `invalidQuery`, `noFileSystem`, `notEncrypted`, `keyUnavailable`, `newerVersion` or `unavailable`.
+* Adds `startLogForTest` in `package:fiber_log/testing.dart`, which starts the logs on a test database and a `LogDeviceSource` that reads nothing, without console output.
+* Names every boolean with `is` in the affirmative: `LogOptions(isPrintingToConsole:)` and `LogOptions.isConsoleEnabled`, `LogQuery(isFailed:)`, `LogPage.isMoreAvailable`, and `isExisting` on `LogBook` and `LogSelection`.
