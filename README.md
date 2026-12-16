@@ -38,4 +38,16 @@ Future<void> main() async {
 
 Code that only writes entries imports `package:fiber_log/write.dart`, which cannot read or delete the logs. See the [example app](https://github.com/d-fiber/fiber_log/blob/main/example/lib/main.dart) for a screen that writes entries, lists them live and exports them.
 
+## Without the database
+
+A web page that does not serve `sqlite3.wasm`, or a test that has no SQLite, starts Log in the console only. The entries are printed to the console in a debug build, and the last 500 are kept in memory:
+
+```dart
+await Log.initializeConsole();
+log.info(message: 'Page shown.');
+final latest = Log.recentEntries.value.last; // Page shown.
+```
+
+There is then no run to read or export: `Log.logs` needs `Log.initialize`.
+
 The changes are in [CHANGELOG.md](https://github.com/d-fiber/fiber_log/blob/main/CHANGELOG.md).

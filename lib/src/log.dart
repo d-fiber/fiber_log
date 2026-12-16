@@ -44,6 +44,7 @@ import 'package:fiber_log/src/error/log_operation.dart';
 import 'package:fiber_log/src/log_options.dart';
 import 'package:fiber_log/src/model/build_mode.dart';
 import 'package:fiber_log/src/model/log_app.dart';
+import 'package:fiber_log/src/model/log_entry.dart';
 import 'package:fiber_log/src/model/log_error.dart';
 import 'package:fiber_log/src/model/log_run.dart';
 import 'package:fiber_log/src/model/log_severity.dart';
@@ -60,6 +61,7 @@ import 'package:fiber_log/src/store/log_store.dart';
 import 'package:fiber_log/src/write/entry_data.dart';
 import 'package:fiber_log/src/write/entry_draft.dart';
 import 'package:fiber_log/src/write/pending_entries.dart';
+import 'package:fiber_log/src/write/recent_entries.dart';
 import 'package:meta/meta.dart';
 import 'package:sqlite3/common.dart';
 
@@ -89,6 +91,11 @@ import 'package:sqlite3/common.dart';
 /// final path = await Log.logs.writeFile();
 /// ```
 ///
+/// A web page that does not serve `sqlite3.wasm`, or an app that needs no
+/// logs to read back, calls [initializeConsole] instead: the entries are
+/// printed to the console and the last ones kept in memory, in
+/// [recentEntries], without a database.
+///
 /// Log also writes on its own the uncaught errors, the changes of app
 /// state, of screen (with a `LogNavigatorObserver`), of network, battery,
 /// memory and heat. A run that stopped without [dispose] is marked at the
@@ -106,6 +113,11 @@ abstract final class Log {
   static const int pendingLimit = 1000;
   static final RunClock _runClock = RunClock();
   static final PendingEntries _pending = PendingEntries(pendingLimit);
+
+  /// How many of the last entries [recentEntries] keeps.
+  static const int recentLimit = 500;
+  static final RecentEntries _recent = RecentEntries(recentLimit);
+  static RunId? _consoleRunId;
   static final LogConsole _console = LogConsole();
   static Future<void>? _initializing;
   static Future<void>? _disposing;
@@ -132,7 +144,8 @@ abstract final class Log {
   /// default; Log never prints in a profile or release build.
   ///
   /// It does not wait for the device to be described: that fills in shortly
-  /// after. Calling it again while started does nothing. When it throws,
+  /// after. Calling it again while started, or after [initializeConsole],
+  /// does nothing. When it throws,
   /// the entries logged so far are kept and a later call can try again.
   ///
   /// Throws a [LogException] whose `code` is
@@ -154,6 +167,44 @@ abstract final class Log {
     device: device,
     keys: const DatabaseKeyStore.secure(),
   );
+
+  /// Starts Log without its database: each entry is printed to the console
+  /// and the last [recentLimit] ones are kept in memory, in
+  /// [recentEntries], with the entries logged before.
+  ///
+  /// It opens nothing, so it suits a web page that does not serve
+  /// `sqlite3.wasm`, and a test that checks what was logged without SQLite:
+  ///
+  /// ```dart
+  /// await Log.initializeConsole();
+  /// Log.info(message: 'Page shown.');
+  /// Log.recentEntries.value.last.message; // Page shown.
+  /// ```
+  ///
+  /// [isPrintingToConsole] prints each entry to the console in a debug
+  /// build, which is the default; Log never prints in a profile or release
+  /// build. [isInitialized] is `true` once it completes. There is no run to
+  /// read: [run] stays `null` and the reads of [logs] throw a
+  /// [LogException]. Log writes no uncaught error, app state or device
+  /// change by itself, only the entries of the app and the screens of a
+  /// `LogNavigatorObserver`.
+  ///
+  /// Calling it, or [initialize], again while started does nothing: call
+  /// [dispose] first.
+  static Future<void> initializeConsole({bool? isPrintingToConsole}) {
+    final options = LogOptions(isPrintingToConsole: isPrintingToConsole);
+    return _initializing ??= switch (_disposing) {
+      final disposing? => disposing.then((_) => _startConsole(options)),
+      null => Future<void>.sync(() => _startConsole(options)),
+    };
+  }
+
+  /// The last [recentLimit] entries written since [initializeConsole], the
+  /// oldest first, now with `value` and as they change with `stream`.
+  ///
+  /// It is empty when Log is started with [initialize], which keeps the
+  /// entries in its database for [logs], and after [dispose].
+  static Observable<List<LogEntry>> get recentEntries => _recent.entries;
 
   /// [initialize] on a given [database], [device] and [keys], for
   /// `startLogForTest`.
@@ -275,11 +326,14 @@ abstract final class Log {
       return;
     }
     _console.show(draft: draft, route: _route);
-    switch (currentSession) {
-      case final session?:
-        _write(session: session, draft: draft);
-      case null:
-        _pending.add(draft);
+    final session = currentSession;
+    final consoleRunId = _consoleRunId;
+    if (session != null) {
+      _write(session: session, draft: draft);
+    } else if (consoleRunId != null) {
+      _recent.add(draft: draft, runId: consoleRunId, route: _route);
+    } else {
+      _pending.add(draft);
     }
   }
 
@@ -329,6 +383,9 @@ abstract final class Log {
   /// Ends the current run as [RunEnding.closed]. The next [initialize]
   /// starts a new run. Does nothing before [initialize].
   ///
+  /// After [initializeConsole], it stops keeping the entries and empties
+  /// [recentEntries].
+  ///
   /// Call it when the app shuts down or in the tear-down of a test. It never
   /// throws: a run that cannot be marked as closed is printed instead.
   static Future<void> dispose() {
@@ -347,11 +404,14 @@ abstract final class Log {
   static Future<void> _dispose(Future<void> initializing) async {
     final generation = _generation;
     try {
-      if (currentSession == null) {
+      if (currentSession == null && !isConsoleOnly) {
         await initializing.catchError((Object _) {});
       }
       final session = currentSession;
       currentSession = null;
+      _consoleRunId = null;
+      isConsoleOnly = false;
+      _recent.clear();
       _runClock.reset();
       _route = null;
       await session?.dispose();
@@ -406,6 +466,19 @@ abstract final class Log {
       storage.close();
       throwAsLogException(error: failure, stackTrace: failureStack, during: LogOperation.startRun);
     }
+  }
+
+  /// Prints the entries with [options] and keeps the last ones, from the
+  /// entries logged before, as [initializeConsole] does.
+  static void _startConsole(LogOptions options) {
+    final runId = RunId.startedAt(_runClock.start());
+    _console.isEnabled = options.isConsoleEnabled;
+    _recent.clear();
+    for (final draft in _pending.drain()) {
+      _recent.add(draft: draft, runId: runId, route: _route);
+    }
+    _consoleRunId = runId;
+    isConsoleOnly = true;
   }
 
   /// Ends the runs left unfinished, starts the run of this launch in

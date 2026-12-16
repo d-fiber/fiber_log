@@ -39,8 +39,8 @@
 /// }
 /// ```
 enum LogErrorCode {
-  /// The logs were read before `Log.initialize()` completed, or after
-  /// `Log.dispose()`.
+  /// The logs were read before `Log.initialize()` completed, after
+  /// `Log.dispose()`, or while `Log.initializeConsole()` only prints them.
   notInitialized,
 
   /// `keepFor` was zero or negative, which would delete every entry as soon
