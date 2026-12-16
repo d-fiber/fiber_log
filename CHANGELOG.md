@@ -1,3 +1,7 @@
+## 1.1.1
+
+* Requires `fiber_database` 1.0.1, `fiber_observable` 1.0.1, `fiber_parity` 1.0.1, `analyzer` 14.8.0, `clock` 1.1.3, `dart_style` 3.1.14, `glob` 2.2.0, `meta` 1.19.0, `path` 1.9.1 and `sqlite3` 3.9.3 or later, their latest versions.
+
 ## 1.1.0
 
 * Adds `Log.initializeConsole`, which starts Log without its database: each entry is printed to the console, as `isPrintingToConsole` asks, and nothing opens `fiber_database`, so a web page that does not serve `sqlite3.wasm` can log. The entries written before are kept with the others, `Log.isInitialized` is `true`, `Log.run` stays `null` and the reads of `Log.logs` throw a `LogException` of code `notInitialized`.
