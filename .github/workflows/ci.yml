@@ -52,6 +52,19 @@ jobs:
           flutter pub get
           flutter test
 
+  web:
+    name: Test the console mode on the web
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter test --platform chrome test/src/log_console_test.dart
+
   downgrade:
     name: Analyze with the lowest dependencies
     runs-on: ubuntu-latest
@@ -151,7 +164,7 @@ jobs:
   ci-passed:
     name: CI passed
     if: always()
-    needs: [analyze, test, downgrade, coverage, score, docs, publish-dry-run, release-check, pull-request-title]
+    needs: [analyze, test, web, downgrade, coverage, score, docs, publish-dry-run, release-check, pull-request-title]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -169,7 +182,9 @@ jobs:
   release:
     name: Tag and publish
     needs: [ci-passed, release-check]
-    if: github.event_name == 'push' && needs.release-check.outputs.changed == 'true'
+    if: >-
+      always() && github.event_name == 'push' && needs.ci-passed.result == 'success'
+      && needs.release-check.result == 'success' && needs.release-check.outputs.changed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

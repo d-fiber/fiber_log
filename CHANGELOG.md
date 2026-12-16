@@ -1,3 +1,9 @@
+## 1.1.0
+
+* Adds `Log.initializeConsole`, which starts Log without its database: each entry is printed to the console, as `isPrintingToConsole` asks, and nothing opens `fiber_database`, so a web page that does not serve `sqlite3.wasm` can log. The entries written before are kept with the others, `Log.isInitialized` is `true`, `Log.run` stays `null` and the reads of `Log.logs` throw a `LogException` of code `notInitialized`.
+* Adds `Log.recentEntries`, an `Observable<List<LogEntry>>` of the last `Log.recentLimit` (500) entries written since `Log.initializeConsole`, the oldest first, which a test reads to check what was logged without SQLite. `Log.dispose` empties it.
+* Writes the message of the `notInitialized` exception with `Log.initializeConsole`, which keeps no logs to read.
+
 ## 1.0.0
 
 * Adds `Log.initialize`, which starts a run per launch of the app with the `device` it reads from, `Log.dispose`, which ends it, and `Log.isInitialized`, an `Observable<bool>` that is `true` from the end of `initialize` to the start of `dispose`.

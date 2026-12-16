@@ -33,6 +33,7 @@ import 'package:fiber_observable/fiber_observable.dart';
 import 'package:meta/meta.dart';
 
 LogSession? _currentSession;
+bool _isConsoleOnly = false;
 final ObservableBoolean _isSessionCurrent = ObservableBoolean();
 
 /// The session of the current run, `null` before `Log.initialize()` and
@@ -46,11 +47,23 @@ LogSession? get currentSession => _currentSession;
 @internal
 set currentSession(LogSession? session) {
   _currentSession = session;
-  _isSessionCurrent.value = session != null;
+  _isSessionCurrent.value = session != null || _isConsoleOnly;
 }
 
-/// Whether a session is current, now and as it changes, set with
-/// [currentSession] so that it never tells otherwise: `Log.isInitialized`.
+/// Whether Log is started with `Log.initializeConsole()`: it prints the
+/// entries and keeps the last ones in memory, without a session.
+@internal
+bool get isConsoleOnly => _isConsoleOnly;
+
+@internal
+set isConsoleOnly(bool isConsoleOnly) {
+  _isConsoleOnly = isConsoleOnly;
+  _isSessionCurrent.value = _currentSession != null || isConsoleOnly;
+}
+
+/// Whether a session is current or Log prints to the console only, now and
+/// as it changes, set with [currentSession] and [isConsoleOnly] so that it
+/// never tells otherwise: `Log.isInitialized`.
 @internal
 final Observable<bool> isSessionCurrent = _isSessionCurrent.toObservable();
 

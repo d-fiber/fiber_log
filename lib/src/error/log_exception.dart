@@ -64,15 +64,16 @@ final class LogException implements Exception {
 
   const LogException._({required this.code, required this.message, this.cause, this.causeStackTrace});
 
-  /// The exception of a read before `Log.initialize()`, or after
-  /// `Log.dispose()`.
+  /// The exception of a read before `Log.initialize()`, after
+  /// `Log.dispose()`, or while `Log.initializeConsole()` only prints the
+  /// entries.
   @internal
   const LogException.notInitialized()
     : this._(
         code: LogErrorCode.notInitialized,
         message:
-            'Log is not initialized: await Log.initialize() in main before '
-            'runApp.',
+            'Log keeps no logs: await Log.initialize() in main before '
+            'runApp. Log.initializeConsole() only prints them.',
       );
 
   /// The exception of the options that keep the entries for [keepFor].
