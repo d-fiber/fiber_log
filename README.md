@@ -1,19 +1,39 @@
-# fiber_log
+<h1 align="center">fiber_log</h1>
 
-[![pub package](https://img.shields.io/pub/v/fiber_log.svg)](https://pub.dev/packages/fiber_log)
-[![CI](https://github.com/d-fiber/fiber_log/actions/workflows/ci.yml/badge.svg)](https://github.com/d-fiber/fiber_log/actions/workflows/ci.yml)
+<p align="center">
+  <strong>The logs of your Flutter app, kept on the device in an encrypted database.</strong>
+</p>
 
-The logs of your Flutter app, kept on the device in an encrypted database.
+<p align="center">
+  <a href="https://pub.dev/packages/fiber_log"><img src="https://img.shields.io/pub/v/fiber_log.svg" alt="pub version"></a>
+  <a href="https://github.com/d-fiber/fiber_log/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber_log/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://pub.dev/packages/fiber_log/score"><img src="https://img.shields.io/pub/points/fiber_log" alt="pub points"></a>
+  <a href="https://github.com/d-fiber/fiber_log/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
+</p>
 
-Each launch is a run that records the app and device it ran on, and each entry records the context it was written in: the screen, the app state, the network, the battery, the memory, the heat and the display. Nothing leaves the device unless your app sends it, for example as the JSON of `Log.logs.toJson`, to replay a bug on the developer side.
+<p align="center">
+  <a href="https://pub.dev/documentation/fiber_log/latest/">API reference</a> |
+  <a href="https://github.com/d-fiber/fiber_log/blob/main/example/lib/main.dart">Example</a> |
+  <a href="https://github.com/d-fiber/fiber_log/blob/main/CHANGELOG.md">Changelog</a>
+</p>
+
+Each launch is a run that records the app and the device it ran on, and each entry records the context it was written in. Nothing leaves the device unless your app sends it.
+
+## Features
+
+- **Context with every entry.** The screen, the app state, the network, the battery, the memory, the heat and the display at the moment of the entry.
+- **Private by default.** The logs live in the encrypted database of [fiber_database](https://pub.dev/packages/fiber_database), which only the app can read.
+- **Ready to replay.** `Log.logs.toJson` exports the logs as JSON, so a developer can replay a bug on their side.
+- **Write-only access.** Code that only writes entries imports `package:fiber_log/write.dart`, which cannot read or delete the logs.
+- **Console mode.** `Log.initializeConsole` logs without a database, for a web page without `sqlite3.wasm` or a test without SQLite.
 
 ## Installation
 
 ```sh
-dart pub add fiber_log
+flutter pub add fiber_log
 ```
 
-The logs live in the database of [fiber_database](https://pub.dev/packages/fiber_database), which the `pubspec.yaml` of the app encrypts with SQLite3MultipleCiphers:
+The `pubspec.yaml` of the app encrypts the database with SQLite3MultipleCiphers:
 
 ```yaml
 hooks:
@@ -22,7 +42,7 @@ hooks:
       source: sqlite3mc
 ```
 
-## Usage
+## Quick start
 
 ```dart
 import 'package:fiber_log/fiber_log.dart';
@@ -36,11 +56,9 @@ Future<void> main() async {
 }
 ```
 
-Code that only writes entries imports `package:fiber_log/write.dart`, which cannot read or delete the logs. See the [example app](https://github.com/d-fiber/fiber_log/blob/main/example/lib/main.dart) for a screen that writes entries, lists them live and exports them.
+`LogDeviceSource.none()` reports no device reading; an app passes its own `LogDeviceSource` to record the battery, the network and the rest.
 
-## Without the database
-
-A web page that does not serve `sqlite3.wasm`, or a test that has no SQLite, starts Log in the console only. The entries are printed to the console in a debug build, and the last 500 are kept in memory:
+Without the database, the entries are printed to the console in a debug build and the last 500 are kept in memory:
 
 ```dart
 await Log.initializeConsole();
@@ -48,6 +66,12 @@ log.info(message: 'Page shown.');
 final latest = Log.recentEntries.value.last; // Page shown.
 ```
 
-There is then no run to read or export: `Log.logs` needs `Log.initialize`.
+## Documentation
 
-The changes are in [CHANGELOG.md](https://github.com/d-fiber/fiber_log/blob/main/CHANGELOG.md).
+- [API reference](https://pub.dev/documentation/fiber_log/latest/) for `Log`, the levels, the tags and the export.
+- [Example](https://github.com/d-fiber/fiber_log/blob/main/example/lib/main.dart) for a screen that writes entries, lists them live and exports them.
+- [Changelog](https://github.com/d-fiber/fiber_log/blob/main/CHANGELOG.md) for the changes of each version.
+
+## License
+
+Copyright (C) 2026 Fiber. All rights reserved. The terms are in [LICENSE](https://github.com/d-fiber/fiber_log/blob/main/LICENSE).
