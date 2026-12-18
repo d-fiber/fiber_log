@@ -37,7 +37,7 @@ import 'package:fiber_log/src/write/entry_draft.dart';
 import 'package:fiber_observable/fiber_observable.dart';
 import 'package:meta/meta.dart';
 
-/// The last entries written while Log only prints to the console, kept in
+/// The last entries written while Logan only prints to the console, kept in
 /// memory, the oldest dropped past [limit].
 @internal
 final class RecentEntries {
@@ -48,7 +48,7 @@ final class RecentEntries {
 
   /// The entries kept, the oldest first, now with `value` and as they
   /// change with `stream`.
-  late final Observable<List<LogEntry>> entries = _entries.toObservable();
+  late final Observable<List<LogEntry>> entries = _entries.observable();
 
   /// An empty list of at most [limit] entries.
   RecentEntries(this.limit);

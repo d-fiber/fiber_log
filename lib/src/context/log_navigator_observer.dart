@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_log/src/log.dart';
+import 'package:fiber_log/src/logan.dart';
 import 'package:fiber_log/src/model/log_tag.dart';
 import 'package:flutter/widgets.dart';
 
@@ -47,30 +47,30 @@ import 'package:flutter/widgets.dart';
 final class LogNavigatorObserver extends NavigatorObserver {
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) =>
-      Log.changeRoute(route: _nameOf(route), message: 'Opened ${_nameOf(route)}.');
+      Logan.changeRoute(route: _nameOf(route), message: 'Opened ${_nameOf(route)}.');
 
   @override
   void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) =>
-      Log.changeRoute(route: _nameOrNull(previousRoute), message: 'Closed ${_nameOf(route)}.');
+      Logan.changeRoute(route: _nameOrNull(previousRoute), message: 'Closed ${_nameOf(route)}.');
 
   @override
   void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
     if (previousRoute != null && previousRoute.isCurrent) {
-      Log.setRoute(_nameOf(previousRoute));
+      Logan.setRoute(_nameOf(previousRoute));
     }
-    Log.info(message: 'Removed ${_nameOf(route)}.', tag: LogTag.route);
+    Logan.info(message: 'Removed ${_nameOf(route)}.', tag: LogTag.route);
   }
 
   @override
   void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
     if (newRoute != null && newRoute.isCurrent) {
-      Log.setRoute(_nameOf(newRoute));
+      Logan.setRoute(_nameOf(newRoute));
     }
-    Log.info(message: 'Replaced ${_nameOrNull(oldRoute)} with ${_nameOrNull(newRoute)}.', tag: LogTag.route);
+    Logan.info(message: 'Replaced ${_nameOrNull(oldRoute)} with ${_nameOrNull(newRoute)}.', tag: LogTag.route);
   }
 
   @override
-  void didChangeTop(Route<dynamic> topRoute, Route<dynamic>? previousTopRoute) => Log.setRoute(_nameOf(topRoute));
+  void didChangeTop(Route<dynamic> topRoute, Route<dynamic>? previousTopRoute) => Logan.setRoute(_nameOf(topRoute));
 
   static String? _nameOrNull(Route<dynamic>? route) => route == null ? null : _nameOf(route);
 

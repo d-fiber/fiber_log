@@ -35,15 +35,15 @@ import '../support/scenario_log.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  tearDown(Log.dispose);
+  tearDown(Logan.dispose);
 
   Future<RunId> pastRun({required DatabaseFile file, required List<String> messages}) async {
     await startLog(database: file.open());
-    final runId = Log.run!.id;
+    final runId = Logan.run!.id;
     for (final message in messages) {
-      Log.error(message: message);
+      Logan.error(message: message);
     }
-    await Log.dispose();
+    await Logan.dispose();
     return runId;
   }
 
@@ -53,14 +53,14 @@ void main() {
       final file = DatabaseFile();
       final firstRunId = await pastRun(file: file, messages: ['Failed.', 'Failed again.']);
       await startLog(database: file.open());
-      Log.info(message: 'Fine.');
-      Log.fatal(message: 'Broken.');
+      Logan.info(message: 'Fine.');
+      Logan.fatal(message: 'Broken.');
 
       // Act
-      final runs = Log.logs.runs.value;
+      final runs = Logan.logs.runs.value;
 
       // Assert
-      expect(runs.map((summary) => summary.run.id), [Log.run!.id, firstRunId]);
+      expect(runs.map((summary) => summary.run.id), [Logan.run!.id, firstRunId]);
       expect(runs.first.entryCount, 2);
       expect(runs.first.errorCount, 1);
       expect(runs.first.run.ending, RunEnding.running);
@@ -73,16 +73,16 @@ void main() {
     test('run gives one run with its counts, and null for an unknown id', () async {
       // Arrange
       await startLog();
-      Log.info(message: 'One.');
+      Logan.info(message: 'One.');
 
       // Act
-      final summary = Log.logs.run(Log.run!.id).value;
+      final summary = Logan.logs.run(Logan.run!.id).value;
 
       // Assert
-      expect(summary!.run.id, Log.run!.id);
+      expect(summary!.run.id, Logan.run!.id);
       expect(summary.entryCount, 1);
       expect(summary.errorCount, 0);
-      expect(Log.logs.run(const RunId('missing')).value, isNull);
+      expect(Logan.logs.run(const RunId('missing')).value, isNull);
     });
   });
 
@@ -92,13 +92,13 @@ void main() {
       final file = DatabaseFile();
       final firstRunId = await pastRun(file: file, messages: ['Past.']);
       await startLog(database: file.open());
-      Log.info(message: 'Paid.', tag: const LogTag('payment'));
-      Log.info(message: 'Paid again.', tag: const LogTag('payment'));
-      Log.warning(message: 'Synced late.', tag: const LogTag('sync'));
-      Log.error(message: 'Untagged.', error: const FormatException('bad'));
+      Logan.info(message: 'Paid.', tag: const LogTag('payment'));
+      Logan.info(message: 'Paid again.', tag: const LogTag('payment'));
+      Logan.warning(message: 'Synced late.', tag: const LogTag('sync'));
+      Logan.error(message: 'Untagged.', error: const FormatException('bad'));
 
       // Act
-      final statistics = Log.logs.statistics.value;
+      final statistics = Logan.logs.statistics.value;
 
       // Assert
       expect(statistics.total, 5);
@@ -114,20 +114,20 @@ void main() {
       });
       expect(statistics.byTag.keys, [const LogTag('payment'), const LogTag('sync')]);
       expect(statistics.byTag.values, [2, 1]);
-      expect(statistics.byRun.keys, [Log.run!.id, firstRunId]);
+      expect(statistics.byRun.keys, [Logan.run!.id, firstRunId]);
       expect(statistics.byRun.values, [4, 1]);
     });
 
     test('counts only the entries of its query, whatever its limit', () async {
       // Arrange
       await startLog();
-      Log.setRoute('/cart');
-      Log.info(message: 'On the cart.', tag: const LogTag('cart'));
-      Log.setRoute('/home');
-      Log.info(message: 'At home.', tag: const LogTag('home'));
+      Logan.setRoute('/cart');
+      Logan.info(message: 'On the cart.', tag: const LogTag('cart'));
+      Logan.setRoute('/home');
+      Logan.info(message: 'At home.', tag: const LogTag('home'));
 
       // Act
-      final statistics = Log.logs.where(const LogQuery(route: '/cart', limit: 0)).statistics.value;
+      final statistics = Logan.logs.where(const LogQuery(route: '/cart', limit: 0)).statistics.value;
 
       // Assert
       expect(statistics.total, 1);
@@ -142,37 +142,37 @@ void main() {
       final file = DatabaseFile();
       await pastRun(file: file, messages: ['Past.']);
       await startLog(database: file.open());
-      Log.info(message: 'Current.');
+      Logan.info(message: 'Current.');
 
       // Act
-      final deleted = Log.logs.clear();
+      final deleted = Logan.logs.clear();
 
       // Assert
       expect(deleted, 2);
-      expect(Log.logs.all.value, isEmpty);
-      expect(Log.logs.runs.value.single.run.id, Log.run!.id);
-      Log.info(message: 'Written after the clear.');
-      expect(messagesOf(Log.logs.all.value), ['Written after the clear.']);
+      expect(Logan.logs.all.value, isEmpty);
+      expect(Logan.logs.runs.value.single.run.id, Logan.run!.id);
+      Logan.info(message: 'Written after the clear.');
+      expect(messagesOf(Logan.logs.all.value), ['Written after the clear.']);
     });
 
     test('clearBefore deletes the older entries, never the current run', () async {
       // Arrange
       final file = DatabaseFile();
       await startLog(database: file.open());
-      final pastRunId = Log.run!.id;
+      final pastRunId = Logan.run!.id;
       writeAt(time: DateTime.utc(2026, 11, 2), message: 'Old.');
       writeAt(time: DateTime.utc(2026, 11, 10), message: 'At the cutoff.');
-      await Log.dispose();
+      await Logan.dispose();
       await startLog(database: file.open());
       writeAt(time: DateTime.utc(2026, 10, 2), message: 'Current, dated earlier.');
 
       // Act
-      final deleted = Log.logs.clearBefore(DateTime.utc(2026, 11, 10));
+      final deleted = Logan.logs.clearBefore(DateTime.utc(2026, 11, 10));
 
       // Assert
       expect(deleted, 1);
-      expect(messagesOf(Log.logs.all.value), ['Current, dated earlier.', 'At the cutoff.']);
-      expect(Log.logs.run(pastRunId).value, isNotNull);
+      expect(messagesOf(Logan.logs.all.value), ['Current, dated earlier.', 'At the cutoff.']);
+      expect(Logan.logs.run(pastRunId).value, isNotNull);
     });
 
     test('clearRun deletes a past run with its entries', () async {
@@ -180,43 +180,43 @@ void main() {
       final file = DatabaseFile();
       final pastRunId = await pastRun(file: file, messages: ['Past 1.', 'Past 2.']);
       await startLog(database: file.open());
-      Log.info(message: 'Current.');
+      Logan.info(message: 'Current.');
 
       // Act
-      final deleted = Log.logs.clearRun(pastRunId);
+      final deleted = Logan.logs.clearRun(pastRunId);
 
       // Assert
       expect(deleted, 2);
-      expect(Log.logs.run(pastRunId).value, isNull);
-      expect(messagesOf(Log.logs.all.value), ['Current.']);
+      expect(Logan.logs.run(pastRunId).value, isNull);
+      expect(messagesOf(Logan.logs.all.value), ['Current.']);
     });
 
     test('clearRun of the current run empties it and keeps it', () async {
       // Arrange
       await startLog();
-      Log.info(message: 'Current.');
+      Logan.info(message: 'Current.');
 
       // Act
-      final deleted = Log.logs.clearRun(Log.run!.id);
+      final deleted = Logan.logs.clearRun(Logan.run!.id);
 
       // Assert
       expect(deleted, 1);
-      expect(Log.logs.run(Log.run!.id).value!.entryCount, 0);
-      Log.info(message: 'Written after.');
-      expect(messagesOf(Log.logs.ofCurrentRun.value), ['Written after.']);
+      expect(Logan.logs.run(Logan.run!.id).value!.entryCount, 0);
+      Logan.info(message: 'Written after.');
+      expect(messagesOf(Logan.logs.ofCurrentRun.value), ['Written after.']);
     });
 
     test('clearRun of an unknown run deletes nothing', () async {
       // Arrange
       await startLog();
-      Log.info(message: 'Kept.');
+      Logan.info(message: 'Kept.');
 
       // Act
-      final deleted = Log.logs.clearRun(const RunId('missing'));
+      final deleted = Logan.logs.clearRun(const RunId('missing'));
 
       // Assert
       expect(deleted, 0);
-      expect(Log.logs.count.value, 1);
+      expect(Logan.logs.count.value, 1);
     });
   });
 }

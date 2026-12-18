@@ -41,11 +41,11 @@ bool isLogAnnotation({required DartObject? value, required String name}) {
   return element != null && element.name == name && '${element.library?.uri}'.startsWith('package:fiber_log/');
 }
 
-/// The `@LogMessages` annotation of [element], or null.
+/// The `@Log` annotation of [element], or null.
 DartObject? logGroupAnnotationOf(Element element) {
   for (final annotation in element.metadata.annotations) {
     final value = annotation.computeConstantValue();
-    if (isLogAnnotation(value: value, name: 'LogMessages')) return value;
+    if (isLogAnnotation(value: value, name: 'Log')) return value;
   }
   return null;
 }
@@ -55,7 +55,7 @@ LogGroupSpec readLogGroup({required InterfaceElement element, required DartObjec
   final className = element.name!;
   if (element is! ClassElement) {
     throw InvalidGenerationSourceError(
-      '@LogMessages annotates a class, and $className is not one: declare '
+      '@Log annotates a class, and $className is not one: declare '
       'abstract final class $className.',
       element: element,
     );
@@ -77,7 +77,7 @@ LogGroupSpec readLogGroup({required InterfaceElement element, required DartObjec
   final tag = annotation.getField('tag')!.toStringValue()!;
   if (tag.trim().isEmpty) {
     throw InvalidGenerationSourceError(
-      '$className has an empty tag: give @LogMessages the tag of its '
+      '$className has an empty tag: give @Log the tag of its '
       "entries, such as tag: 'tasks'.",
       element: element,
     );
@@ -106,17 +106,17 @@ String _getterOf({required String className, required String tag, required Strin
     throw InvalidGenerationSourceError(
       name == null
           ? "The tag '$tag' of $className gives no name of Dart for its "
-                'getter on log: give @LogMessages a name, such as name: '
+                'getter on log: give @Log a name, such as name: '
                 "'tasks'."
           : "The name '$name' of $className is not a name of Dart: give "
-                "@LogMessages a name such as 'tasks'.",
+                "@Log a name such as 'tasks'.",
       element: element,
     );
   }
   if (logWriterMembers.contains(getter)) {
     throw InvalidGenerationSourceError(
       '$className would be log.$getter, which LogWriter already has: give '
-      "@LogMessages another name, such as name: '${getter}Logs'.",
+      "@Log another name, such as name: '${getter}Logs'.",
       element: element,
     );
   }

@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-/// Starts Log in a test, on an in-memory database and a silent device, so
+/// Starts Logan in a test, on an in-memory database and a silent device, so
 /// a test can write entries and check them without touching the device.
 ///
 /// ```dart
@@ -37,12 +37,12 @@
 ///
 /// void main() {
 ///   setUp(() => startLogForTest(database: sqlite3.openInMemory()));
-///   tearDown(Log.dispose);
+///   tearDown(Logan.dispose);
 ///
 ///   test('the cart logs its payment', () {
-///     Log.info(message: 'Cart paid.');
+///     Logan.info(message: 'Cart paid.');
 ///
-///     expect(Log.logs.ofCurrentRun.value.single.message, 'Cart paid.');
+///     expect(Logan.logs.ofCurrentRun.value.single.message, 'Cart paid.');
 ///   });
 /// }
 /// ```

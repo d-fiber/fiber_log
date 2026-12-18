@@ -46,7 +46,7 @@ final class _CountingRead {
   late final LogObservable<int> read = LogObservable<int>.internal(
     read: () {
       reads++;
-      return Log.logs.tagged(_watched).count.value;
+      return Logan.logs.tagged(_watched).count.value;
     },
     relevantTo: () => const LogQuery(tags: {_watched}),
   );
@@ -55,13 +55,13 @@ final class _CountingRead {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  tearDown(Log.dispose);
+  tearDown(Logan.dispose);
 
   group('several listeners of one stream', () {
     test('each get the result on listen and each change', () async {
       // Arrange
       await startLog();
-      final stream = Log.logs.count.stream;
+      final stream = Logan.logs.count.stream;
       final first = <int>[];
       final second = <int>[];
       final firstSubscription = stream.listen(first.add);
@@ -69,7 +69,7 @@ void main() {
       await settle();
 
       // Act
-      Log.info(message: 'Seen by both.');
+      Logan.info(message: 'Seen by both.');
       await settle();
 
       // Assert
@@ -82,7 +82,7 @@ void main() {
     test('a listener that cancels leaves the other one going', () async {
       // Arrange
       await startLog();
-      final stream = Log.logs.count.stream;
+      final stream = Logan.logs.count.stream;
       final kept = <int>[];
       final cancelled = <int>[];
       final keptSubscription = stream.listen(kept.add);
@@ -91,7 +91,7 @@ void main() {
 
       // Act
       await cancelledSubscription.cancel();
-      Log.info(message: 'Seen by one.');
+      Logan.info(message: 'Seen by one.');
       await settle();
 
       // Assert
@@ -105,7 +105,7 @@ void main() {
     test('all end with dispose', () async {
       // Arrange
       await startLog();
-      final stream = Log.logs.count.stream;
+      final stream = Logan.logs.count.stream;
       final first = Completer<void>();
       final second = Completer<void>();
       stream
@@ -114,7 +114,7 @@ void main() {
       await settle();
 
       // Act
-      await Log.dispose();
+      await Logan.dispose();
 
       // Assert
       await expectLater(Future.wait([first.future, second.future]), completes);
@@ -125,7 +125,7 @@ void main() {
     test('is not read again for entries that do not match it', () async {
       // Arrange
       await startLog();
-      await Log.described;
+      await Logan.described;
       final counting = _CountingRead();
       final counts = <int>[];
       final subscription = counting.read.stream.listen(counts.add);
@@ -134,7 +134,7 @@ void main() {
 
       // Act
       for (var index = 0; index < 10; index++) {
-        Log.info(message: 'Elsewhere $index.', tag: _elsewhere);
+        Logan.info(message: 'Elsewhere $index.', tag: _elsewhere);
         await settle();
       }
 
@@ -148,18 +148,18 @@ void main() {
     test('is read again once per burst of entries that match it', () async {
       // Arrange
       await startLog();
-      await Log.described;
+      await Logan.described;
       final counting = _CountingRead();
       final counts = <int>[];
       final subscription = counting.read.stream.listen(counts.add);
       await settle();
 
       // Act
-      Log.info(message: 'Elsewhere.', tag: _elsewhere);
-      Log.info(message: 'Watched.', tag: _watched);
-      Log.info(message: 'Watched again.', tag: _watched);
+      Logan.info(message: 'Elsewhere.', tag: _elsewhere);
+      Logan.info(message: 'Watched.', tag: _watched);
+      Logan.info(message: 'Watched again.', tag: _watched);
       await settle();
-      Log.info(message: 'Elsewhere again.', tag: _elsewhere);
+      Logan.info(message: 'Elsewhere again.', tag: _elsewhere);
       await settle();
 
       // Assert
@@ -171,15 +171,15 @@ void main() {
     test('is read again after a deletion, whatever it deleted', () async {
       // Arrange
       await startLog();
-      await Log.described;
-      Log.info(message: 'Watched.', tag: _watched);
+      await Logan.described;
+      Logan.info(message: 'Watched.', tag: _watched);
       final counting = _CountingRead();
       final counts = <int>[];
       final subscription = counting.read.stream.listen(counts.add);
       await settle();
 
       // Act
-      Log.logs.clear();
+      Logan.logs.clear();
       await settle();
 
       // Assert
@@ -192,7 +192,7 @@ void main() {
   test('value and stream fail with the same LogException', () async {
     // Arrange
     await startLog();
-    final read = Log.logs.latest(-1);
+    final read = Logan.logs.latest(-1);
     Object? thrown;
 
     // Act

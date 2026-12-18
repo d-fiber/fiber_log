@@ -23,9 +23,9 @@ Each launch is a run that records the app and the device it ran on, and each ent
 
 - **Context with every entry.** The screen, the app state, the network, the battery, the memory, the heat and the display at the moment of the entry.
 - **Private by default.** The logs live in the encrypted database of [fiber_database](https://pub.dev/packages/fiber_database), which only the app can read.
-- **Ready to replay.** `Log.logs.toJson` exports the logs as JSON, so a developer can replay a bug on their side.
+- **Ready to replay.** `Logan.logs.toJson` exports the logs as JSON, so a developer can replay a bug on their side.
 - **Write-only access.** Code that only writes entries imports `package:fiber_log/write.dart`, which cannot read or delete the logs.
-- **Console mode.** `Log.initializeConsole` logs without a database, for a web page without `sqlite3.wasm` or a test without SQLite.
+- **Console mode.** `Logan.initializeConsole` logs without a database, for a web page without `sqlite3.wasm` or a test without SQLite.
 
 ## Installation
 
@@ -50,7 +50,7 @@ import 'package:material_ui/material_ui.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Log.initialize(device: const LogDeviceSource.none());
+  await Logan.initialize(device: const LogDeviceSource.none());
   log.info(message: 'App started.');
   runApp(MaterialApp(navigatorObservers: [LogNavigatorObserver()], home: const Placeholder()));
 }
@@ -61,14 +61,14 @@ Future<void> main() async {
 Without the database, the entries are printed to the console in a debug build and the last 500 are kept in memory:
 
 ```dart
-await Log.initializeConsole();
+await Logan.initializeConsole();
 log.info(message: 'Page shown.');
-final latest = Log.recentEntries.value.last; // Page shown.
+final latest = Logan.recentEntries.value.last; // Page shown.
 ```
 
 ## Documentation
 
-- [API reference](https://pub.dev/documentation/fiber_log/latest/) for `Log`, the levels, the tags and the export.
+- [API reference](https://pub.dev/documentation/fiber_log/latest/) for `Logan`, the levels, the tags and the export.
 - [Example](https://github.com/d-fiber/fiber_log/blob/main/example/lib/main.dart) for a screen that writes entries, lists them live and exports them.
 - [Changelog](https://github.com/d-fiber/fiber_log/blob/main/CHANGELOG.md) for the changes of each version.
 

@@ -38,15 +38,15 @@ import 'package:fiber_log/src/store/reading/log_filter.dart';
 import 'package:fiber_log/src/store/reading/log_reader.dart';
 import 'package:meta/meta.dart';
 
-/// The changes of the logs that can change a read of `Log.logs`: an
+/// The changes of the logs that can change a read of `Logan.logs`: an
 /// event once per burst of writes, prunings or deletions, until
-/// `Log.dispose()` ends the stream.
+/// `Logan.dispose()` ends the stream.
 ///
 /// When [relevantTo] is given, new entries notify the read only when one
 /// of them matches its query, so a write elsewhere never reads it again.
 ///
 /// Each listener follows the logs on its own. Listened to before
-/// `Log.initialize()` or after `Log.dispose()`, the stream ends at
+/// `Logan.initialize()` or after `Logan.dispose()`, the stream ends at
 /// once.
 @internal
 Stream<void> readChanges([LogQuery Function()? relevantTo]) => Stream<void>.multi((controller) {

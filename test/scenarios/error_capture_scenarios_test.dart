@@ -48,13 +48,13 @@ void main() {
   });
 
   tearDown(() async {
-    await Log.dispose();
+    await Logan.dispose();
     FlutterError.onError = flutterHandler;
     WidgetsBinding.instance.platformDispatcher.onError = platformHandler;
   });
 
   test('a Flutter error is written, then handed to the handler before '
-      'Log', () async {
+      'Logan', () async {
     // Arrange
     final seen = <Object>[];
     FlutterError.onError = (details) => seen.add(details.exception);
@@ -68,7 +68,7 @@ void main() {
     expect(seen, hasLength(1));
   });
 
-  test('a handler installed after Log stays in place when Log is '
+  test('a handler installed after Logan stays in place when Logan is '
       'disposed', () async {
     // Arrange
     await startLog();
@@ -82,20 +82,20 @@ void main() {
     FlutterError.onError = reporter;
 
     // Act
-    await Log.dispose();
+    await Logan.dispose();
 
     // Assert
     expect(FlutterError.onError, reporter);
   });
 
-  test('a handler of Log kept by a later handler writes nothing once Log '
+  test('a handler of Logan kept by a later handler writes nothing once Logan '
       'is disposed, so the next run gets each error once', () async {
     // Arrange
     await startLog();
     final log = FlutterError.onError!;
     void reporter(FlutterErrorDetails details) => log(details);
     FlutterError.onError = reporter;
-    await Log.dispose();
+    await Logan.dispose();
     await startLog();
 
     // Act
@@ -105,10 +105,10 @@ void main() {
     expect(currentMessages(), ['Uncaught Flutter error.']);
   });
 
-  test('a handler before Log that logs the error writes it once more, '
+  test('a handler before Logan that logs the error writes it once more, '
       'without a loop', () async {
     // Arrange
-    FlutterError.onError = (details) => Log.warning(message: 'Seen by the reporter.', error: details.exception);
+    FlutterError.onError = (details) => Logan.warning(message: 'Seen by the reporter.', error: details.exception);
     await startLog();
 
     // Act
@@ -154,7 +154,7 @@ void main() {
     await startLog();
 
     // Act
-    await Log.dispose();
+    await Logan.dispose();
 
     // Assert
     expect(FlutterError.onError, before);

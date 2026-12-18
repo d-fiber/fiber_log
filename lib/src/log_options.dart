@@ -30,12 +30,12 @@
 import 'package:fiber_log/src/model/build_mode.dart';
 import 'package:flutter/foundation.dart';
 
-/// How long Log keeps the logs, and whether it prints them to the console.
+/// How long Logan keeps the logs, and whether it prints them to the console.
 ///
-/// Pass it to `startLogForTest`; `Log.initialize()` takes the same values
+/// Pass it to `startLogForTest`; `Logan.initialize()` takes the same values
 /// one by one. Every entry is
 /// written whatever its severity: filter by severity when reading, with
-/// `Log.logs`.
+/// `Logan.logs`.
 ///
 /// ```dart
 /// await startLogForTest(options: const LogOptions(keepFor: Duration(days: 3)));
@@ -48,11 +48,11 @@ final class LogOptions {
   /// How long an entry is kept. Older entries are deleted, and so is a past
   /// run left without entries.
   ///
-  /// Old entries are deleted when Log starts, then about once a day while
+  /// Old entries are deleted when Logan starts, then about once a day while
   /// it runs. The entries of the current run are never deleted, whatever
   /// the clock of the device says.
   ///
-  /// `Log.initialize()` throws a `LogException` of code
+  /// `Logan.initialize()` throws a `LogException` of code
   /// `LogErrorCode.invalidKeepFor` when it is zero or negative.
   final Duration keepFor;
 
@@ -63,7 +63,7 @@ final class LogOptions {
   /// message, in color where the IDE console supports it, with its data and
   /// error below.
   ///
-  /// Log never prints in a profile or release build, even when it is
+  /// Logan never prints in a profile or release build, even when it is
   /// `true`, so the logs never reach the console of a production app.
   final bool? isPrintingToConsole;
 

@@ -30,7 +30,7 @@
 import 'package:fiber_log/src/write/entry_draft.dart';
 import 'package:meta/meta.dart';
 
-/// The entries written before Log is initialized, kept for the run it
+/// The entries written before Logan is initialized, kept for the run it
 /// starts, the oldest dropped past [limit].
 @internal
 final class PendingEntries {

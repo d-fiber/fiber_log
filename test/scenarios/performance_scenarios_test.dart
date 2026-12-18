@@ -37,7 +37,7 @@ import '../support/scenario_log.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  tearDown(Log.dispose);
+  tearDown(Logan.dispose);
 
   test('a hundred thousand entries are written in under 20 seconds', () async {
     // Arrange
@@ -46,7 +46,7 @@ void main() {
 
     // Act
     for (var index = 0; index < 100000; index++) {
-      Log.info(message: 'Entry $index.', data: {'index': index});
+      Logan.info(message: 'Entry $index.', data: {'index': index});
     }
     stopwatch.stop();
 
@@ -61,7 +61,7 @@ void main() {
     // Arrange
     await startLog();
     for (var index = 0; index < 100000; index++) {
-      Log.log(
+      Logan.log(
         severity: LogSeverity.values[index % LogSeverity.values.length],
         message: 'Entry "$index",\nwith a quote and a newline.',
       );
@@ -69,7 +69,7 @@ void main() {
     final stopwatch = Stopwatch()..start();
 
     // Act
-    final json = Log.logs.toJson(LogQuery(runs: {Log.run!.id}));
+    final json = Logan.logs.toJson(LogQuery(runs: {Logan.run!.id}));
     stopwatch.stop();
 
     // Assert
@@ -87,11 +87,11 @@ void main() {
     await startLog(database: file.open()..execute('PRAGMA journal_mode = WAL'));
     for (var index = 0; index < 100000; index++) {
       if (index % 10 == 0) {
-        Log.setRoute('/screen/$index');
+        Logan.setRoute('/screen/$index');
       }
-      Log.info(message: 'Entry $index.');
+      Logan.info(message: 'Entry $index.');
     }
-    await Log.dispose();
+    await Logan.dispose();
     final old = DateTime.now().toUtc().subtract(const Duration(days: 30)).microsecondsSinceEpoch;
     file
       ..execute('UPDATE logan_entries SET time = $old')
@@ -101,7 +101,7 @@ void main() {
     // Act
     await startLog(database: file.open());
     final launch = stopwatch.elapsed;
-    await Log.pruned;
+    await Logan.pruned;
     stopwatch.stop();
 
     // Assert
@@ -111,7 +111,7 @@ void main() {
     );
     expect(launch, lessThan(const Duration(seconds: 1)));
     expect(stopwatch.elapsed, lessThan(const Duration(seconds: 10)));
-    expect(Log.logs.runs.value, hasLength(1));
+    expect(Logan.logs.runs.value, hasLength(1));
   }, timeout: const Timeout(Duration(minutes: 2)));
 
   group('on a hundred thousand entries', () {
@@ -122,9 +122,9 @@ void main() {
       final stopwatch = Stopwatch()..start();
       for (var index = 0; index < 100000; index++) {
         if (index % 100 == 0) {
-          Log.setRoute('/screen/${index % 1000}');
+          Logan.setRoute('/screen/${index % 1000}');
         }
-        Log.log(
+        Logan.log(
           severity: LogSeverity.values[index % LogSeverity.values.length],
           message: 'Entry $index of the été.',
           tag: LogTag('tag${index % 10}'),
@@ -138,12 +138,12 @@ void main() {
         'each', () {
       // Arrange
       final reads = <String, Object Function()>{
-        'latest': () => Log.logs.latest(100).value,
-        'byId': () => Log.logs.byId(const LogId(50000)).value!,
-        'ofSeverity': () => Log.logs.ofSeverity(LogSeverity.fatal).value,
-        'tagged': () => Log.logs.where(const LogQuery(tags: {LogTag('tag3')}, limit: 100)).value,
-        'onRoute': () => Log.logs.where(const LogQuery(route: '/screen/500', limit: 100)).value,
-        'between': () => Log.logs
+        'latest': () => Logan.logs.latest(100).value,
+        'byId': () => Logan.logs.byId(const LogId(50000)).value!,
+        'ofSeverity': () => Logan.logs.ofSeverity(LogSeverity.fatal).value,
+        'tagged': () => Logan.logs.where(const LogQuery(tags: {LogTag('tag3')}, limit: 100)).value,
+        'onRoute': () => Logan.logs.where(const LogQuery(route: '/screen/500', limit: 100)).value,
+        'between': () => Logan.logs
             .where(
               LogQuery(
                 from: DateTime.now().subtract(const Duration(hours: 1)),
@@ -152,12 +152,12 @@ void main() {
               ),
             )
             .value,
-        'search ASCII': () => Log.logs.where(const LogQuery(text: '9999')).count.value,
-        'search outside ASCII': () => Log.logs.where(const LogQuery(text: 'ÉTÉ')).count.value,
-        'count': () => Log.logs.count.value,
-        'errors': () => Log.logs.where(const LogQuery(isFailed: true)).count.value,
-        'statistics': () => Log.logs.statistics.value,
-        'runs': () => Log.logs.runs.value,
+        'search ASCII': () => Logan.logs.where(const LogQuery(text: '9999')).count.value,
+        'search outside ASCII': () => Logan.logs.where(const LogQuery(text: 'ÉTÉ')).count.value,
+        'count': () => Logan.logs.count.value,
+        'errors': () => Logan.logs.where(const LogQuery(isFailed: true)).count.value,
+        'statistics': () => Logan.logs.statistics.value,
+        'runs': () => Logan.logs.runs.value,
       };
       final timings = <String, Duration>{};
 
@@ -174,8 +174,8 @@ void main() {
         printOnFailure('$name: ${time.inMilliseconds} ms');
         expect(time, lessThan(const Duration(seconds: 5)), reason: name);
       }
-      expect(Log.logs.where(const LogQuery(text: 'ÉTÉ')).count.value, 100000);
-      expect(Log.logs.statistics.value.total, 100000);
+      expect(Logan.logs.where(const LogQuery(text: 'ÉTÉ')).count.value, 100000);
+      expect(Logan.logs.statistics.value.total, 100000);
     });
 
     test('every page of a thousand entries is read in under 20 seconds', () {
@@ -187,7 +187,7 @@ void main() {
 
       // Act
       while (request != null) {
-        final page = Log.logs.page(request).value;
+        final page = Logan.logs.page(request).value;
         read += page.entries.length;
         pages++;
         request = page.next;
@@ -204,7 +204,7 @@ void main() {
     test('a watch with a limit follows a burst of writes in under 5 seconds', () async {
       // Arrange
       final lists = <List<LogEntry>>[];
-      final subscription = Log.logs
+      final subscription = Logan.logs
           .where(const LogQuery(minSeverity: LogSeverity.error, limit: 50))
           .stream
           .listen(lists.add);
@@ -213,7 +213,7 @@ void main() {
 
       // Act
       for (var index = 0; index < 1000; index++) {
-        Log.error(message: 'Burst $index.');
+        Logan.error(message: 'Burst $index.');
       }
       await settle();
       stopwatch.stop();

@@ -43,7 +43,7 @@ const Duration _microsecond = Duration(microseconds: 1);
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  tearDown(Log.dispose);
+  tearDown(Logan.dispose);
 
   late DateTime now;
 
@@ -56,9 +56,9 @@ void main() {
     time: time,
     body: () async {
       await startLog(database: file.open());
-      Log.info(message: message);
-      final runId = Log.run!.id;
-      await Log.dispose();
+      Logan.info(message: message);
+      final runId = Logan.run!.id;
+      await Logan.dispose();
       return runId;
     },
   );
@@ -72,8 +72,8 @@ void main() {
       time: _start.add(_microsecond),
       body: () async {
         await startLog(database: file.open());
-        Log.info(message: 'At the cutoff.');
-        await Log.dispose();
+        Logan.info(message: 'At the cutoff.');
+        await Logan.dispose();
       },
     );
 
@@ -82,7 +82,7 @@ void main() {
       time: _start.add(_week).add(_microsecond),
       body: () async {
         await startLog(database: file.open());
-        await Log.pruned;
+        await Logan.pruned;
       },
     );
 
@@ -103,12 +103,12 @@ void main() {
       time: _start.add(_week).add(const Duration(days: 1)),
       body: () async {
         await startLog(database: file.open());
-        await Log.pruned;
+        await Logan.pruned;
       },
     );
 
     // Assert
-    expect(keptRuns().single.id, Log.run!.id);
+    expect(keptRuns().single.id, Logan.run!.id);
     final reader = file.open();
     addTearDown(reader.close);
     final contexts = reader.select('SELECT id FROM logan_contexts WHERE run_id = ?', [oldRunId.value]);
@@ -125,12 +125,12 @@ void main() {
       time: _start.add(const Duration(days: 2)),
       body: () async {
         await startLog(database: file.open(), keepFor: const Duration(days: 1));
-        await Log.pruned;
+        await Logan.pruned;
       },
     );
 
     // Assert
-    expect(keptRuns().single.id, Log.run!.id);
+    expect(keptRuns().single.id, Logan.run!.id);
   });
 
   test('the entries of the current run are never deleted, even dated before '
@@ -140,17 +140,17 @@ void main() {
     fakeAsync((async) {
       startLog(database: file.open(), keepFor: const Duration(days: 1));
       async.flushMicrotasks();
-      Log.info(message: 'Written at launch.');
+      Logan.info(message: 'Written at launch.');
 
       // Act
       async.elapse(const Duration(days: 3));
-      Log.info(message: 'Written three days later.');
+      Logan.info(message: 'Written three days later.');
       async.elapse(Duration.zero);
 
       // Assert
       expect(currentMessages(), ['Written at launch.', 'Written three days later.']);
-      expect(keptRuns().single.id, Log.run!.id);
-      Log.dispose();
+      expect(keptRuns().single.id, Logan.run!.id);
+      Logan.dispose();
       async.flushMicrotasks();
     }, initialTime: _start);
   });
@@ -170,14 +170,14 @@ void main() {
       time: _start,
       body: () async {
         await startLog(database: file.open());
-        await Log.pruned;
+        await Logan.pruned;
       },
     );
 
     // Assert
     final messages = entriesOf(futureRunId).map((entry) => entry.message);
     expect(messages, ['From the future.']);
-    expect(Log.run!.previousRunId, futureRunId);
+    expect(Logan.run!.previousRunId, futureRunId);
   });
 
   test('the old entries are deleted with the first entry written once a day '
@@ -187,9 +187,9 @@ void main() {
     fakeAsync((async) {
       startLog(database: file.open(), keepFor: const Duration(days: 2));
       async.flushMicrotasks();
-      final oldRunId = Log.run!.id;
-      Log.info(message: 'Old.');
-      Log.dispose();
+      final oldRunId = Logan.run!.id;
+      Logan.info(message: 'Old.');
+      Logan.dispose();
       async
         ..flushMicrotasks()
         ..elapse(const Duration(days: 1));
@@ -200,14 +200,14 @@ void main() {
       final keptBeforeAnEntry = entriesOf(oldRunId).length;
 
       // Act
-      Log.info(message: 'A day later.');
+      Logan.info(message: 'A day later.');
       async.elapse(Duration.zero);
 
       // Assert
       expect(keptBeforeAnEntry, 1);
       expect(entriesOf(oldRunId), isEmpty);
-      expect(keptRuns().single.id, Log.run!.id);
-      Log.dispose();
+      expect(keptRuns().single.id, Logan.run!.id);
+      Logan.dispose();
       async.flushMicrotasks();
     }, initialTime: _start);
   });
@@ -219,9 +219,9 @@ void main() {
     fakeAsync((async) {
       startLog(database: file.open(), keepFor: const Duration(days: 1));
       async.flushMicrotasks();
-      final oldRunId = Log.run!.id;
-      Log.info(message: 'Old.');
-      Log.dispose();
+      final oldRunId = Logan.run!.id;
+      Logan.info(message: 'Old.');
+      Logan.dispose();
       async
         ..flushMicrotasks()
         ..elapse(const Duration(hours: 12));
@@ -231,12 +231,12 @@ void main() {
         ..elapse(const Duration(hours: 23));
 
       // Act
-      Log.info(message: 'Within the day.');
+      Logan.info(message: 'Within the day.');
       async.elapse(Duration.zero);
 
       // Assert
       expect(entriesOf(oldRunId), hasLength(1));
-      Log.dispose();
+      Logan.dispose();
       async.flushMicrotasks();
     }, initialTime: _start);
   });
@@ -248,7 +248,7 @@ void main() {
       async.flushMicrotasks();
 
       // Act
-      Log.dispose();
+      Logan.dispose();
       async.flushMicrotasks();
 
       // Assert
@@ -256,16 +256,16 @@ void main() {
     }, initialTime: _start);
   });
 
-  testWidgets('a widget test that starts Log and disposes it in a '
+  testWidgets('a widget test that starts Logan and disposes it in a '
       'tear-down leaves no timer behind', (tester) async {
     // Arrange
-    addTearDown(Log.dispose);
+    addTearDown(Logan.dispose);
 
     // Act
     await startLog();
 
     // Assert
-    expect(Log.isInitialized.value, isTrue);
+    expect(Logan.isInitialized.value, isTrue);
   });
 
   test('an entry written while the old ones are deleted is written at '
@@ -279,11 +279,11 @@ void main() {
         await startLog(database: file.open());
 
         // Act
-        Log.info(message: 'While pruning.');
+        Logan.info(message: 'While pruning.');
 
         // Assert
         expect(currentMessages(), ['While pruning.']);
-        await Log.pruned;
+        await Logan.pruned;
         expect(currentMessages(), ['While pruning.']);
       },
     );

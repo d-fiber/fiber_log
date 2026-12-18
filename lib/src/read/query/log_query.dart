@@ -34,15 +34,15 @@ import 'package:fiber_log/src/storage/value/run_id.dart';
 import 'package:fiber_parity/fiber_parity.dart';
 import 'package:meta/meta.dart';
 
-/// Which entries a read of `Log.logs` gives, and in which order.
+/// Which entries a read of `Logan.logs` gives, and in which order.
 ///
 /// Every filter left out matches every entry, and the filters given all
 /// have to match. A set given empty matches no entry.
 ///
 /// ```dart
-/// final problems = Log.logs.where(
+/// final problems = Logan.logs.where(
 ///   LogQuery(
-///     runs: {Log.run!.id},
+///     runs: {Logan.run!.id},
 ///     minSeverity: LogSeverity.warning,
 ///     tags: const {AppTags.payment},
 ///     text: 'refused',

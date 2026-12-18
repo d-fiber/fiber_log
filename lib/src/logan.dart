@@ -80,15 +80,15 @@ import 'package:sqlite3/common.dart';
 /// ```dart
 /// Future<void> main() async {
 ///   WidgetsFlutterBinding.ensureInitialized();
-///   await Log.initialize(device: const LogDeviceSource.none());
+///   await Logan.initialize(device: const LogDeviceSource.none());
 ///   runApp(const App());
 /// }
 ///
-/// Log.info(message: 'Profile saved.', tag: AppTags.profile, data: {'fields': 3});
-/// Log.error(message: 'The sync failed.', error: error, stackTrace: stackTrace);
+/// Logan.info(message: 'Profile saved.', tag: AppTags.profile, data: {'fields': 3});
+/// Logan.error(message: 'The sync failed.', error: error, stackTrace: stackTrace);
 ///
-/// final latest = Log.logs.latest(20).value;
-/// final path = await Log.logs.writeFile();
+/// final latest = Logan.logs.latest(20).value;
+/// final path = await Logan.logs.writeFile();
 /// ```
 ///
 /// A web page that does not serve `sqlite3.wasm`, or an app that needs no
@@ -96,19 +96,19 @@ import 'package:sqlite3/common.dart';
 /// printed to the console and the last ones kept in memory, in
 /// [recentEntries], without a database.
 ///
-/// Log also writes on its own the uncaught errors, the changes of app
+/// Logan also writes on its own the uncaught errors, the changes of app
 /// state, of screen (with a `LogNavigatorObserver`), of network, battery,
 /// memory and heat. A run that stopped without [dispose] is marked at the
 /// next launch as crashed, frozen or closed in the background, from its last
 /// entry.
 ///
-/// The logs are encrypted and only the app can read them. Log records
+/// The logs are encrypted and only the app can read them. Logan records
 /// nothing that identifies the person or the device, but the `data` of an
 /// entry is written as given: never put a password, a token or a personal
 /// detail in it.
 // The app has one log, written from anywhere, so its members are static.
 // ignore: avoid_classes_with_only_static_members
-abstract final class Log {
+abstract final class Logan {
   /// How many entries written before [initialize] are kept for the run.
   static const int pendingLimit = 1000;
   static final RunClock _runClock = RunClock();
@@ -136,12 +136,12 @@ abstract final class Log {
   /// Starts a new run and writes to it the entries logged before.
   ///
   /// Call it once at launch, before the app runs. [device] is where the
-  /// runs and the contexts read the device: Log reads nothing native
+  /// runs and the contexts read the device: Logan reads nothing native
   /// itself, so the app gives the real one;
   /// `LogDeviceSource.none()` keeps only what Flutter knows. Entries are
   /// kept for [keepFor], then deleted in the background. [isPrintingToConsole]
   /// prints each entry to the console in a debug build, which is the
-  /// default; Log never prints in a profile or release build.
+  /// default; Logan never prints in a profile or release build.
   ///
   /// It does not wait for the device to be described: that fills in shortly
   /// after. Calling it again while started, or after [initializeConsole],
@@ -155,7 +155,7 @@ abstract final class Log {
   /// the logs were written by a newer version of the app, and `unavailable`
   /// otherwise.
   ///
-  /// A test starts Log with `startLogForTest` of
+  /// A test starts Logan with `startLogForTest` of
   /// `package:fiber_log/testing.dart` instead.
   static Future<void> initialize({
     required LogDeviceSource device,
@@ -168,7 +168,7 @@ abstract final class Log {
     keys: const DatabaseKeyStore.secure(),
   );
 
-  /// Starts Log without its database: each entry is printed to the console
+  /// Starts Logan without its database: each entry is printed to the console
   /// and the last [recentLimit] ones are kept in memory, in
   /// [recentEntries], with the entries logged before.
   ///
@@ -176,16 +176,16 @@ abstract final class Log {
   /// `sqlite3.wasm`, and a test that checks what was logged without SQLite:
   ///
   /// ```dart
-  /// await Log.initializeConsole();
-  /// Log.info(message: 'Page shown.');
-  /// Log.recentEntries.value.last.message; // Page shown.
+  /// await Logan.initializeConsole();
+  /// Logan.info(message: 'Page shown.');
+  /// Logan.recentEntries.value.last.message; // Page shown.
   /// ```
   ///
   /// [isPrintingToConsole] prints each entry to the console in a debug
-  /// build, which is the default; Log never prints in a profile or release
+  /// build, which is the default; Logan never prints in a profile or release
   /// build. [isInitialized] is `true` once it completes. There is no run to
   /// read: [run] stays `null` and the reads of [logs] throw a
-  /// [LogException]. Log writes no uncaught error, app state or device
+  /// [LogException]. Logan writes no uncaught error, app state or device
   /// change by itself, only the entries of the app and the screens of a
   /// `LogNavigatorObserver`.
   ///
@@ -202,7 +202,7 @@ abstract final class Log {
   /// The last [recentLimit] entries written since [initializeConsole], the
   /// oldest first, now with `value` and as they change with `stream`.
   ///
-  /// It is empty when Log is started with [initialize], which keeps the
+  /// It is empty when Logan is started with [initialize], which keeps the
   /// entries in its database for [logs], and after [dispose].
   static Observable<List<LogEntry>> get recentEntries => _recent.entries;
 
@@ -216,18 +216,18 @@ abstract final class Log {
     required DatabaseKeyStore keys,
   }) => _initializing ??= _initializeAfterDispose(options: options, database: database, device: device, keys: keys);
 
-  /// Whether Log is started, now with `value` and as it changes with
+  /// Whether Logan is started, now with `value` and as it changes with
   /// `stream`.
   ///
   /// A screen that shows the logs waits for it rather than reading too
   /// early:
   ///
   /// ```dart
-  /// Log.isInitialized.value;               // false
-  /// await Log.initialize(device: device);
-  /// Log.isInitialized.value;               // true
-  /// Log.isInitialized.stream.listen(show); // true, then false
-  /// await Log.dispose();
+  /// Logan.isInitialized.value;               // false
+  /// await Logan.initialize(device: device);
+  /// Logan.isInitialized.value;               // true
+  /// Logan.isInitialized.stream.listen(show); // true, then false
+  /// await Logan.dispose();
   /// ```
   static Observable<bool> get isInitialized => isSessionCurrent;
 
@@ -240,7 +240,7 @@ abstract final class Log {
   /// `stream`:
   ///
   /// ```dart
-  /// final errors = Log.logs.atLeast(LogSeverity.error);
+  /// final errors = Logan.logs.atLeast(LogSeverity.error);
   /// errors.stream.listen(showErrors);
   /// ```
   ///
@@ -532,7 +532,7 @@ abstract final class Log {
   }
 
   static void _onUncaught({required String message, required Object error, required StackTrace? stackTrace}) =>
-      Log.error(message: message, error: error, stackTrace: stackTrace, tag: LogTag.uncaught);
+      Logan.error(message: message, error: error, stackTrace: stackTrace, tag: LogTag.uncaught);
 
   static void _write({required LogSession session, required EntryDraft draft}) {
     try {

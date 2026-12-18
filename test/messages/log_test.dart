@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_log/fiber_log.dart' show Log, LogSeverity;
+import 'package:fiber_log/fiber_log.dart' show Logan, LogSeverity;
 import 'package:fiber_log/write.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -37,7 +37,7 @@ import '../support/scenario_log.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  tearDown(Log.dispose);
+  tearDown(Logan.dispose);
 
   test('a message writes its text with its values, tag and data', () async {
     // Arrange

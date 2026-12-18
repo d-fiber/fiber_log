@@ -36,7 +36,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/common.dart' show CommonDatabase;
 import 'package:sqlite3/sqlite3.dart';
 
-/// Starts Log on [database], an empty database in memory when left out,
+/// Starts Logan on [database], an empty database in memory when left out,
 /// with a device that reports nothing unless [device] is given, keeping
 /// the entries for [keepFor], printing nothing.
 Future<void> startLog({
@@ -51,13 +51,13 @@ Future<void> startLog({
 );
 
 /// The entries of the run [run], the oldest first.
-List<LogEntry> entriesOf(RunId run) => Log.logs.where(LogQuery(runs: {run}, order: LogOrder.oldestFirst)).value;
+List<LogEntry> entriesOf(RunId run) => Logan.logs.where(LogQuery(runs: {run}, order: LogOrder.oldestFirst)).value;
 
 /// The entries of the current run, the oldest first.
-List<LogEntry> currentEntries() => entriesOf(Log.run!.id);
+List<LogEntry> currentEntries() => entriesOf(Logan.run!.id);
 
 /// Every run kept, the latest launched first.
-List<LogRun> keptRuns() => [for (final summary in Log.logs.runs.value) summary.run];
+List<LogRun> keptRuns() => [for (final summary in Logan.logs.runs.value) summary.run];
 
 /// The messages of the current run, the oldest first.
 List<String> currentMessages() => [for (final entry in currentEntries()) entry.message];
@@ -65,7 +65,7 @@ List<String> currentMessages() => [for (final entry in currentEntries()) entry.m
 /// Writes an info entry saying [message] at [time], as the clock of the
 /// device would have it.
 void writeAt({required DateTime time, required String message}) =>
-    withClock(Clock.fixed(time), () => Log.info(message: message));
+    withClock(Clock.fixed(time), () => Logan.info(message: message));
 
 /// Lets the microtasks and the events of the streams run.
 Future<void> settle() => Future<void>.delayed(Duration.zero);
@@ -84,7 +84,7 @@ Matcher throwsLogException(LogErrorCode code) => throwsA(isLogException(code));
 Matcher failsThenEnds(LogErrorCode code) => emitsInOrder([emitsError(isLogException(code)), emitsDone]);
 
 /// A database file of a temporary folder, opened again by each run as the
-/// app opens it at each launch, and deleted after the test once Log is
+/// app opens it at each launch, and deleted after the test once Logan is
 /// disposed.
 final class DatabaseFile {
   final Directory _folder;
@@ -92,7 +92,7 @@ final class DatabaseFile {
   /// A file in a new temporary folder.
   DatabaseFile() : _folder = Directory.systemTemp.createTempSync('log') {
     addTearDown(() async {
-      await Log.dispose();
+      await Logan.dispose();
       _folder.deleteSync(recursive: true);
     });
   }

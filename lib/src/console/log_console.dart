@@ -37,7 +37,7 @@ import 'package:flutter/foundation.dart';
 final class LogConsole {
   final ConsoleEntryFormat _format;
 
-  /// Whether the entries are printed, set by `Log.initialize()` from its
+  /// Whether the entries are printed, set by `Logan.initialize()` from its
   /// options.
   bool isEnabled = kDebugMode;
 

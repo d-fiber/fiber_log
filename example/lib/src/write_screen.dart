@@ -45,24 +45,24 @@ final class WriteScreen extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       children: [
         OutlinedButton(
-          onPressed: () => Log.trace(message: 'Trace pressed.', tag: tag, data: {'step': 1}),
+          onPressed: () => Logan.trace(message: 'Trace pressed.', tag: tag, data: {'step': 1}),
           child: const Text('trace'),
         ),
         OutlinedButton(
-          onPressed: () => Log.debug(message: 'Debug pressed.', tag: tag, data: {'cache': 'hit'}),
+          onPressed: () => Logan.debug(message: 'Debug pressed.', tag: tag, data: {'cache': 'hit'}),
           child: const Text('debug'),
         ),
         OutlinedButton(
-          onPressed: () => Log.info(message: 'Info pressed.', tag: tag, data: {'items': 3}),
+          onPressed: () => Logan.info(message: 'Info pressed.', tag: tag, data: {'items': 3}),
           child: const Text('info'),
         ),
         OutlinedButton(
-          onPressed: () => Log.warning(message: 'Warning pressed.', tag: tag, data: {'retry': 2}),
+          onPressed: () => Logan.warning(message: 'Warning pressed.', tag: tag, data: {'retry': 2}),
           child: const Text('warning'),
         ),
         const OutlinedButton(onPressed: _writeError, child: Text('error')),
         OutlinedButton(
-          onPressed: () => Log.fatal(message: 'Fatal pressed.', tag: tag, data: {'last': true}),
+          onPressed: () => Logan.fatal(message: 'Fatal pressed.', tag: tag, data: {'last': true}),
           child: const Text('fatal'),
         ),
         const SizedBox(height: 16),
@@ -79,7 +79,7 @@ final class WriteScreen extends StatelessWidget {
     try {
       int.parse(input);
     } on FormatException catch (error, stackTrace) {
-      Log.error(
+      Logan.error(
         message: 'The input is not a number.',
         error: error,
         stackTrace: stackTrace,

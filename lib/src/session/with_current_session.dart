@@ -39,7 +39,7 @@ import 'package:meta/meta.dart';
 /// a read unless told otherwise.
 ///
 /// Throws a [LogException] of code `LogErrorCode.notInitialized` before
-/// `Log.initialize()`.
+/// `Logan.initialize()`.
 @internal
 T withCurrentSession<T>({required T Function(LogSession session) use, LogOperation during = LogOperation.read}) {
   final session = requireCurrentSession();

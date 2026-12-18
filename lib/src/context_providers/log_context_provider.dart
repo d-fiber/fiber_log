@@ -34,8 +34,8 @@ import 'package:fiber_log/src/context_providers/log_data_key.dart';
 /// and fatal entry, read at the moment the entry is written, such as the
 /// last screens and taps the user made before the error.
 ///
-/// An app adds a provider to `Log.contextProviders` and removes it when
-/// it no longer applies. Log stays free of the package that knows the
+/// An app adds a provider to `Logan.contextProviders` and removes it when
+/// it no longer applies. Logan stays free of the package that knows the
 /// context: the code that holds both writes the provider.
 ///
 /// ```dart
@@ -47,7 +47,7 @@ import 'package:fiber_log/src/context_providers/log_data_key.dart';
 ///   LogContextData describe() => LogContextData({'items': cart.length});
 /// }
 ///
-/// Log.contextProviders.add(CartContext());
+/// Logan.contextProviders.add(CartContext());
 /// ```
 ///
 /// What it gives is written as the rest of the `data`: it must not hold a
@@ -62,7 +62,7 @@ abstract interface class LogContextProvider {
   /// It runs on each error and fatal entry, so it stays cheap. When it
   /// throws, or gives a [LogContextData] that cannot be written, the entry
   /// is written without it. An entry it writes itself,
-  /// through `Log.error` for example, gets no context, so that it cannot
+  /// through `Logan.error` for example, gets no context, so that it cannot
   /// loop.
   LogContextData? describe();
 }

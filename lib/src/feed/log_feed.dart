@@ -39,7 +39,7 @@ import 'package:meta/meta.dart';
 /// microtask, so that a loop writing a thousand entries reads them once.
 ///
 /// It does nothing while no one listens, so writing costs nothing more
-/// without a stream of `Log.logs`.
+/// without a stream of `Logan.logs`.
 @internal
 final class LogFeed {
   final Set<LogFeedListener> _listeners = {};

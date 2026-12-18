@@ -55,7 +55,7 @@ final class LogEntry {
   /// How serious it is.
   final LogSeverity severity;
 
-  /// What part of the app wrote it. The entries Log writes itself use
+  /// What part of the app wrote it. The entries Logan writes itself use
   /// the tags of [LogTag].
   final LogTag? tag;
 

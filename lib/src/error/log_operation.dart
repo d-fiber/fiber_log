@@ -29,27 +29,27 @@
 
 import 'package:meta/meta.dart';
 
-/// What Log was doing when something below it failed, named in the
+/// What Logan was doing when something below it failed, named in the
 /// message of the `LogException` of code `LogErrorCode.unavailable`:
 /// "The logs could not be read on this device."
 @internal
 enum LogOperation {
-  /// Opening the database of the app, at `Log.initialize()`.
+  /// Opening the database of the app, at `Logan.initialize()`.
   open('be opened'),
 
-  /// Starting the run of this launch, at `Log.initialize()`.
+  /// Starting the run of this launch, at `Logan.initialize()`.
   startRun('start a new run'),
 
-  /// A read of `Log.logs`, or of one of its streams.
+  /// A read of `Logan.logs`, or of one of its streams.
   read('be read'),
 
-  /// `Log.logs.toJson()`.
+  /// `Logan.logs.toJson()`.
   export('be turned into JSON'),
 
-  /// `Log.logs.writeFile()`.
+  /// `Logan.logs.writeFile()`.
   writeFile('be written to a file'),
 
-  /// A clear of `Log.logs`.
+  /// A clear of `Logan.logs`.
   clear('be cleared');
 
   /// What the logs could not do, as the message of the exception says it

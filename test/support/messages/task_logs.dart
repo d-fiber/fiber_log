@@ -44,7 +44,7 @@ enum TaskTitleError {
 extension type const TaskId(int value) implements Object {}
 
 /// The messages of the tasks, as an app declares them.
-@LogMessages(tag: 'tasks')
+@Log(tag: 'tasks')
 abstract final class TaskLogs {
   /// The group without a writer, as `log.tasks` is.
   const factory TaskLogs() = _$TaskLogs;
@@ -87,7 +87,7 @@ abstract final class TaskLogs {
 }
 
 /// A group with a name of its own and a tag that is not one of Dart.
-@LogMessages(tag: 'task-sync', name: 'taskSyncing')
+@Log(tag: 'task-sync', name: 'taskSyncing')
 abstract final class TaskSyncLogs {
   /// A debug of nullable values.
   @DebugLog('Sync {ratio} of {total}.')

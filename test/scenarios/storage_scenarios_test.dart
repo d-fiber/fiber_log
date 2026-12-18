@@ -40,15 +40,15 @@ import '../support/scenario_log.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  tearDown(Log.dispose);
+  tearDown(Logan.dispose);
 
   test('the entries of a run are read back at the next launch', () async {
     // Arrange
     final file = DatabaseFile();
     await startLog(database: file.open());
-    final firstRunId = Log.run!.id;
-    Log.info(message: 'Before the restart.');
-    await Log.dispose();
+    final firstRunId = Logan.run!.id;
+    Logan.info(message: 'Before the restart.');
+    await Logan.dispose();
 
     // Act
     await startLog(database: file.open());
@@ -62,9 +62,9 @@ void main() {
     // Arrange
     final file = DatabaseFile();
     await startLog(database: file.open());
-    final firstRunId = Log.run!.id;
-    Log.fatal(message: 'Out of memory.');
-    await Log.dispose();
+    final firstRunId = Logan.run!.id;
+    Logan.fatal(message: 'Out of memory.');
+    await Logan.dispose();
     file.execute("UPDATE logan_runs SET ending = 'running', ended_at = NULL");
 
     // Act
@@ -81,8 +81,8 @@ void main() {
     // Arrange
     final file = DatabaseFile();
     await startLog(database: file.open());
-    final firstRun = Log.run!;
-    await Log.dispose();
+    final firstRun = Logan.run!;
+    await Logan.dispose();
     file.execute("UPDATE logan_runs SET ending = 'running', ended_at = NULL");
 
     // Act
@@ -99,9 +99,9 @@ void main() {
     // Arrange
     final file = DatabaseFile();
     await startLog(database: file.open());
-    final firstRunId = Log.run!.id;
-    Log.info(message: 'Last words.');
-    await Log.dispose();
+    final firstRunId = Logan.run!.id;
+    Logan.info(message: 'Last words.');
+    await Logan.dispose();
     file
       ..execute("UPDATE logan_runs SET ending = 'running', ended_at = NULL")
       ..execute("UPDATE logan_contexts SET json = 'not json'")
@@ -113,7 +113,7 @@ void main() {
     // Assert
     final first = keptRuns().singleWhere((run) => run.id == firstRunId);
     expect(first.ending, RunEnding.stoppedInForeground);
-    expect(Log.isInitialized.value, isTrue);
+    expect(Logan.isInitialized.value, isTrue);
   });
 
   test('entries another writer broke are read back as far as they can '
@@ -121,9 +121,9 @@ void main() {
     // Arrange
     final file = DatabaseFile();
     await startLog(database: file.open());
-    Log.info(message: 'Broken.', data: {'a': 1});
-    final runId = Log.run!.id;
-    await Log.dispose();
+    Logan.info(message: 'Broken.', data: {'a': 1});
+    final runId = Logan.run!.id;
+    await Logan.dispose();
     file
       ..execute("UPDATE logan_contexts SET json = 'not json'")
       ..execute("UPDATE logan_entries SET severity = 42, data = '{'")
@@ -139,14 +139,14 @@ void main() {
     expect(entry.data, isNull);
     expect(entry.context.route, isNull);
     expect(keptRuns().last.app.version, isNull);
-    expect(Log.logs.toJson, returnsNormally);
+    expect(Logan.logs.toJson, returnsNormally);
   });
 
   test('a deleted database file starts over without a previous run', () async {
     // Arrange
     final file = DatabaseFile();
     await startLog(database: file.open());
-    await Log.dispose();
+    await Logan.dispose();
     file.delete();
 
     // Act
@@ -154,7 +154,7 @@ void main() {
 
     // Assert
     expect(keptRuns(), hasLength(1));
-    expect(Log.run!.previousRunId, isNull);
+    expect(Logan.run!.previousRunId, isNull);
   });
 
   test('a database locked by another connection makes initialize throw, '
@@ -163,7 +163,7 @@ void main() {
     final file = DatabaseFile();
     final locker = file.open()..execute('BEGIN EXCLUSIVE');
     file.open().close();
-    Log.info(message: 'While locked.');
+    Logan.info(message: 'While locked.');
     Object? failure;
     try {
       await startLog(database: file.open());
@@ -196,9 +196,9 @@ void main() {
     addTearDown(locker.close);
 
     // Act
-    Log.info(message: 'Lost to the lock.');
+    Logan.info(message: 'Lost to the lock.');
     locker.execute('COMMIT');
-    Log.info(message: 'After the lock.');
+    Logan.info(message: 'After the lock.');
 
     // Assert
     expect(currentMessages(), ['After the lock.']);
@@ -214,9 +214,9 @@ void main() {
 
     // Act
     for (var index = 0; index < 20; index++) {
-      Log.info(message: 'Big $index ${'x' * 10000}');
+      Logan.info(message: 'Big $index ${'x' * 10000}');
     }
-    final disposing = Log.dispose();
+    final disposing = Logan.dispose();
 
     // Assert
     await expectLater(disposing, completes);
@@ -231,12 +231,12 @@ void main() {
     database.execute('PRAGMA query_only = ON');
 
     // Act
-    Log.error(message: 'Not written.');
-    final disposing = Log.dispose();
+    Logan.error(message: 'Not written.');
+    final disposing = Logan.dispose();
 
     // Assert
     await expectLater(disposing, completes);
-    expect(Log.isInitialized.value, isFalse);
+    expect(Logan.isInitialized.value, isFalse);
   });
 
   test('a description that cannot be written does not break the run', () async {
@@ -248,11 +248,11 @@ void main() {
 
     // Act
     device.answer();
-    final describing = Log.described;
+    final describing = Logan.described;
 
     // Assert
     await expectLater(describing, completes);
-    await expectLater(Log.dispose(), completes);
+    await expectLater(Logan.dispose(), completes);
   });
 
   test('a read-only database file makes initialize throw, and keeps the '
@@ -260,8 +260,8 @@ void main() {
     // Arrange
     final file = DatabaseFile();
     await startLog(database: file.open());
-    await Log.dispose();
-    Log.info(message: 'Kept.');
+    await Logan.dispose();
+    Logan.info(message: 'Kept.');
     final readOnly = sqlite3.open(file.path, mode: OpenMode.readOnly);
 
     // Act
@@ -285,9 +285,9 @@ void main() {
     // Arrange
     final file = DatabaseFile();
     await startLog(database: file.open());
-    await Log.dispose();
+    await Logan.dispose();
     file.execute("UPDATE app_database_modules SET version = 99 WHERE name = 'logan'");
-    Log.info(message: 'Kept.');
+    Logan.info(message: 'Kept.');
 
     // Act
     final starting = startLog(database: file.open());
@@ -330,7 +330,7 @@ void main() {
           .having((failure) => failure.message, 'message', contains('be read')),
     );
     expect(
-      Log.logs.toJson,
+      Logan.logs.toJson,
       throwsA(isA<LogException>().having((failure) => failure.code, 'code', LogErrorCode.unavailable)),
     );
   });
@@ -340,10 +340,10 @@ void main() {
     // Arrange
     final file = DatabaseFile();
     await startLog(database: file.open());
-    await Log.dispose();
+    await Logan.dispose();
     await startLog(database: file.open());
-    final lastRunId = Log.run!.id;
-    await Log.dispose();
+    final lastRunId = Logan.run!.id;
+    await Logan.dispose();
     final past = DateTime.utc(2001).microsecondsSinceEpoch;
     file.execute("UPDATE logan_runs SET started_at = $past WHERE id = '${lastRunId.value}'");
 
@@ -351,7 +351,7 @@ void main() {
     await startLog(database: file.open());
 
     // Assert
-    expect(Log.run!.previousRunId, lastRunId);
+    expect(Logan.run!.previousRunId, lastRunId);
     expect(keptRuns()[1].id, lastRunId);
   });
 
@@ -361,7 +361,7 @@ void main() {
     addTearDown(device.close);
     await startLog(device: device);
     device.networks.add(const LogNetworkReading(kind: LogNetworkKind.wifi, isOnline: true));
-    await Log.dispose();
+    await Logan.dispose();
 
     // Act
     device.networks.add(const LogNetworkReading(kind: LogNetworkKind.none, isOnline: false));

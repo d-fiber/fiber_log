@@ -56,7 +56,7 @@ import 'package:fiber_log/src/storage/value/run_id.dart';
 import 'package:fiber_log/src/store/reading/log_filter.dart';
 import 'package:meta/meta.dart';
 
-/// The logs kept on the device, reached through `Log.logs`, to show them
+/// The logs kept on the device, reached through `Logan.logs`, to show them
 /// on a log screen, send them to a developer or clear them.
 ///
 /// Each read is a [LogObservable]: `value` gives its result now and
@@ -65,26 +65,26 @@ import 'package:meta/meta.dart';
 /// their statistics.
 ///
 /// ```dart
-/// final latest = Log.logs.latest(20).value;
-/// final errors = Log.logs.atLeast(LogSeverity.error);
+/// final latest = Logan.logs.latest(20).value;
+/// final errors = Logan.logs.atLeast(LogSeverity.error);
 /// errors.count.stream.listen((count) => print('$count errors'));
-/// final live = Log.logs.tail(const LogQuery()).listen(print);
-/// final path = await Log.logs.writeFile(LogQuery(runs: {Log.run!.id}));
-/// Log.logs.clear();
+/// final live = Logan.logs.tail(const LogQuery()).listen(print);
+/// final path = await Logan.logs.writeFile(LogQuery(runs: {Logan.run!.id}));
+/// Logan.logs.clear();
 /// ```
 ///
 /// Reads are synchronous and give the newest entries first unless the
 /// [LogQuery.order] says otherwise. Entries written before
-/// `Log.initialize()` show up once the run has started. Building a read
+/// `Logan.initialize()` show up once the run has started. Building a read
 /// reads nothing: only its `value` and `stream` do.
 ///
 /// Every method and every `value` throws only a [LogException], which the
 /// `stream` of a read emits as an error instead: code
-/// `LogErrorCode.notInitialized` when Log is not started,
+/// `LogErrorCode.notInitialized` when Logan is not started,
 /// `invalidQuery` for a query it cannot run, and `unavailable` when the logs
 /// cannot be read.
 final class LogBook {
-  /// The logs of `Log.logs`, which is how an app reaches them.
+  /// The logs of `Logan.logs`, which is how an app reaches them.
   @internal
   const LogBook.internal();
 
@@ -193,7 +193,7 @@ final class LogBook {
   /// comes as a [LogException] error and the stream goes on.
   ///
   /// The stream can be listened to once. Cancel the subscription to stop
-  /// it; `Log.dispose()` closes it.
+  /// it; `Logan.dispose()` closes it.
   Stream<LogEntry> tail([LogQuery query = const LogQuery()]) {
     LogFilter.check(query);
     final session = requireCurrentSession();
@@ -226,8 +226,8 @@ final class LogBook {
   /// To send the run that crashed with the one that followed it:
   ///
   /// ```dart
-  /// final run = Log.run!;
-  /// final json = Log.logs.toJson(
+  /// final run = Logan.run!;
+  /// final json = Logan.logs.toJson(
   ///   LogQuery(runs: {run.id, ?run.previousRunId}),
   /// );
   /// ```

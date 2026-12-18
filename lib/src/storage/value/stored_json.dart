@@ -29,7 +29,7 @@
 
 import 'dart:convert';
 
-/// A JSON object as a column of the tables of Log keeps it, as text.
+/// A JSON object as a column of the tables of Logan keeps it, as text.
 ///
 /// It reads back leniently: a column another writer left with something
 /// else than a JSON object reads as an empty one, so that a damaged row

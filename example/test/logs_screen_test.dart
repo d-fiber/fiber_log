@@ -38,8 +38,8 @@ void main() {
   testLog(
     description: 'the latest entry is shown first',
     body: (tester) async {
-      Log.info(message: 'First entry.');
-      Log.info(message: 'Second entry.');
+      Logan.info(message: 'First entry.');
+      Logan.info(message: 'Second entry.');
 
       await tester.pumpWidget(const MaterialApp(home: LogsScreen()));
       await tester.pump();
@@ -53,7 +53,7 @@ void main() {
   testLog(
     description: 'the share button shows the JSON of the run',
     body: (tester) async {
-      Log.info(message: 'Shared entry.');
+      Logan.info(message: 'Shared entry.');
       await tester.pumpWidget(const MaterialApp(home: LogsScreen()));
 
       await tester.tap(find.byTooltip('Share'));
@@ -71,7 +71,7 @@ void main() {
       await tester.pumpWidget(const MaterialApp(home: LogsScreen()));
       await tester.pump();
 
-      Log.error(message: 'Written while shown.');
+      Logan.error(message: 'Written while shown.');
       await tester.pump();
       await tester.pump();
 
@@ -83,7 +83,7 @@ void main() {
   testLog(
     description: 'the clear button empties the list',
     body: (tester) async {
-      Log.info(message: 'Cleared entry.');
+      Logan.info(message: 'Cleared entry.');
       await tester.pumpWidget(const MaterialApp(home: LogsScreen()));
       await tester.pump();
 
@@ -92,7 +92,7 @@ void main() {
       await tester.pump();
 
       expect(find.text('Cleared entry.'), findsNothing);
-      expect(Log.logs.count.value, 0);
+      expect(Logan.logs.count.value, 0);
     },
   );
 }

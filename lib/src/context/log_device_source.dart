@@ -36,12 +36,12 @@ import 'package:fiber_log/src/device/log_network_reading.dart';
 import 'package:fiber_log/src/device/log_storage_reading.dart';
 import 'package:fiber_log/src/device/log_thermal_state.dart';
 
-/// Where Log reads the device: its description once per run, and the
+/// Where Logan reads the device: its description once per run, and the
 /// changes of its network, battery, memory and heat while the run lasts.
 ///
-/// Log does not read the device itself, so that it runs anywhere,
+/// Logan does not read the device itself, so that it runs anywhere,
 /// a test included, without native code. The app gives it the real
-/// device through `Log.initialize`. A test gives [LogDeviceSource.none], or a fake
+/// device through `Logan.initialize`. A test gives [LogDeviceSource.none], or a fake
 /// of its own, to `startLogForTest` of `package:fiber_log/testing.dart`.
 ///
 /// Each read may return `null`, fail or take time: the run never waits
@@ -49,7 +49,7 @@ import 'package:fiber_log/src/device/log_thermal_state.dart';
 /// unknown.
 ///
 /// ```dart
-/// await Log.initialize(device: const LogDeviceSource.none());
+/// await Logan.initialize(device: const LogDeviceSource.none());
 /// ```
 abstract interface class LogDeviceSource {
   /// A device that reports nothing, for a test that does not look at the

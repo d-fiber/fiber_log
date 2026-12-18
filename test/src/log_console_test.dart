@@ -34,24 +34,24 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  tearDown(Log.dispose);
+  tearDown(Logan.dispose);
 
-  test('initializeConsole starts Log without a run', () async {
+  test('initializeConsole starts Logan without a run', () async {
     // Act
-    await Log.initializeConsole(isPrintingToConsole: false);
+    await Logan.initializeConsole(isPrintingToConsole: false);
 
     // Assert
-    expect(Log.isInitialized.value, isTrue);
-    expect(Log.run, isNull);
-    expect(Log.recentEntries.value, isEmpty);
+    expect(Logan.isInitialized.value, isTrue);
+    expect(Logan.run, isNull);
+    expect(Logan.recentEntries.value, isEmpty);
   });
 
   test('an entry is kept with its severity, message, tag, data and error', () async {
     // Arrange
-    await Log.initializeConsole(isPrintingToConsole: false);
+    await Logan.initializeConsole(isPrintingToConsole: false);
 
     // Act
-    Log.error(
+    Logan.error(
       message: 'Payment refused.',
       error: const FormatException('bad amount'),
       tag: const LogTag('payment'),
@@ -59,7 +59,7 @@ void main() {
     );
 
     // Assert
-    final entry = Log.recentEntries.value.single;
+    final entry = Logan.recentEntries.value.single;
     expect(entry.severity, LogSeverity.error);
     expect(entry.message, 'Payment refused.');
     expect(entry.tag, const LogTag('payment'));
@@ -71,14 +71,14 @@ void main() {
   test('the entries share the id of the run and number from 1', () async {
     // Arrange
     final runId = RegExp(r'^\d{8}T\d{6}Z-[0-9a-f]{4}$');
-    await Log.initializeConsole(isPrintingToConsole: false);
+    await Logan.initializeConsole(isPrintingToConsole: false);
 
     // Act
-    Log.info(message: 'First.');
-    Log.info(message: 'Second.');
+    Logan.info(message: 'First.');
+    Logan.info(message: 'Second.');
 
     // Assert
-    final entries = Log.recentEntries.value;
+    final entries = Logan.recentEntries.value;
     expect(entries.map((entry) => entry.id.value), [1, 2]);
     expect(entries.map((entry) => entry.runId).toSet(), hasLength(1));
     expect(entries.first.runId.value, matches(runId));
@@ -87,42 +87,42 @@ void main() {
 
   test('the entries written before initializeConsole are kept first', () async {
     // Arrange
-    Log.info(message: 'Before.');
+    Logan.info(message: 'Before.');
 
     // Act
-    await Log.initializeConsole(isPrintingToConsole: false);
-    Log.info(message: 'After.');
+    await Logan.initializeConsole(isPrintingToConsole: false);
+    Logan.info(message: 'After.');
 
     // Assert
-    expect(Log.recentEntries.value.map((entry) => entry.message), ['Before.', 'After.']);
+    expect(Logan.recentEntries.value.map((entry) => entry.message), ['Before.', 'After.']);
   });
 
   test('only the last recentLimit entries are kept, the oldest first', () async {
     // Arrange
-    await Log.initializeConsole(isPrintingToConsole: false);
+    await Logan.initializeConsole(isPrintingToConsole: false);
 
     // Act
-    for (var index = 0; index < Log.recentLimit + 2; index++) {
-      Log.debug(message: 'Entry $index.');
+    for (var index = 0; index < Logan.recentLimit + 2; index++) {
+      Logan.debug(message: 'Entry $index.');
     }
 
     // Assert
-    final entries = Log.recentEntries.value;
-    expect(entries, hasLength(Log.recentLimit));
+    final entries = Logan.recentEntries.value;
+    expect(entries, hasLength(Logan.recentLimit));
     expect(entries.first.message, 'Entry 2.');
-    expect(entries.last.message, 'Entry ${Log.recentLimit + 1}.');
+    expect(entries.last.message, 'Entry ${Logan.recentLimit + 1}.');
   });
 
   test('recentEntries tells each new entry', () async {
     // Arrange
-    await Log.initializeConsole(isPrintingToConsole: false);
+    await Logan.initializeConsole(isPrintingToConsole: false);
     final counts = <int>[];
-    final subscription = Log.recentEntries.stream.listen((entries) => counts.add(entries.length));
+    final subscription = Logan.recentEntries.stream.listen((entries) => counts.add(entries.length));
     addTearDown(subscription.cancel);
 
     // Act
-    Log.info(message: 'One.');
-    Log.info(message: 'Two.');
+    Logan.info(message: 'One.');
+    Logan.info(message: 'Two.');
     await pumpEventQueue();
 
     // Assert
@@ -131,24 +131,24 @@ void main() {
 
   test('dispose empties recentEntries and stops keeping the entries', () async {
     // Arrange
-    await Log.initializeConsole(isPrintingToConsole: false);
-    Log.info(message: 'Kept.');
+    await Logan.initializeConsole(isPrintingToConsole: false);
+    Logan.info(message: 'Kept.');
 
     // Act
-    await Log.dispose();
-    Log.info(message: 'Not kept.');
+    await Logan.dispose();
+    Logan.info(message: 'Not kept.');
 
     // Assert
-    expect(Log.isInitialized.value, isFalse);
-    expect(Log.recentEntries.value, isEmpty);
+    expect(Logan.isInitialized.value, isFalse);
+    expect(Logan.recentEntries.value, isEmpty);
   });
 
   test('the logs cannot be read: there is no database', () async {
     // Arrange
-    await Log.initializeConsole(isPrintingToConsole: false);
+    await Logan.initializeConsole(isPrintingToConsole: false);
 
     // Act
-    List<LogRunSummary> read() => Log.logs.runs.value;
+    List<LogRunSummary> read() => Logan.logs.runs.value;
 
     // Assert
     expect(read, throwsA(isA<LogException>().having((failure) => failure.code, 'code', LogErrorCode.notInitialized)));
@@ -156,30 +156,30 @@ void main() {
 
   test('initialize after initializeConsole does nothing', () async {
     // Arrange
-    await Log.initializeConsole(isPrintingToConsole: false);
+    await Logan.initializeConsole(isPrintingToConsole: false);
 
     // Act
-    await Log.initialize(device: const LogDeviceSource.none());
+    await Logan.initialize(device: const LogDeviceSource.none());
 
     // Assert
-    expect(Log.run, isNull);
-    expect(Log.isInitialized.value, isTrue);
+    expect(Logan.run, isNull);
+    expect(Logan.isInitialized.value, isTrue);
   });
 
   test('initializeConsole during a dispose starts once the dispose ends', () async {
     // Arrange
-    await Log.initializeConsole(isPrintingToConsole: false);
-    Log.info(message: 'Before the dispose.');
-    final disposing = Log.dispose();
+    await Logan.initializeConsole(isPrintingToConsole: false);
+    Logan.info(message: 'Before the dispose.');
+    final disposing = Logan.dispose();
 
     // Act
-    final initializing = Log.initializeConsole(isPrintingToConsole: false);
+    final initializing = Logan.initializeConsole(isPrintingToConsole: false);
     await disposing;
     await initializing;
 
     // Assert
-    expect(Log.isInitialized.value, isTrue);
-    expect(Log.recentEntries.value, isEmpty);
+    expect(Logan.isInitialized.value, isTrue);
+    expect(Logan.recentEntries.value, isEmpty);
   });
 
   test('isPrintingToConsole: false prints nothing, true prints each entry', () async {
@@ -190,11 +190,11 @@ void main() {
     addTearDown(() => debugPrint = previous);
 
     // Act
-    await Log.initializeConsole(isPrintingToConsole: false);
-    Log.info(message: 'Silent.');
-    await Log.dispose();
-    await Log.initializeConsole(isPrintingToConsole: true);
-    Log.info(message: 'Printed.');
+    await Logan.initializeConsole(isPrintingToConsole: false);
+    Logan.info(message: 'Silent.');
+    await Logan.dispose();
+    await Logan.initializeConsole(isPrintingToConsole: true);
+    Logan.info(message: 'Printed.');
 
     // Assert
     expect(printed.where((line) => line.contains('Silent.')), isEmpty);

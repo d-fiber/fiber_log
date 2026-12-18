@@ -32,9 +32,9 @@ import 'package:fiber_log/src/error/log_exception.dart';
 import 'package:fiber_log/src/error/log_operation.dart';
 import 'package:meta/meta.dart';
 
-/// Throws [error], thrown at [stackTrace] [during] an operation of Log,
+/// Throws [error], thrown at [stackTrace] [during] an operation of Logan,
 /// as the [LogException] that tells the app what happened, so that no
-/// error from below Log reaches the app.
+/// error from below Logan reaches the app.
 ///
 /// A [LogException] is thrown as it is.
 @internal
@@ -42,7 +42,7 @@ Never throwAsLogException({required Object error, required StackTrace stackTrace
     Error.throwWithStackTrace(logExceptionOf(error: error, stackTrace: stackTrace, during: during), stackTrace);
 
 /// The [LogException] that tells the app what happened when [error] was
-/// thrown at [stackTrace] [during] an operation of Log: [error] itself
+/// thrown at [stackTrace] [during] an operation of Logan: [error] itself
 /// when it is one.
 @internal
 LogException logExceptionOf({required Object error, required StackTrace stackTrace, required LogOperation during}) =>

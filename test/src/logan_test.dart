@@ -52,7 +52,7 @@ void main() {
   setUp(() => device = FakeDeviceSource());
 
   tearDown(() async {
-    await Log.dispose();
+    await Logan.dispose();
     await device.close();
   });
 
@@ -64,14 +64,14 @@ void main() {
     await initialize();
 
     // Assert
-    expect(Log.run!.id, matches(id));
-    expect(Log.run!.ending, RunEnding.running);
+    expect(Logan.run!.id, matches(id));
+    expect(Logan.run!.ending, RunEnding.running);
     expect(keptRuns(), hasLength(1));
   });
 
   test('the entries written before initialize go to the run', () async {
     // Arrange
-    Log.info(message: 'Before initialize.');
+    Logan.info(message: 'Before initialize.');
 
     // Act
     await initialize();
@@ -87,7 +87,7 @@ void main() {
     final stackTrace = StackTrace.current;
 
     // Act
-    Log.error(
+    Logan.error(
       message: 'Payment refused.',
       error: const FormatException('bad amount'),
       stackTrace: stackTrace,
@@ -110,7 +110,7 @@ void main() {
 
     // Act
     for (final severity in LogSeverity.values) {
-      Log.log(severity: severity, message: severity.name);
+      Logan.log(severity: severity, message: severity.name);
     }
 
     // Assert
@@ -124,7 +124,7 @@ void main() {
     final error = _CountingError();
 
     // Act
-    Log.log(severity: LogSeverity.trace, message: 'Traced.', error: error);
+    Logan.log(severity: LogSeverity.trace, message: 'Traced.', error: error);
 
     // Assert
     expect(error.descriptions, 1);
@@ -134,12 +134,12 @@ void main() {
   test('entries reads from a severity up', () async {
     // Arrange
     await initialize();
-    Log.info(message: 'Info.');
-    Log.error(message: 'Error.');
+    Logan.info(message: 'Info.');
+    Logan.error(message: 'Error.');
 
     // Act
-    final entries = Log.logs
-        .where(LogQuery(runs: {Log.run!.id}, minSeverity: LogSeverity.error, order: LogOrder.oldestFirst))
+    final entries = Logan.logs
+        .where(LogQuery(runs: {Logan.run!.id}, minSeverity: LogSeverity.error, order: LogOrder.oldestFirst))
         .value;
 
     // Assert
@@ -153,7 +153,7 @@ void main() {
 
     // Act
     device.networks.add(const LogNetworkReading(kind: LogNetworkKind.cellular, isOnline: false));
-    Log.info(message: 'Sync failed.');
+    Logan.info(message: 'Sync failed.');
 
     // Assert
     final entries = currentEntries();
@@ -174,7 +174,7 @@ void main() {
 
     // Act
     observer.didPush(route, null);
-    Log.info(message: 'Cart shown.');
+    Logan.info(message: 'Cart shown.');
 
     // Assert
     final entries = currentEntries();
@@ -201,7 +201,7 @@ void main() {
     await initialize();
 
     // Act
-    await Log.described;
+    await Logan.described;
 
     // Assert
     final run = keptRuns().single;
@@ -214,17 +214,17 @@ void main() {
   test('toJson gives the runs and their entries as JSON', () async {
     // Arrange
     await initialize();
-    Log.warning(message: 'Slow screen.', data: {'milliseconds': 900});
+    Logan.warning(message: 'Slow screen.', data: {'milliseconds': 900});
 
     // Act
-    final json = jsonDecode(Log.logs.toJson()) as Map<String, Object?>;
+    final json = jsonDecode(Logan.logs.toJson()) as Map<String, Object?>;
 
     // Assert
     final runs = json['runs']! as List<Object?>;
     final run = runs.single! as Map<String, Object?>;
     final entries = run['entries']! as List<Object?>;
     expect(json['format'], 'log');
-    expect(run['id'], Log.run!.id.value);
+    expect(run['id'], Logan.run!.id.value);
     expect(entries.map((entry) => (entry! as Map<String, Object?>)['message']), contains('Slow screen.'));
   });
 
@@ -246,7 +246,7 @@ void main() {
 
   test('runs throws before initialize', () {
     // Arrange
-    List<LogRunSummary> read() => Log.logs.runs.value;
+    List<LogRunSummary> read() => Logan.logs.runs.value;
 
     // Act
     final reading = expectLater(
@@ -283,14 +283,14 @@ void main() {
     await initialize();
 
     // Act
-    await Log.dispose();
+    await Logan.dispose();
 
     // Assert
     expect(Database.isInitialized.value, isTrue);
     expect(other.database.select('SELECT * FROM other_notes'), isEmpty);
   });
 
-  test('another module releasing its lease while Log starts keeps the '
+  test('another module releasing its lease while Logan starts keeps the '
       'database open', () async {
     // Arrange
     final other = await Database.open(module: const OtherModule(), database: sqlite3.openInMemory());
@@ -305,12 +305,12 @@ void main() {
     expect(keptRuns(), hasLength(1));
   });
 
-  test('dispose closes the database when Log held the last lease', () async {
+  test('dispose closes the database when Logan held the last lease', () async {
     // Arrange
     await initialize();
 
     // Act
-    await Log.dispose();
+    await Logan.dispose();
 
     // Assert
     expect(Database.isInitialized.value, isFalse);
@@ -319,7 +319,7 @@ void main() {
   group('isInitialized', () {
     test('is false before initialize', () {
       // Arrange
-      final isInitialized = Log.isInitialized;
+      final isInitialized = Logan.isInitialized;
 
       // Act
       final isReady = isInitialized.value;
@@ -330,7 +330,7 @@ void main() {
 
     test('is true once initialize completes', () async {
       // Arrange
-      final isInitialized = Log.isInitialized;
+      final isInitialized = Logan.isInitialized;
 
       // Act
       await initialize();
@@ -344,20 +344,20 @@ void main() {
       await initialize();
 
       // Act
-      await Log.dispose();
+      await Logan.dispose();
 
       // Assert
-      expect(Log.isInitialized.value, isFalse);
+      expect(Logan.isInitialized.value, isFalse);
     });
 
     test('its stream follows one initialize and dispose', () async {
       // Arrange
       final values = <bool>[];
-      final subscription = Log.isInitialized.stream.listen(values.add);
+      final subscription = Logan.isInitialized.stream.listen(values.add);
 
       // Act
       await initialize();
-      await Log.dispose();
+      await Logan.dispose();
       await settle();
 
       // Assert
@@ -368,14 +368,14 @@ void main() {
     test('stays false when the run fails to start', () async {
       // Arrange
       final values = <bool>[];
-      final subscription = Log.isInitialized.stream.listen(values.add);
+      final subscription = Logan.isInitialized.stream.listen(values.add);
 
       // Act
       final initializing = startLogForTest(device: _UnreachableNetworkSource(), database: sqlite3.openInMemory());
 
       // Assert
       await expectLater(initializing, throwsLogException(LogErrorCode.unavailable));
-      expect(Log.isInitialized.value, isFalse);
+      expect(Logan.isInitialized.value, isFalse);
       expect(values, [false]);
       await subscription.cancel();
     });
@@ -383,7 +383,7 @@ void main() {
     test('stays false when initialize throws', () async {
       // Arrange
       final values = <bool>[];
-      final subscription = Log.isInitialized.stream.listen(values.add);
+      final subscription = Logan.isInitialized.stream.listen(values.add);
 
       // Act
       final initializing = startLogForTest(
@@ -393,7 +393,7 @@ void main() {
 
       // Assert
       await expectLater(initializing, throwsLogException(LogErrorCode.invalidKeepFor));
-      expect(Log.isInitialized.value, isFalse);
+      expect(Logan.isInitialized.value, isFalse);
       expect(values, [false]);
       await subscription.cancel();
     });
@@ -405,10 +405,10 @@ void main() {
     await startLogForTest(database: sqlite3.openInMemory());
 
     // Act
-    await Log.dispose();
+    await Logan.dispose();
 
     // Assert
-    expect(Log.isInitialized.value, isFalse);
+    expect(Logan.isInitialized.value, isFalse);
     expect(Database.isInitialized.value, isFalse);
   });
 }

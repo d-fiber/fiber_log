@@ -88,7 +88,7 @@ final class ContextTracker with WidgetsBindingObserver {
   /// Stops following the app and the device.
   ///
   /// The subscriptions are cancelled without waiting for them: in a widget
-  /// test, waiting would resume `Log.dispose()` outside the fake zone and
+  /// test, waiting would resume `Logan.dispose()` outside the fake zone and
   /// never complete.
   void stop() {
     WidgetsBinding.instance.removeObserver(this);

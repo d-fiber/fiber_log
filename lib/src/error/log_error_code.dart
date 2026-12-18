@@ -39,15 +39,15 @@
 /// }
 /// ```
 enum LogErrorCode {
-  /// The logs were read before `Log.initialize()` completed, after
-  /// `Log.dispose()`, or while `Log.initializeConsole()` only prints them.
+  /// The logs were read before `Logan.initialize()` completed, after
+  /// `Logan.dispose()`, or while `Logan.initializeConsole()` only prints them.
   notInitialized,
 
   /// `keepFor` was zero or negative, which would delete every entry as soon
   /// as it is written.
   invalidKeepFor,
 
-  /// A read of `Log.logs` was given a query it cannot run: a negative
+  /// A read of `Logan.logs` was given a query it cannot run: a negative
   /// count, limit, offset or page size, or an end before its start.
   invalidQuery,
 

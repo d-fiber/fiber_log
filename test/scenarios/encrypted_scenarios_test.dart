@@ -47,7 +47,7 @@ void main() {
 
   File databaseFile() => File('${folder.path}/${Database.fileName}');
 
-  Future<void> launch([DatabaseKeyStore? store]) => Log.initializeWith(
+  Future<void> launch([DatabaseKeyStore? store]) => Logan.initializeWith(
     options: const LogOptions(isPrintingToConsole: false),
     database: null,
     device: const LogDeviceSource.none(),
@@ -64,7 +64,7 @@ void main() {
   });
 
   tearDown(() async {
-    await Log.dispose();
+    await Logan.dispose();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(_pathProvider, null);
     folder.deleteSync(recursive: true);
   });
@@ -72,10 +72,10 @@ void main() {
   test('the file on disk holds none of the messages', () async {
     // Arrange
     await launch();
-    Log.info(message: 'card 4970 declined');
+    Logan.info(message: 'card 4970 declined');
 
     // Act
-    await Log.dispose();
+    await Logan.dispose();
 
     // Assert
     final bytes = latin1.decode(databaseFile().readAsBytesSync());
@@ -87,37 +87,37 @@ void main() {
       'key', () async {
     // Arrange
     await launch();
-    final firstRunId = Log.run!.id;
-    Log.info(message: 'Before the restart.');
-    await Log.dispose();
+    final firstRunId = Logan.run!.id;
+    Logan.info(message: 'Before the restart.');
+    await Logan.dispose();
 
     // Act
     await launch();
 
     // Assert
-    expect(Log.run!.previousRunId, firstRunId);
+    expect(Logan.run!.previousRunId, firstRunId);
     expect(entriesOf(firstRunId).map((entry) => entry.message), ['Before the restart.']);
   });
 
   test('a lost key starts a new database without the older runs', () async {
     // Arrange
     await launch();
-    Log.info(message: 'Unreadable after the key is lost.');
-    await Log.dispose();
+    Logan.info(message: 'Unreadable after the key is lost.');
+    await Logan.dispose();
 
     // Act
     await launch(MemoryKeyStore());
 
     // Assert
     expect(keptRuns(), hasLength(1));
-    expect(Log.run!.previousRunId, isNull);
+    expect(Logan.run!.previousRunId, isNull);
   });
 
   test('a file whose first page was overwritten starts a new '
       'database', () async {
     // Arrange
     await launch();
-    await Log.dispose();
+    await Logan.dispose();
     final file = databaseFile();
     final bytes = file.readAsBytesSync();
     final random = Random(1);
@@ -138,9 +138,9 @@ void main() {
     // Arrange
     await launch();
     for (var index = 0; index < 200; index++) {
-      Log.info(message: 'Entry $index ${'x' * 200}');
+      Logan.info(message: 'Entry $index ${'x' * 200}');
     }
-    await Log.dispose();
+    await Logan.dispose();
     final file = databaseFile();
     final bytes = file.readAsBytesSync();
     final random = Random(2);
@@ -148,7 +148,7 @@ void main() {
       bytes[index] = random.nextInt(256);
     }
     file.writeAsBytesSync(bytes);
-    Log.info(message: 'Waiting in memory.');
+    Logan.info(message: 'Waiting in memory.');
     final corrupt = throwsA(
       isA<LogException>()
           .having((failure) => failure.code, 'code', LogErrorCode.unavailable)
@@ -172,7 +172,7 @@ void main() {
   test('a key store that refuses the key gives a typed error, and the '
       'entries wait for the next try', () async {
     // Arrange
-    Log.info(message: 'Kept for the next try.');
+    Logan.info(message: 'Kept for the next try.');
     final refusing = MemoryKeyStore()..isRefusing = true;
 
     // Act

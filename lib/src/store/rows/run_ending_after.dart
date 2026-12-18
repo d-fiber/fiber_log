@@ -34,7 +34,7 @@ import 'package:fiber_log/src/model/log_severity.dart';
 import 'package:fiber_log/src/storage/value/run_ending.dart';
 import 'package:meta/meta.dart';
 
-/// How a run that stopped without `Log.dispose()` ended, told by [last],
+/// How a run that stopped without `Logan.dispose()` ended, told by [last],
 /// its last entry: [RunEnding.crashed] after a fatal entry, else
 /// [RunEnding.stoppedInBackground] when the app was in the background, and
 /// [RunEnding.stoppedInForeground] otherwise, a state not known included.

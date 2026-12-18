@@ -44,13 +44,13 @@ void main() {
 
   final refusals = <String, String>{
     '''
-@LogMessages(tag: 'tasks')
+@Log(tag: 'tasks')
 enum TaskLogs { loaded }
 ''':
-        '@LogMessages annotates a class, and TaskLogs is not one: declare '
+        '@Log annotates a class, and TaskLogs is not one: declare '
         'abstract final class TaskLogs.',
     '''
-@LogMessages(tag: 'tasks')
+@Log(tag: 'tasks')
 abstract interface class TaskLogs {
   @InfoLog('Loaded.')
   void loaded();
@@ -59,7 +59,7 @@ abstract interface class TaskLogs {
         'TaskLogs is not abstract final: declare abstract final class '
         'TaskLogs, so that only its generated part writes its messages.',
     '''
-@LogMessages(tag: 'tasks')
+@Log(tag: 'tasks')
 abstract final class TaskLogs<T> {
   @InfoLog('Loaded.')
   void loaded();
@@ -68,43 +68,43 @@ abstract final class TaskLogs<T> {
         'TaskLogs is generic: a group of log messages takes no type '
         'parameter.',
     '''
-@LogMessages(tag: ' ')
+@Log(tag: ' ')
 abstract final class TaskLogs {
   @InfoLog('Loaded.')
   void loaded();
 }
 ''':
-        'TaskLogs has an empty tag: give @LogMessages the tag of its '
+        'TaskLogs has an empty tag: give @Log the tag of its '
         "entries, such as tag: 'tasks'.",
     '''
-@LogMessages(tag: '2fa')
+@Log(tag: '2fa')
 abstract final class TwoFactorLogs {
   @InfoLog('Code sent.')
   void sent();
 }
 ''':
         "The tag '2fa' of TwoFactorLogs gives no name of Dart for its getter "
-        "on log: give @LogMessages a name, such as name: 'tasks'.",
+        "on log: give @Log a name, such as name: 'tasks'.",
     '''
-@LogMessages(tag: 'tasks', name: 'my tasks')
+@Log(tag: 'tasks', name: 'my tasks')
 abstract final class TaskLogs {
   @InfoLog('Loaded.')
   void loaded();
 }
 ''':
         "The name 'my tasks' of TaskLogs is not a name of Dart: give "
-        "@LogMessages a name such as 'tasks'.",
+        "@Log a name such as 'tasks'.",
     '''
-@LogMessages(tag: 'error')
+@Log(tag: 'error')
 abstract final class ErrorLogs {
   @ErrorLog('Shown.')
   void shown();
 }
 ''':
         'ErrorLogs would be log.error, which LogWriter already has: give '
-        "@LogMessages another name, such as name: 'errorLogs'.",
+        "@Log another name, such as name: 'errorLogs'.",
     '''
-@LogMessages(tag: 'tasks', name: 'tag')
+@Log(tag: 'tasks', name: 'tag')
 abstract final class TaskLogs {
   @InfoLog('Loaded.')
   void loaded();
@@ -112,7 +112,7 @@ abstract final class TaskLogs {
 ''':
         'TaskLogs would be log.tag, which LogWriter already has',
     '''
-@LogMessages(tag: 'tasks')
+@Log(tag: 'tasks')
 abstract final class TaskLogs {
   @InfoLog('Loaded.')
   void writeInfo();
@@ -121,13 +121,13 @@ abstract final class TaskLogs {
         'TaskLogs.writeInfo has the name of a method of LogGroupWriter, which '
         'writes the messages of the group: give it another name.',
     '''
-@LogMessages(tag: 'tasks')
+@Log(tag: 'tasks')
 abstract final class TaskLogs {
   @InfoLog('Loaded.')
   void loaded();
 }
 
-@LogMessages(tag: 'tasks', name: 'taskList')
+@Log(tag: 'tasks', name: 'taskList')
 abstract final class TaskListLogs {
   @InfoLog('Shown.')
   void shown();
@@ -136,22 +136,22 @@ abstract final class TaskListLogs {
         'TaskListLogs and TaskLogs (lib/src/logs9.dart) both write the tag '
         "'tasks': keep the messages of one tag in one group.",
     '''
-@LogMessages(tag: 'tasks')
+@Log(tag: 'tasks')
 abstract final class TaskLogs {
   @InfoLog('Loaded.')
   void loaded();
 }
 
-@LogMessages(tag: 'task_list', name: 'tasks')
+@Log(tag: 'task_list', name: 'tasks')
 abstract final class TaskListLogs {
   @InfoLog('Shown.')
   void shown();
 }
 ''':
         'TaskListLogs and TaskLogs (lib/src/logs10.dart) are both log.tasks: '
-        'give one of them another name in its @LogMessages.',
+        'give one of them another name in its @Log.',
     '''
-@LogMessages(tag: 'tasks')
+@Log(tag: 'tasks')
 abstract final class TaskLogs {
   int get count;
 }
@@ -160,14 +160,14 @@ abstract final class TaskLogs {
         'only abstract methods with a severity, such as '
         "@InfoLog('Task removed.') void removed({required String id});.",
     '''
-@LogMessages(tag: 'tasks')
+@Log(tag: 'tasks')
 abstract final class TaskLogs {
   void loaded() {}
 }
 ''':
         'TaskLogs declares loaded, which is not a log message',
     '''
-@LogMessages(tag: 'tasks')
+@Log(tag: 'tasks')
 abstract final class TaskLogs {
   void loaded();
 }
@@ -176,7 +176,7 @@ abstract final class TaskLogs {
         '@TraceLog, @DebugLog, @InfoLog, @WarningLog, @ErrorLog or '
         '@FatalLog, and its text.',
     '''
-@LogMessages(tag: 'tasks')
+@Log(tag: 'tasks')
 abstract final class TaskLogs {
   @InfoLog('Loaded.')
   @WarningLog('Loaded.')
@@ -186,7 +186,7 @@ abstract final class TaskLogs {
         'TaskLogs.loaded has 2 severities, @InfoLog and @WarningLog: keep '
         'one.',
     '''
-@LogMessages(tag: 'tasks')
+@Log(tag: 'tasks')
 abstract final class TaskLogs {
   @InfoLog('Loaded.')
   int loaded();
@@ -194,7 +194,7 @@ abstract final class TaskLogs {
 ''':
         'TaskLogs.loaded returns int: a log message returns void.',
     '''
-@LogMessages(tag: 'tasks')
+@Log(tag: 'tasks')
 abstract final class TaskLogs {
   @InfoLog('Loaded.')
   void loaded<T>();
@@ -202,7 +202,7 @@ abstract final class TaskLogs {
 ''':
         'TaskLogs.loaded is generic: a log message takes no type parameter.',
     '''
-@LogMessages(tag: 'tasks')
+@Log(tag: 'tasks')
 abstract final class TaskLogs {
   @InfoLog('')
   void loaded();
@@ -211,7 +211,7 @@ abstract final class TaskLogs {
         'TaskLogs.loaded has an empty text: write what happened, such as '
         "@InfoLog('{count} tasks loaded.').",
     '''
-@LogMessages(tag: 'tasks')
+@Log(tag: 'tasks')
 abstract final class TaskLogs {
   @InfoLog('{count} tasks loaded.')
   void loaded(int count);
@@ -224,7 +224,7 @@ final class Task {
   const Task();
 }
 
-@LogMessages(tag: 'tasks')
+@Log(tag: 'tasks')
 abstract final class TaskLogs {
   @InfoLog('Task added.')
   void added({required Task task});
@@ -241,7 +241,7 @@ final class Task {
 
 extension type const TaskRef(Task task) {}
 
-@LogMessages(tag: 'tasks')
+@Log(tag: 'tasks')
 abstract final class TaskLogs {
   @InfoLog('Task opened.')
   void opened({required TaskRef task});
@@ -249,7 +249,7 @@ abstract final class TaskLogs {
 ''':
         'TaskLogs.opened takes task, a TaskRef, which an entry cannot keep',
     '''
-@LogMessages(tag: 'tasks')
+@Log(tag: 'tasks')
 abstract final class TaskLogs {
   @InfoLog('Counted.')
   void counted({required Map<String, int> counts});
@@ -258,7 +258,7 @@ abstract final class TaskLogs {
         'TaskLogs.counted takes counts, a Map<String, int>, which an entry '
         'cannot keep',
     '''
-@LogMessages(tag: 'tasks')
+@Log(tag: 'tasks')
 abstract final class TaskLogs {
   @InfoLog('Grouped.')
   void grouped({required List<List<int>> ids});
@@ -267,7 +267,7 @@ abstract final class TaskLogs {
         'TaskLogs.grouped takes ids, a List<List<int>>, which an entry '
         'cannot keep',
     '''
-@LogMessages(tag: 'tasks')
+@Log(tag: 'tasks')
 abstract final class TaskLogs {
   @InfoLog('Failed.')
   void failed({Object? error});
@@ -277,7 +277,7 @@ abstract final class TaskLogs {
         '@ErrorLog or a @FatalLog message takes an error and its stackTrace. '
         'Raise its severity, or rename the parameter to keep it in the data.',
     '''
-@LogMessages(tag: 'tasks')
+@Log(tag: 'tasks')
 abstract final class TaskLogs {
   @DebugLog('Failed.')
   void failed({StackTrace? stackTrace});
@@ -287,7 +287,7 @@ abstract final class TaskLogs {
     '''
 enum TaskTitleError { empty }
 
-@LogMessages(tag: 'tasks')
+@Log(tag: 'tasks')
 abstract final class TaskLogs {
   @WarningLog('Task form refused.')
   void formRefused({required TaskTitleError error});
@@ -297,7 +297,7 @@ abstract final class TaskLogs {
         'one the entry keeps apart, an Object?. Declare it Object? error, '
         'or rename the parameter to keep it in the data, such as reason.',
     '''
-@LogMessages(tag: 'tasks')
+@Log(tag: 'tasks')
 abstract final class TaskLogs {
   @ErrorLog('Failed.')
   void failed({String? stackTrace});
@@ -307,7 +307,7 @@ abstract final class TaskLogs {
         'one the entry keeps apart, a StackTrace?. Declare it StackTrace? '
         'stackTrace',
     '''
-@LogMessages(tag: 'tasks')
+@Log(tag: 'tasks')
 abstract final class TaskLogs {
   @InfoLog('{count} tasks loaded.')
   void loaded({required int total});
@@ -316,7 +316,7 @@ abstract final class TaskLogs {
         'The text of TaskLogs.loaded shows {count}, which is not one of its '
         'parameters: add the named parameter count, or change the text.',
     '''
-@LogMessages(tag: 'tasks')
+@Log(tag: 'tasks')
 abstract final class TaskLogs {
   @ErrorLog('Failed: {error}.')
   void failed({Object? error});
@@ -342,7 +342,7 @@ abstract final class TaskLogs {
     // Act
     final outcome = await fixture.compile(
       '''
-@LogMessages(tag: 'tasks')
+@Log(tag: 'tasks')
 abstract final class TaskLogs {
   @InfoLog('Loaded.')
   void loaded();
@@ -355,7 +355,7 @@ abstract final class TaskLogs {
     // Assert
     expect(
       outcome.refusal,
-      'task_logs.dart holds the @LogMessages group TaskLogs: add part '
+      'task_logs.dart holds the @Log group TaskLogs: add part '
       "'../gen/log/task_logs.g.dart'; below its imports.",
     );
   });
@@ -364,7 +364,7 @@ abstract final class TaskLogs {
     // Act
     final outcome = await fixture.compile(
       '''
-@LogMessages(tag: 'tasks')
+@Log(tag: 'tasks')
 abstract final class TaskLogs {
   @InfoLog('Loaded.')
   void loaded();
@@ -387,14 +387,14 @@ abstract final class TaskLogs {
     // Act
     final outcome = await fixture.compile(
       '''
-@LogMessages(tag: 'tasks')
+@Log(tag: 'tasks')
 abstract final class TaskLogs {
   @InfoLog('Loaded.')
   void loaded();
 }
 ''',
       name: 'hidden_logs',
-      logImport: "import 'package:fiber_log/write.dart' show LogMessages, InfoLog;",
+      logImport: "import 'package:fiber_log/write.dart' show Log, InfoLog;",
     );
 
     // Assert
@@ -418,7 +418,7 @@ abstract final class TaskLogs {
     // Act
     final outcome = await fixture.compile(
       '''
-@LogMessages(tag: 'tasks')
+@Log(tag: 'tasks')
 abstract final class TaskLogs {
   @InfoLog('Loaded.')
   void loaded();
@@ -447,7 +447,7 @@ abstract final class TaskLogs {
     // Act
     final outcome = await fixture.compile(
       '''
-@LogMessages(tag: 'tasks')
+@Log(tag: 'tasks')
 abstract final class TaskLogs {
   @InfoLog('Loaded.')
   void loaded();
@@ -460,7 +460,7 @@ abstract final class TaskLogs {
     expect(
       outcome.refusal,
       'TaskLogs and TaskListLogs (lib/src/list/task_list_logs.dart) are both '
-      'log.tasks: give one of them another name in its @LogMessages.',
+      'log.tasks: give one of them another name in its @Log.',
     );
   });
 }

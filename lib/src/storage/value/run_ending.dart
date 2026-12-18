@@ -41,7 +41,7 @@ enum RunEnding {
   /// The run is the current one.
   running,
 
-  /// The app called `Log.dispose()`.
+  /// The app called `Logan.dispose()`.
   closed,
 
   /// The last entry was a fatal one.

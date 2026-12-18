@@ -38,7 +38,7 @@ import 'package:meta/meta.dart';
 /// ```dart
 /// LogPageRequest? request = const LogPageRequest(size: 100);
 /// while (request != null) {
-///   final page = Log.logs.page(request);
+///   final page = Logan.logs.page(request);
 ///   show(page.entries);
 ///   request = page.next;
 /// }

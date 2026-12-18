@@ -40,7 +40,7 @@ import '../support/scenario_log.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  tearDown(Log.dispose);
+  tearDown(Logan.dispose);
 
   test('fifty initialize and dispose calls without waiting end on one '
       'working run', () async {
@@ -52,17 +52,17 @@ void main() {
     for (var index = 0; index < 50; index++) {
       calls
         ..add(startLog(database: file.open()))
-        ..add(Log.dispose());
+        ..add(Logan.dispose());
     }
     calls.add(startLog(database: file.open()));
     await Future.wait(calls);
-    Log.info(message: 'Last run.');
+    Logan.info(message: 'Last run.');
 
     // Assert
-    expect(Log.isInitialized.value, isTrue);
-    expect(messagesOf(Log.logs.ofCurrentRun.value), ['Last run.']);
-    final runs = Log.logs.runs.value;
-    expect(runs.first.run.id, Log.run!.id);
+    expect(Logan.isInitialized.value, isTrue);
+    expect(messagesOf(Logan.logs.ofCurrentRun.value), ['Last run.']);
+    final runs = Logan.logs.runs.value;
+    expect(runs.first.run.id, Logan.run!.id);
     expect(runs.skip(1).map((summary) => summary.run.ending), everyElement(RunEnding.closed));
   });
 
@@ -70,13 +70,13 @@ void main() {
       'anything else', () async {
     // Arrange
     await startLog();
-    Log.info(message: 'Read.');
+    Logan.info(message: 'Read.');
 
     // Act
-    final disposing = Log.dispose();
+    final disposing = Logan.dispose();
     Object? outcome;
     try {
-      outcome = Log.logs.count.value;
+      outcome = Logan.logs.count.value;
     } on LogException catch (failure) {
       outcome = failure.code;
     }
@@ -91,7 +91,7 @@ void main() {
     final starting = startLog();
 
     // Act
-    Stream<LogEntry> tail() => Log.logs.tail();
+    Stream<LogEntry> tail() => Logan.logs.tail();
 
     // Assert
     expect(tail, throwsLogException(LogErrorCode.notInitialized));
@@ -109,11 +109,11 @@ void main() {
 
     // Act
     await startLogForTest(database: database);
-    Log.info(message: 'Quiet.');
+    Logan.info(message: 'Quiet.');
 
     // Assert
     expect(printed, isEmpty);
-    expect(Log.logs.latest(1).value.single.context.network, isNull);
+    expect(Logan.logs.latest(1).value.single.context.network, isNull);
     expect(database.select('SELECT COUNT(*) AS count FROM logan_entries').first['count'], 1);
   });
 

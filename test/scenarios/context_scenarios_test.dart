@@ -43,7 +43,7 @@ void main() {
   setUp(() => device = FakeDeviceSource());
 
   tearDown(() async {
-    await Log.dispose();
+    await Logan.dispose();
     await device.close();
   });
 
@@ -139,7 +139,7 @@ void main() {
 
     // Act
     device.memories.add(const LogMemoryReading(totalBytes: 4000, availableBytes: 1000));
-    Log.info(message: 'After.');
+    Logan.info(message: 'After.');
 
     // Assert
     expect(currentMessages(), ['After.']);
@@ -153,7 +153,7 @@ void main() {
 
     // Act
     for (var index = 0; index < 1000; index++) {
-      Log.info(message: '$index');
+      Logan.info(message: '$index');
     }
 
     // Assert
@@ -167,12 +167,12 @@ void main() {
     await startLog(device: device);
 
     // Act
-    Log.setRoute('/a');
-    Log.info(message: 'On a.');
-    Log.setRoute('/b');
-    Log.info(message: 'On b.');
-    Log.setRoute('/a');
-    Log.info(message: 'On a again.');
+    Logan.setRoute('/a');
+    Logan.info(message: 'On a.');
+    Logan.setRoute('/b');
+    Logan.info(message: 'On b.');
+    Logan.setRoute('/a');
+    Logan.info(message: 'On a again.');
 
     // Assert
     expect(currentEntries().map((entry) => entry.context.route), ['/a', '/b', '/a']);

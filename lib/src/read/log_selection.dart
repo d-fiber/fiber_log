@@ -38,12 +38,12 @@ import 'package:fiber_log/src/store/reading/log_filter.dart';
 import 'package:fiber_log/src/store/reading/log_reader.dart';
 import 'package:meta/meta.dart';
 
-/// The entries of one query, such as `Log.logs.tagged(AppTags.sync)`: a
+/// The entries of one query, such as `Logan.logs.tagged(AppTags.sync)`: a
 /// read of the entries themselves, with the reads of their [count],
 /// whether one [isExisting], and their [statistics].
 ///
 /// ```dart
-/// final sync = Log.logs.tagged(AppTags.sync);
+/// final sync = Logan.logs.tagged(AppTags.sync);
 /// final entries = sync.value;
 /// final count = sync.count.value;
 /// sync.exists.stream.listen((any) => print(any ? 'synced' : 'never'));

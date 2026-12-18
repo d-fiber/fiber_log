@@ -52,13 +52,13 @@ import 'package:meta/meta.dart';
 /// errors and what deletes the old entries.
 @internal
 final class LogSession {
-  /// The tables of Log, closed by [dispose].
+  /// The tables of Logan, closed by [dispose].
   final LogStorage storage;
 
   /// Where the run is written.
   final LogStore store;
 
-  /// Where `Log.logs` reads the runs and the entries.
+  /// Where `Logan.logs` reads the runs and the entries.
   final LogReader reader;
 
   /// What deletes the entries and the runs, never the current run.

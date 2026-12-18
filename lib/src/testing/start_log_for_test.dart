@@ -29,12 +29,12 @@
 
 import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_log/src/context/log_device_source.dart';
-import 'package:fiber_log/src/log.dart';
 import 'package:fiber_log/src/log_options.dart';
+import 'package:fiber_log/src/logan.dart';
 import 'package:meta/meta.dart';
 import 'package:sqlite3/common.dart';
 
-/// Starts [Log] for a test, like `Log.initialize()` but on the given
+/// Starts [Logan] for a test, like `Logan.initialize()` but on the given
 /// [database] and [device].
 ///
 /// Give an in-memory [database] so each test starts empty. [device] reports
@@ -45,13 +45,13 @@ import 'package:sqlite3/common.dart';
 /// setUp(
 ///   () => startLogForTest(database: sqlite3.openInMemory()),
 /// );
-/// tearDown(Log.dispose);
+/// tearDown(Logan.dispose);
 /// ```
 ///
-/// It throws what `Log.initialize()` throws.
+/// It throws what `Logan.initialize()` throws.
 @visibleForTesting
 Future<void> startLogForTest({
   LogOptions options = const LogOptions(isPrintingToConsole: false),
   CommonDatabase? database,
   LogDeviceSource device = const LogDeviceSource.none(),
-}) => Log.initializeWith(options: options, database: database, device: device, keys: const DatabaseKeyStore.secure());
+}) => Logan.initializeWith(options: options, database: database, device: device, keys: const DatabaseKeyStore.secure());

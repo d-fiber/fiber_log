@@ -38,7 +38,7 @@ import '../support/scenario_log.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  tearDown(Log.dispose);
+  tearDown(Logan.dispose);
 
   test('initialize twice at once starts one run', () async {
     // Arrange
@@ -57,14 +57,14 @@ void main() {
       'its options', () async {
     // Arrange
     await startLog();
-    final runId = Log.run!.id;
+    final runId = Logan.run!.id;
 
     // Act
     final again = startLog(keepFor: Duration.zero);
 
     // Assert
     await expectLater(again, completes);
-    expect(Log.run!.id, runId);
+    expect(Logan.run!.id, runId);
   });
 
   test('dispose twice at once ends the run once', () async {
@@ -72,10 +72,10 @@ void main() {
     await startLog();
 
     // Act
-    await Future.wait([Log.dispose(), Log.dispose()]);
+    await Future.wait([Logan.dispose(), Logan.dispose()]);
 
     // Assert
-    expect(Log.isInitialized.value, isFalse);
+    expect(Logan.isInitialized.value, isFalse);
     expect(Database.isInitialized.value, isFalse);
   });
 
@@ -84,11 +84,11 @@ void main() {
     final isOpenBefore = Database.isInitialized.value;
 
     // Act
-    await Log.dispose();
+    await Logan.dispose();
 
     // Assert
     expect(isOpenBefore, isFalse);
-    expect(Log.isInitialized.value, isFalse);
+    expect(Logan.isInitialized.value, isFalse);
   });
 
   test('dispose while initialize runs waits for it, then ends the run', () async {
@@ -96,11 +96,11 @@ void main() {
     final starting = startLog();
 
     // Act
-    await Log.dispose();
+    await Logan.dispose();
     await starting;
 
     // Assert
-    expect(Log.isInitialized.value, isFalse);
+    expect(Logan.isInitialized.value, isFalse);
     expect(Database.isInitialized.value, isFalse);
   });
 
@@ -109,14 +109,14 @@ void main() {
     // Arrange
     final database = DatabaseFile();
     await startLog(database: database.open());
-    final firstRunId = Log.run!.id;
-    await Log.dispose();
+    final firstRunId = Logan.run!.id;
+    await Logan.dispose();
 
     // Act
     await startLog(database: database.open());
 
     // Assert
-    expect(Log.run!.previousRunId, firstRunId);
+    expect(Logan.run!.previousRunId, firstRunId);
     expect(keptRuns().last.ending, RunEnding.closed);
     expect(keptRuns().last.endedAt, isNotNull);
   });
@@ -127,13 +127,13 @@ void main() {
     await startLog();
 
     // Act
-    final disposing = Log.dispose();
+    final disposing = Logan.dispose();
     final starting = startLog();
     await Future.wait([disposing, starting]);
-    Log.info(message: 'Fresh run.');
+    Logan.info(message: 'Fresh run.');
 
     // Assert
-    expect(Log.isInitialized.value, isTrue);
+    expect(Logan.isInitialized.value, isTrue);
     expect(currentMessages(), ['Fresh run.']);
   });
 
@@ -142,14 +142,14 @@ void main() {
     await startLog();
 
     // Act
-    await Log.dispose();
+    await Logan.dispose();
 
     // Assert
-    expect(() => Log.logs.runs.value, throwsA(_notInitialized));
-    expect(() => Log.logs.ofRun(const RunId('any')).value, throwsA(_notInitialized));
-    expect(Log.logs.toJson, throwsA(_notInitialized));
-    expect(Log.logs.writeFile, throwsA(_notInitialized));
-    expect(Log.run, isNull);
+    expect(() => Logan.logs.runs.value, throwsA(_notInitialized));
+    expect(() => Logan.logs.ofRun(const RunId('any')).value, throwsA(_notInitialized));
+    expect(Logan.logs.toJson, throwsA(_notInitialized));
+    expect(Logan.logs.writeFile, throwsA(_notInitialized));
+    expect(Logan.run, isNull);
   });
 
   for (final keepFor in const [Duration.zero, Duration(days: -1)]) {
@@ -175,13 +175,13 @@ void main() {
     });
   }
 
-  test('Log.initialize takes the options one by one and checks them '
+  test('Logan.initialize takes the options one by one and checks them '
       'before opening anything', () async {
     // Arrange
     const keepFor = Duration.zero;
 
     // Act
-    final starting = Log.initialize(device: const LogDeviceSource.none(), keepFor: keepFor);
+    final starting = Logan.initialize(device: const LogDeviceSource.none(), keepFor: keepFor);
 
     // Assert
     await expectLater(

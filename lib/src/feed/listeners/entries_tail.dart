@@ -42,7 +42,7 @@ import 'package:fiber_log/src/store/reading/log_filter.dart';
 import 'package:fiber_log/src/store/reading/log_reader.dart';
 import 'package:meta/meta.dart';
 
-/// The stream of `Log.logs.tail`: each entry that matches its query,
+/// The stream of `Logan.logs.tail`: each entry that matches its query,
 /// written after it is listened to, the oldest first.
 ///
 /// It listens to its feed only while it is listened to: a subscription

@@ -33,18 +33,18 @@ import 'package:fiber_log/src/storage/value/log_id.dart';
 import 'package:fiber_log/src/storage/value/run_id.dart';
 import 'package:meta/meta.dart';
 
-/// The deletions of the entries and the runs of the tables of Log, for
-/// the clears of `Log.logs` and the pruning of the old entries.
+/// The deletions of the entries and the runs of the tables of Logan, for
+/// the clears of `Logan.logs` and the pruning of the old entries.
 ///
 /// The current run [currentRun] is never deleted, so that the next entry is
 /// written to it. Each deletion is told to [feed], with the last entry
-/// left, for the streams of `Log.logs`.
+/// left, for the streams of `Logan.logs`.
 @internal
 final class LogEraser {
   /// The tables the entries and the runs are deleted from.
   final LogStorage storage;
 
-  /// What tells the streams of `Log.logs` of the deletions.
+  /// What tells the streams of `Logan.logs` of the deletions.
   final LogFeed feed;
 
   /// The run being written, never deleted.
