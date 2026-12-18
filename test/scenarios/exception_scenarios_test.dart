@@ -43,22 +43,22 @@ TypeMatcher<LogException> _failure({required LogErrorCode code, Matcher cause = 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  tearDown(Log.dispose);
+  tearDown(Logan.dispose);
 
   test('every invalid query names its problem and has no cause', () async {
     // Arrange
     await startLog();
     final reads = <Object? Function()>[
-      () => Log.logs.latest(-1).value,
-      () => Log.logs.where(const LogQuery(offset: -1)).value,
-      () => Log.logs.where(const LogQuery(limit: -3)).count.value,
-      () => Log.logs.where(LogQuery(from: DateTime.utc(2027), to: DateTime.utc(2026))).isExisting.value,
-      () => Log.logs.where(const LogQuery(limit: -1)).statistics.value,
-      () => Log.logs.page(const LogPageRequest(size: -1)).value,
-      () => Log.logs.page(const LogPageRequest(query: LogQuery(offset: -1))).value,
-      () => Log.logs.tail(const LogQuery(limit: -1)),
-      () => Log.logs.toJson(const LogQuery(limit: -1)),
-      () => Log.logs.between(start: DateTime.utc(2027), end: DateTime.utc(2026)).value,
+      () => Logan.logs.latest(-1).value,
+      () => Logan.logs.where(const LogQuery(offset: -1)).value,
+      () => Logan.logs.where(const LogQuery(limit: -3)).count.value,
+      () => Logan.logs.where(LogQuery(from: DateTime.utc(2027), to: DateTime.utc(2026))).isExisting.value,
+      () => Logan.logs.where(const LogQuery(limit: -1)).statistics.value,
+      () => Logan.logs.page(const LogPageRequest(size: -1)).value,
+      () => Logan.logs.page(const LogPageRequest(query: LogQuery(offset: -1))).value,
+      () => Logan.logs.tail(const LogQuery(limit: -1)),
+      () => Logan.logs.toJson(const LogQuery(limit: -1)),
+      () => Logan.logs.between(start: DateTime.utc(2027), end: DateTime.utc(2026)).value,
     ];
 
     // Act
@@ -82,7 +82,7 @@ void main() {
     final file = DatabaseFile();
     final connection = file.open();
     await startLog(database: connection);
-    Log.info(message: 'Kept.');
+    Logan.info(message: 'Kept.');
     connection.execute(
       'CREATE TRIGGER refuse BEFORE DELETE ON logan_entries '
       "BEGIN SELECT RAISE(ABORT, 'refused'); END",
@@ -91,9 +91,9 @@ void main() {
     // Act
     final failures = <Object?>[];
     for (final clear in <int Function()>[
-      Log.logs.clear,
-      () => Log.logs.clearRun(Log.run!.id),
-      () => Log.logs.clearBefore(DateTime.utc(3000)),
+      Logan.logs.clear,
+      () => Logan.logs.clearRun(Logan.run!.id),
+      () => Logan.logs.clearBefore(DateTime.utc(3000)),
     ]) {
       try {
         clear();
@@ -113,7 +113,7 @@ void main() {
         ).having((failure) => failure.message, 'message', contains('be cleared')),
       ),
     );
-    expect(messagesOf(Log.logs.all.value), ['Kept.']);
+    expect(messagesOf(Logan.logs.all.value), ['Kept.']);
   });
 
   test('every read of a dropped table throws an unavailable LogException', () async {
@@ -122,15 +122,15 @@ void main() {
     await startLog(database: file.open());
     file.execute('DROP TABLE logan_entries');
     final reads = <Object? Function()>[
-      () => Log.logs.byId(const LogId(1)).value,
-      () => Log.logs.all.value,
-      () => Log.logs.count.value,
-      () => Log.logs.isExisting.value,
-      () => Log.logs.page(const LogPageRequest()).value,
-      () => Log.logs.runs.value,
-      () => Log.logs.run(Log.run!.id).value,
-      () => Log.logs.statistics.value,
-      () => Log.logs.toJson(),
+      () => Logan.logs.byId(const LogId(1)).value,
+      () => Logan.logs.all.value,
+      () => Logan.logs.count.value,
+      () => Logan.logs.isExisting.value,
+      () => Logan.logs.page(const LogPageRequest()).value,
+      () => Logan.logs.runs.value,
+      () => Logan.logs.run(Logan.run!.id).value,
+      () => Logan.logs.statistics.value,
+      () => Logan.logs.toJson(),
     ];
 
     // Act

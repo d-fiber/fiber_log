@@ -46,16 +46,16 @@ import 'package:fiber_log/src/write/entry_draft.dart';
 import 'package:meta/meta.dart';
 
 /// The writes of the runs, their contexts and their entries to the tables
-/// of Log.
+/// of Logan.
 ///
 /// Every write is synchronous, so an entry is stored when the call that
 /// logs it returns, even if the app stops right after. Each entry written
-/// is told to [feed], for the streams of `Log.logs`.
+/// is told to [feed], for the streams of `Logan.logs`.
 @internal
 final class LogStore {
   final LogStorage _storage;
 
-  /// What tells the streams of `Log.logs` that entries were written or
+  /// What tells the streams of `Logan.logs` that entries were written or
   /// deleted.
   final LogFeed feed = LogFeed();
 

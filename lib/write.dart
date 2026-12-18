@@ -31,7 +31,7 @@
 /// current run without seeing how the logs are started, read, sent or
 /// cleared.
 ///
-/// The code that starts Log and may read its logs imports
+/// The code that starts Logan and may read its logs imports
 /// `package:fiber_log/fiber_log.dart`. The rest of the app imports this
 /// library, so that it can write an entry but never open, read or delete
 /// the logs of the user:
@@ -50,8 +50,8 @@
 /// reads nothing.
 library;
 
-export 'package:fiber_log/src/annotation/log_messages.dart'
-    show DebugLog, ErrorLog, FatalLog, InfoLog, LogMessages, TraceLog, WarningLog;
+export 'package:fiber_log/src/annotation/log.dart'
+    show DebugLog, ErrorLog, FatalLog, InfoLog, Log, TraceLog, WarningLog;
 export 'package:fiber_log/src/context/log_navigator_observer.dart';
 export 'package:fiber_log/src/model/log_tag.dart';
 export 'package:fiber_log/src/write/log.dart';

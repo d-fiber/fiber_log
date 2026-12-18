@@ -29,7 +29,7 @@
 
 import 'package:fiber_database/fiber_database.dart';
 
-/// A module of another package, sharing the database with Log.
+/// A module of another package, sharing the database with Logan.
 final class OtherModule extends DatabaseModule {
   /// The module `other`, with one table.
   const OtherModule();

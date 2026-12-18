@@ -1,3 +1,22 @@
+## 2.0.0
+
+* **Breaking:** renames the class `Log` to `Logan`. Every static member keeps its name: `Logan.initialize`, `Logan.initializeConsole`, `Logan.info`, `Logan.logs`, `Logan.recentEntries`, `Logan.isInitialized`, `Logan.dispose`...
+* **Breaking:** renames the annotation `@LogMessages` to `@Log`. Its arguments (`tag:`, `name:`), the message annotations (`@InfoLog`, `@DebugLog`...), `LogWriter`, `LogGroupWriter` and the `log` getter keep their names, and the generated parts keep their paths under `gen/log/`.
+* The builder factory of `build.yaml` is now `logBuilder`; its key `fiber_log:log` is unchanged, so a `build.yaml` that sets its options keeps working.
+* Requires `fiber_observable` 2.0.0 and `fiber_database` 1.1.0 or later, their latest versions.
+
+Migration: replace `Log.` with `Logan.` (and `show Log` with `show Logan`), then `@LogMessages(` with `@Log(`, in that order, and run `dart run build_runner build` to write the parts again.
+
+```dart
+@Log(tag: 'favorite')
+abstract final class FavoriteLogs {
+  @InfoLog('Favorite set to {isFavorite}.')
+  void toggled({required bool isFavorite});
+}
+
+await Logan.initialize(device: const LogDeviceSource.none());
+```
+
 ## 1.1.1
 
 * Requires `fiber_database` 1.0.1, `fiber_observable` 1.0.1, `fiber_parity` 1.0.1, `analyzer` 14.8.0, `clock` 1.1.3, `dart_style` 3.1.14, `glob` 2.2.0, `meta` 1.19.0, `path` 1.9.1 and `sqlite3` 3.9.3 or later, their latest versions.

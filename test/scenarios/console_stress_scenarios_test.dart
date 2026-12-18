@@ -50,7 +50,7 @@ final RegExp _escape = RegExp('\u001b\\[[0-9;]*m');
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  tearDown(Log.dispose);
+  tearDown(Logan.dispose);
 
   for (final severity in LogSeverity.values) {
     test('a ${severity.name} entry reads the same styled once the escape '
@@ -149,10 +149,10 @@ void main() {
     await startLog(isPrintingToConsole: true);
 
     // Act
-    Log.info(message: 'Printed.');
-    await Log.dispose();
+    Logan.info(message: 'Printed.');
+    await Logan.dispose();
     await startLog();
-    Log.info(message: 'Not printed.');
+    Logan.info(message: 'Not printed.');
 
     // Assert
     expect(printed.where((line) => line.contains('Printed.')), hasLength(1));

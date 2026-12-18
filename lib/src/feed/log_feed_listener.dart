@@ -31,7 +31,7 @@ import 'package:fiber_log/src/feed/log_change.dart';
 import 'package:meta/meta.dart';
 
 /// What a `LogFeed` tells of the changes of the entries: a stream of
-/// `Log.logs` that reads them again.
+/// `Logan.logs` that reads them again.
 @internal
 abstract interface class LogFeedListener {
   /// Reacts to [change], made since the last call.

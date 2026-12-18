@@ -47,8 +47,8 @@ import 'package:fiber_log/src/store/rows/run_row_conversion.dart';
 import 'package:fiber_log/src/store/severity_ranks.dart';
 import 'package:meta/meta.dart';
 
-/// The reads of the runs and the entries from the tables of Log, turned
-/// into the models of `Log.logs`.
+/// The reads of the runs and the entries from the tables of Logan, turned
+/// into the models of `Logan.logs`.
 @internal
 final class LogReader {
   static final SeverityRank _errorRank = LogSeverity.error.rank;

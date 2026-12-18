@@ -34,7 +34,7 @@ import 'package:material_ui/material_ui.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
-    await Log.initialize(device: const LogDeviceSource.none(), keepFor: const Duration(days: 3));
+    await Logan.initialize(device: const LogDeviceSource.none(), keepFor: const Duration(days: 3));
   } on LogException catch (failure) {
     runApp(MaterialApp(home: Scaffold(body: SelectableText(failure.message))));
     return;

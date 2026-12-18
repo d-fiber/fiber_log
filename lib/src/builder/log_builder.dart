@@ -32,8 +32,12 @@ import 'package:fiber_log/src/builder/log_library_writer.dart';
 import 'package:fiber_log/src/builder/read/log_group_names.dart';
 import 'package:glob/glob.dart';
 
+/// An `@Log(` annotation, prefixed or not, which a file of groups holds and
+/// an `@InfoLog(` does not match.
+final RegExp _groupAnnotation = RegExp(r'@(?:\w+\.)?Log\(');
+
 /// Writes the part of each file of `lib/` and `test/` that holds a
-/// `@LogMessages` group under `gen/log/`, in the tree of the file below
+/// `@Log` group under `gen/log/`, in the tree of the file below
 /// `src/features/`, or else below `src/` (see [logPartPath]):
 /// `lib/src/tasks/task_logs.dart` gets `lib/gen/log/tasks/task_logs.g.dart`,
 /// so that all the generated code of a package lives in `lib/gen/`, apart
@@ -45,9 +49,9 @@ import 'package:glob/glob.dart';
 /// `lib/src/features/tasks/tasks.dart` and `lib/src/tasks/tasks.dart`, stop
 /// the build before it starts: build_runner refuses two inputs that declare
 /// one output.
-final class LogMessagesBuilder implements Builder {
+final class LogBuilder implements Builder {
   /// The builder of the log messages of a package.
-  const LogMessagesBuilder();
+  const LogBuilder();
 
   @override
   Map<String, List<String>> get buildExtensions => const <String, List<String>>{
@@ -64,7 +68,7 @@ final class LogMessagesBuilder implements Builder {
     final input = buildStep.inputId;
     if (input.path.endsWith('.g.dart')) return;
     final source = await buildStep.readAsString(input);
-    if (!source.contains('LogMessages(') || !await buildStep.resolver.isLibrary(input)) {
+    if (!_groupAnnotation.hasMatch(source) || !await buildStep.resolver.isLibrary(input)) {
       return;
     }
     final library = await buildStep.resolver.libraryFor(input);
@@ -83,7 +87,7 @@ final class LogMessagesBuilder implements Builder {
     await for (final asset in buildStep.findAssets(Glob('$folder/**.dart'))) {
       if (asset == input || asset.path.endsWith('.g.dart')) continue;
       final source = await buildStep.readAsString(asset);
-      if (!source.contains('LogMessages(')) continue;
+      if (!_groupAnnotation.hasMatch(source)) continue;
       others.addAll(LogGroupDeclaration.readAll(source: source, path: asset.path));
     }
     return others;

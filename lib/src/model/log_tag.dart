@@ -37,7 +37,7 @@
 ///   static const LogTag payment = LogTag('payment');
 /// }
 ///
-/// Log.info(message: 'Cart paid.', tag: AppTags.payment);
+/// Logan.info(message: 'Cart paid.', tag: AppTags.payment);
 /// ```
 extension type const LogTag(String name) implements Object {
   /// An error nothing caught, from Flutter or from the rest of the app.

@@ -65,7 +65,7 @@ String? logPartPath(String path) {
 
 /// The part of [library], the file [path] relative to the root of its
 /// package, written at [logPartPath], or null when it holds no
-/// `@LogMessages` group. [others] are the groups of the other files of the
+/// `@Log` group. [others] are the groups of the other files of the
 /// package, which no group of [library] may share a getter or a tag with.
 ///
 /// It throws an [InvalidGenerationSourceError] when a group cannot be
@@ -136,7 +136,7 @@ void _checkUnique({
       throw InvalidGenerationSourceError(
         '${group.className} and ${other.className} (${other.path}) are both '
         'log.${group.getter}: give one of them another name in its '
-        '@LogMessages.',
+        '@Log.',
         element: element,
       );
     }
@@ -174,7 +174,7 @@ void _checkPart({
     );
   }
   throw InvalidGenerationSourceError(
-    '$fileName holds the @LogMessages group ${element.name}: add part '
+    '$fileName holds the @Log group ${element.name}: add part '
     "'$partUri'; below its imports.",
     element: element,
   );

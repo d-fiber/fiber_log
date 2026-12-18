@@ -35,7 +35,7 @@ import 'package:fiber_log/src/storage/value/run_id.dart';
 /// and its device kept as the JSON of `LogApp` and `LogDevice`.
 @Table(name: 'runs')
 final class RunRow {
-  /// The id of the run, given by Log.
+  /// The id of the run, given by Logan.
   final RunId id;
 
   /// When the run started.

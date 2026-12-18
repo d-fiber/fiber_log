@@ -35,12 +35,12 @@ import 'package:fiber_log/src/read/query/log_query.dart';
 import 'package:fiber_observable/fiber_observable.dart';
 import 'package:meta/meta.dart';
 
-/// One read of the logs, such as `Log.logs.latest(20)`: its result now
+/// One read of the logs, such as `Logan.logs.latest(20)`: its result now
 /// with [value], or as it changes with [stream].
 ///
 /// ```dart
-/// final latest = Log.logs.latest(20).value;
-/// Log.logs.count.stream.listen((count) => print('$count entries'));
+/// final latest = Logan.logs.latest(20).value;
+/// Logan.logs.count.stream.listen((count) => print('$count entries'));
 /// ```
 ///
 /// Keep a read and use it as often as needed: each [value] reads the logs
@@ -48,14 +48,14 @@ import 'package:meta/meta.dart';
 /// first state from [value] and follows [stream].
 ///
 /// [value] throws a [LogException] of code
-/// `LogErrorCode.notInitialized` when Log is not started,
+/// `LogErrorCode.notInitialized` when Logan is not started,
 /// `invalidQuery` for a query it cannot run, and `unavailable` when the logs
 /// cannot be read.
 ///
 /// [stream] gives the result when listened to, then again each time a
 /// write or a deletion changes it. A failed read comes as a
-/// [LogException] error and the stream goes on. When Log is not
-/// started, it emits the `notInitialized` error and ends; `Log.dispose()`
+/// [LogException] error and the stream goes on. When Logan is not
+/// started, it emits the `notInitialized` error and ends; `Logan.dispose()`
 /// ends it too.
 base class LogObservable<T> extends ComputedObservable<T> {
   /// A read of [read], whose results [same] compares (`==` when left out),

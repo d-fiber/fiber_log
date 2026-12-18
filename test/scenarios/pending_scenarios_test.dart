@@ -37,12 +37,12 @@ import '../support/scenario_log.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  tearDown(Log.dispose);
+  tearDown(Logan.dispose);
 
   test('entries written before initialize keep their order', () async {
     // Arrange
     for (var index = 0; index < 10; index++) {
-      Log.info(message: 'Early $index.');
+      Logan.info(message: 'Early $index.');
     }
 
     // Act
@@ -55,9 +55,9 @@ void main() {
   test('past the pending limit, only the latest entries are kept, in '
       'order', () async {
     // Arrange
-    const written = Log.pendingLimit + 250;
+    const written = Logan.pendingLimit + 250;
     for (var index = 0; index < written; index++) {
-      Log.info(message: '$index');
+      Logan.info(message: '$index');
     }
 
     // Act
@@ -70,13 +70,13 @@ void main() {
   test('pending entries are written once, not again after a second '
       'initialize', () async {
     // Arrange
-    Log.info(message: 'Once.');
+    Logan.info(message: 'Once.');
     await startLog();
-    final runId = Log.run!.id;
+    final runId = Logan.run!.id;
     final database = sqlite3.openInMemory();
 
     // Act
-    await Log.dispose();
+    await Logan.dispose();
     await startLog(database: database);
 
     // Assert
@@ -89,7 +89,7 @@ void main() {
     final starting = startLog();
 
     // Act
-    Log.info(message: 'While starting.');
+    Logan.info(message: 'While starting.');
     await starting;
 
     // Assert
@@ -99,9 +99,9 @@ void main() {
   test('pending entries of every severity are written at initialize, trace '
       'included', () async {
     // Arrange
-    Log.trace(message: 'Traced.');
-    Log.debug(message: 'Debugged.');
-    Log.warning(message: 'Warned.');
+    Logan.trace(message: 'Traced.');
+    Logan.debug(message: 'Debugged.');
+    Logan.warning(message: 'Warned.');
 
     // Act
     await startLog();
@@ -113,23 +113,23 @@ void main() {
   test('pending entries are timed from the first entry, which starts the '
       'run', () async {
     // Arrange
-    Log.info(message: 'First.');
+    Logan.info(message: 'First.');
     await Future<void>.delayed(const Duration(milliseconds: 20));
-    Log.info(message: 'Second.');
+    Logan.info(message: 'Second.');
 
     // Act
     await startLog();
 
     // Assert
     final entries = currentEntries();
-    expect(entries.first.time.isBefore(Log.run!.startedAt), isFalse);
+    expect(entries.first.time.isBefore(Logan.run!.startedAt), isFalse);
     expect(entries.last.elapsed - entries.first.elapsed, greaterThanOrEqualTo(const Duration(milliseconds: 20)));
   });
 
   test('the data of a pending entry is the data when it was written', () async {
     // Arrange
     final data = <String, Object?>{'step': 1};
-    Log.info(message: 'Snapshot.', data: data);
+    Logan.info(message: 'Snapshot.', data: data);
     data['step'] = 2;
 
     // Act
@@ -142,22 +142,22 @@ void main() {
   test('entries written after dispose wait for the next run', () async {
     // Arrange
     await startLog();
-    final firstRunId = Log.run!.id;
-    await Log.dispose();
-    Log.info(message: 'After dispose.');
+    final firstRunId = Logan.run!.id;
+    await Logan.dispose();
+    Logan.info(message: 'After dispose.');
 
     // Act
     await startLog();
 
     // Assert
-    expect(Log.run!.id, isNot(firstRunId));
+    expect(Logan.run!.id, isNot(firstRunId));
     expect(currentMessages(), ['After dispose.']);
   });
 
   test('a failed initialize keeps the pending entries for the next '
       'try', () async {
     // Arrange
-    Log.info(message: 'Kept through the failure.');
+    Logan.info(message: 'Kept through the failure.');
     final readOnly = sqlite3.openInMemory()..execute('PRAGMA query_only = ON');
     Object? failure;
     try {
@@ -181,7 +181,7 @@ void main() {
 
     // Act
     await startLog();
-    Log.info(message: 'Home shown.');
+    Logan.info(message: 'Home shown.');
 
     // Assert
     expect(currentEntries().last.context.route, '/home');

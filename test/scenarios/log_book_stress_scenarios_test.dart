@@ -43,7 +43,7 @@ import '../support/scenario_log.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  tearDown(Log.dispose);
+  tearDown(Logan.dispose);
 
   group('pagination', () {
     test('pages read while another task writes between them give every '
@@ -51,14 +51,14 @@ void main() {
       // Arrange
       await startLog();
       for (var index = 0; index < 500; index++) {
-        Log.info(message: 'Before $index.');
+        Logan.info(message: 'Before $index.');
       }
-      final before = {for (final entry in Log.logs.all.value) entry.id};
+      final before = {for (final entry in Logan.logs.all.value) entry.id};
       var isWriting = true;
       final writer = () async {
         var index = 0;
         while (isWriting) {
-          Log.info(message: 'While paging ${index++}.');
+          Logan.info(message: 'While paging ${index++}.');
           await Future<void>.delayed(Duration.zero);
         }
       }();
@@ -68,7 +68,7 @@ void main() {
       LogPageRequest? request = const LogPageRequest(size: 7);
       var isFirst = true;
       while (request != null) {
-        final page = Log.logs.page(request).value;
+        final page = Logan.logs.page(request).value;
         seen.addAll(page.entries.map((entry) => entry.id).where((id) => !isFirst || before.contains(id)));
         isFirst = false;
         request = page.next;
@@ -87,13 +87,13 @@ void main() {
       // Arrange
       await startLog();
       for (var index = 0; index < 5; index++) {
-        Log.info(message: 'Entry $index.');
+        Logan.info(message: 'Entry $index.');
       }
       const far = LogCursor(LogId(1 << 40));
 
       // Act
-      final newest = Log.logs.page(const LogPageRequest(after: far)).value;
-      final oldest = Log.logs
+      final newest = Logan.logs.page(const LogPageRequest(after: far)).value;
+      final oldest = Logan.logs
           .page(
             const LogPageRequest(
               query: LogQuery(order: LogOrder.oldestFirst),
@@ -113,12 +113,12 @@ void main() {
       // Arrange
       await startLog();
       for (var index = 0; index < 5; index++) {
-        Log.info(message: 'Entry $index.');
+        Logan.info(message: 'Entry $index.');
       }
 
       // Act
-      final negative = Log.logs.page(const LogPageRequest(after: LogCursor(LogId(-5)))).value;
-      final fromStart = Log.logs
+      final negative = Logan.logs.page(const LogPageRequest(after: LogCursor(LogId(-5)))).value;
+      final fromStart = Logan.logs
           .page(
             const LogPageRequest(
               query: LogQuery(order: LogOrder.oldestFirst),
@@ -136,11 +136,11 @@ void main() {
       // Arrange
       await startLog();
       for (var index = 0; index < 20; index++) {
-        Log.info(message: 'Entry $index.');
+        Logan.info(message: 'Entry $index.');
       }
 
       // Act
-      final page = Log.logs.page(const LogPageRequest(size: 1 << 30)).value;
+      final page = Logan.logs.page(const LogPageRequest(size: 1 << 30)).value;
 
       // Assert
       expect(page.entries, hasLength(20));
@@ -150,8 +150,8 @@ void main() {
     test('the entries of a page cannot be changed by the app', () async {
       // Arrange
       await startLog();
-      Log.info(message: 'Kept.');
-      final page = Log.logs.page(const LogPageRequest()).value;
+      Logan.info(message: 'Kept.');
+      final page = Logan.logs.page(const LogPageRequest()).value;
 
       // Act
       void change() => page.entries.clear();
@@ -182,10 +182,10 @@ void main() {
         final end = change.add(const Duration(hours: 1));
 
         // Act
-        final local = Log.logs.between(start: start.toLocal(), end: end.toLocal()).value;
+        final local = Logan.logs.between(start: start.toLocal(), end: end.toLocal()).value;
 
         // Assert
-        final utc = Log.logs.between(start: start, end: end).value;
+        final utc = Logan.logs.between(start: start, end: end).value;
         expect(messagesOf(local), messagesOf(utc));
         expect(local, hasLength(8));
       });
@@ -198,7 +198,7 @@ void main() {
       writeAt(time: time, message: 'At the microsecond.');
 
       // Act
-      final entries = Log.logs.between(start: time, end: time.add(const Duration(microseconds: 1))).value;
+      final entries = Logan.logs.between(start: time, end: time.add(const Duration(microseconds: 1))).value;
 
       // Assert
       expect(messagesOf(entries), ['At the microsecond.']);
@@ -211,7 +211,7 @@ void main() {
       writeAt(time: DateTime.utc(2200), message: 'Far ahead.');
 
       // Act
-      final entries = Log.logs.between(start: DateTime.utc(1900), end: DateTime.utc(2300)).value;
+      final entries = Logan.logs.between(start: DateTime.utc(1900), end: DateTime.utc(2300)).value;
 
       // Assert
       expect(messagesOf(entries), ['Far ahead.', 'Before the epoch.']);
@@ -224,13 +224,13 @@ void main() {
       // Arrange
       await startLog();
       final lists = <List<LogEntry>>[];
-      final subscription = Log.logs.all.stream.listen(lists.add);
+      final subscription = Logan.logs.all.stream.listen(lists.add);
       await settle();
 
       // Act
       for (var turn = 0; turn < 5; turn++) {
         for (var index = 0; index < 10; index++) {
-          Log.info(message: 'Turn $turn entry $index.');
+          Logan.info(message: 'Turn $turn entry $index.');
         }
         await settle();
       }
@@ -246,16 +246,16 @@ void main() {
       await startLog();
       final second = <LogEntry>[];
       late StreamSubscription<LogEntry> secondSubscription;
-      final firstSubscription = Log.logs.tail().listen((entry) {
+      final firstSubscription = Logan.logs.tail().listen((entry) {
         unawaited(secondSubscription.cancel());
       });
-      secondSubscription = Log.logs.tail().listen(second.add);
+      secondSubscription = Logan.logs.tail().listen(second.add);
       await settle();
 
       // Act
-      Log.info(message: 'First.');
+      Logan.info(message: 'First.');
       await settle();
-      Log.info(message: 'Second.');
+      Logan.info(message: 'Second.');
       await settle();
 
       // Assert
@@ -268,17 +268,17 @@ void main() {
       await startLog();
       final entries = <LogEntry>[];
       late StreamSubscription<LogEntry> subscription;
-      subscription = Log.logs.tail().listen((entry) {
+      subscription = Logan.logs.tail().listen((entry) {
         entries.add(entry);
         unawaited(subscription.cancel());
       });
       await settle();
 
       // Act
-      Log.info(message: 'First.');
-      Log.info(message: 'Second.');
+      Logan.info(message: 'First.');
+      Logan.info(message: 'Second.');
       await settle();
-      Log.info(message: 'Third.');
+      Logan.info(message: 'Third.');
       await settle();
 
       // Assert
@@ -292,22 +292,22 @@ void main() {
       final counts = List.filled(200, 0);
       final subscriptions = [
         for (var index = 0; index < 200; index++)
-          Log.logs.where(const LogQuery(limit: 1)).stream.listen((list) => counts[index]++),
+          Logan.logs.where(const LogQuery(limit: 1)).stream.listen((list) => counts[index]++),
       ];
       await settle();
 
       // Act
-      Log.info(message: 'Shared.');
+      Logan.info(message: 'Shared.');
       await settle();
       for (final subscription in subscriptions) {
         await subscription.cancel();
       }
-      Log.info(message: 'After the cancels.');
+      Logan.info(message: 'After the cancels.');
       await settle();
 
       // Assert
       expect(counts, everyElement(2));
-      expect(Log.logs.count.value, 2);
+      expect(Logan.logs.count.value, 2);
       expect(requireCurrentSession().store.feed.listenerCount, 0);
     });
 
@@ -315,12 +315,12 @@ void main() {
       // Arrange
       await startLog();
       final lists = <List<LogEntry>>[];
-      final subscription = Log.logs.all.stream.listen(lists.add);
+      final subscription = Logan.logs.all.stream.listen(lists.add);
       await settle();
       subscription.pause();
 
       // Act
-      Log.info(message: 'While paused.');
+      Logan.info(message: 'While paused.');
       await settle();
       final whilePaused = lists.length;
       subscription.resume();
@@ -337,13 +337,13 @@ void main() {
       // Arrange
       await startLog();
       final lists = <List<LogEntry>>[];
-      final subscription = Log.logs.where(const LogQuery(tags: {LogTag('rare')})).stream.listen(lists.add);
+      final subscription = Logan.logs.where(const LogQuery(tags: {LogTag('rare')})).stream.listen(lists.add);
       await settle();
 
       // Act
       for (var turn = 0; turn < 100; turn++) {
         for (var index = 0; index < 10; index++) {
-          Log.info(message: 'Elsewhere.');
+          Logan.info(message: 'Elsewhere.');
         }
         await settle();
       }
@@ -358,15 +358,15 @@ void main() {
       // Arrange
       await startLog();
       final old = <LogEntry>[];
-      Log.logs.tail().listen(old.add);
-      await Log.dispose();
+      Logan.logs.tail().listen(old.add);
+      await Logan.dispose();
       await startLog();
       final fresh = <LogEntry>[];
-      final subscription = Log.logs.tail().listen(fresh.add);
+      final subscription = Logan.logs.tail().listen(fresh.add);
       await settle();
 
       // Act
-      Log.info(message: 'New run.');
+      Logan.info(message: 'New run.');
       await settle();
 
       // Assert
@@ -379,14 +379,14 @@ void main() {
         'run', () async {
       // Arrange
       await startLog();
-      Log.info(message: 'Before.');
+      Logan.info(message: 'Before.');
       final entries = <LogEntry>[];
-      final subscription = Log.logs.tail().listen(entries.add);
+      final subscription = Logan.logs.tail().listen(entries.add);
       await settle();
 
       // Act
-      Log.logs.clearRun(Log.run!.id);
-      Log.info(message: 'After.');
+      Logan.logs.clearRun(Logan.run!.id);
+      Logan.info(message: 'After.');
       await settle();
 
       // Assert
@@ -401,21 +401,21 @@ void main() {
     final random = Random(3);
     final file = DatabaseFile();
     await startLog(database: file.open());
-    final pastRunId = Log.run!.id;
-    Log.error(message: 'Past.');
-    await Log.dispose();
+    final pastRunId = Logan.run!.id;
+    Logan.error(message: 'Past.');
+    await Logan.dispose();
     await startLog(database: file.open());
     final reads = <LogObservable<Object?>>[
-      Log.logs.all,
-      Log.logs.latest(5),
-      Log.logs.atLeast(LogSeverity.error),
-      Log.logs.atLeast(LogSeverity.error).count,
-      Log.logs.tagged(const LogTag('a')).isExisting,
-      Log.logs.statistics,
-      Log.logs.runs,
-      Log.logs.run(pastRunId),
-      Log.logs.byId(const LogId(3)),
-      Log.logs.page(const LogPageRequest(size: 3)),
+      Logan.logs.all,
+      Logan.logs.latest(5),
+      Logan.logs.atLeast(LogSeverity.error),
+      Logan.logs.atLeast(LogSeverity.error).count,
+      Logan.logs.tagged(const LogTag('a')).isExisting,
+      Logan.logs.statistics,
+      Logan.logs.runs,
+      Logan.logs.run(pastRunId),
+      Logan.logs.byId(const LogId(3)),
+      Logan.logs.page(const LogPageRequest(size: 3)),
     ];
     final last = List<Object?>.filled(reads.length, null);
     final subscriptions = [
@@ -427,14 +427,14 @@ void main() {
     for (var turn = 0; turn < 200; turn++) {
       switch (random.nextInt(10)) {
         case 0:
-          Log.logs.clear();
+          Logan.logs.clear();
         case 1:
-          Log.logs.clearRun(Log.run!.id);
+          Logan.logs.clearRun(Logan.run!.id);
         case 2:
-          Log.logs.clearRun(pastRunId);
+          Logan.logs.clearRun(pastRunId);
         default:
           for (var index = random.nextInt(5); index >= 0; index--) {
-            Log.log(
+            Logan.log(
               severity: LogSeverity.values[random.nextInt(LogSeverity.values.length)],
               message: 'Turn $turn.',
               tag: random.nextBool() ? const LogTag('a') : null,
@@ -469,7 +469,7 @@ void main() {
         '日本語のログ',
         'tab\there',
       ]) {
-        Log.info(message: message);
+        Logan.info(message: message);
       }
     });
 
@@ -487,7 +487,7 @@ void main() {
     for (final MapEntry(key: text, value: expected) in cases.entries) {
       test('the text "$text" finds $expected', () {
         // Arrange
-        final logs = Log.logs;
+        final logs = Logan.logs;
 
         // Act
         final found = logs.search(text).value;
@@ -503,29 +503,29 @@ void main() {
         'entries', () async {
       // Arrange
       await startLog();
-      Log.info(message: 'Current.');
+      Logan.info(message: 'Current.');
 
       // Act
-      final deleted = Log.logs.clearBefore(DateTime.utc(3000));
+      final deleted = Logan.logs.clearBefore(DateTime.utc(3000));
 
       // Assert
       expect(deleted, 0);
-      expect(messagesOf(Log.logs.ofCurrentRun.value), ['Current.']);
+      expect(messagesOf(Logan.logs.ofCurrentRun.value), ['Current.']);
     });
 
     test('after a clear, the next entry is written in the same context and '
         'keeps its screen', () async {
       // Arrange
       await startLog();
-      Log.setRoute('/kept');
-      Log.info(message: 'Before the clear.');
+      Logan.setRoute('/kept');
+      Logan.info(message: 'Before the clear.');
 
       // Act
-      Log.logs.clear();
-      Log.info(message: 'After the clear.');
+      Logan.logs.clear();
+      Logan.info(message: 'After the clear.');
 
       // Assert
-      final entry = Log.logs.latest(1).value.single;
+      final entry = Logan.logs.latest(1).value.single;
       expect(entry.message, 'After the clear.');
       expect(entry.context.route, '/kept');
     });
@@ -533,11 +533,11 @@ void main() {
     test('two clears in a row delete nothing the second time', () async {
       // Arrange
       await startLog();
-      Log.info(message: 'Once.');
-      Log.logs.clear();
+      Logan.info(message: 'Once.');
+      Logan.logs.clear();
 
       // Act
-      final deleted = Log.logs.clear();
+      final deleted = Logan.logs.clear();
 
       // Assert
       expect(deleted, 0);
@@ -548,15 +548,15 @@ void main() {
       final file = DatabaseFile();
       final connection = file.open();
       await startLog(database: connection);
-      Log.info(message: 'Rolled back.');
+      Logan.info(message: 'Rolled back.');
       connection.execute('BEGIN');
 
       // Act
-      Log.logs.clear();
+      Logan.logs.clear();
       connection.execute('ROLLBACK');
 
       // Assert
-      expect(messagesOf(Log.logs.all.value), ['Rolled back.']);
+      expect(messagesOf(Logan.logs.all.value), ['Rolled back.']);
     });
   });
 
@@ -585,7 +585,7 @@ void main() {
       await startLog();
 
       // Act
-      Future<String> write() => Log.logs.writeFile();
+      Future<String> write() => Logan.logs.writeFile();
 
       // Assert
       await expectLater(write, throwsLogException(LogErrorCode.unavailable));
@@ -601,7 +601,7 @@ void main() {
       await startLog();
 
       // Act
-      Future<String> write() => Log.logs.writeFile();
+      Future<String> write() => Logan.logs.writeFile();
 
       // Assert
       await expectLater(write, throwsLogException(LogErrorCode.unavailable));
@@ -623,15 +623,15 @@ void main() {
       // Arrange
       final file = DatabaseFile();
       await startLog(database: file.open());
-      final first = Log.run!.id;
-      Log.info(message: 'First run.');
-      await Log.dispose();
+      final first = Logan.run!.id;
+      Logan.info(message: 'First run.');
+      await Logan.dispose();
       await startLog(database: file.open());
-      Log.info(message: 'Second run, one.');
-      Log.info(message: 'Second run, two.');
+      Logan.info(message: 'Second run, one.');
+      Logan.info(message: 'Second run, two.');
 
       // Act
-      final json = withClock(Clock.fixed(DateTime.utc(2026, 11, 29, 12)), Log.logs.toJson);
+      final json = withClock(Clock.fixed(DateTime.utc(2026, 11, 29, 12)), Logan.logs.toJson);
 
       // Assert
       expect(json, contains('"exportedAt": "2026-11-29T12:00:00.000Z"'));

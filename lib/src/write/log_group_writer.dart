@@ -27,18 +27,18 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_log/src/log.dart';
+import 'package:fiber_log/src/logan.dart';
 import 'package:fiber_log/src/model/log_tag.dart';
 import 'package:meta/meta.dart';
 
-/// The base of the class the builder writes for each `@LogMessages` group,
+/// The base of the class the builder writes for each `@Log` group,
 /// which writes the entries of its messages with the tag of the group.
 ///
 /// It is never extended by hand: declare the group, and its generated part
 /// extends it. Its methods are protected, so only that class writes:
 ///
 /// ```dart
-/// @LogMessages(tag: 'cart')
+/// @Log(tag: 'cart')
 /// abstract final class CartLogs {
 ///   @InfoLog('Cart paid.')
 ///   void paid({required int items});
@@ -49,37 +49,37 @@ abstract base class LogGroupWriter {
   final String _tag;
 
   /// The writer of a group, whose entries get the tag of its
-  /// `@LogMessages`, given here as its name.
+  /// `@Log`, given here as its name.
   const LogGroupWriter(this._tag);
 
   /// Writes a trace entry of the group.
   @protected
   void writeTrace({required String message, Map<String, Object?>? data}) =>
-      Log.trace(message: message, tag: LogTag(_tag), data: data);
+      Logan.trace(message: message, tag: LogTag(_tag), data: data);
 
   /// Writes a debug entry of the group.
   @protected
   void writeDebug({required String message, Map<String, Object?>? data}) =>
-      Log.debug(message: message, tag: LogTag(_tag), data: data);
+      Logan.debug(message: message, tag: LogTag(_tag), data: data);
 
   /// Writes an info entry of the group.
   @protected
   void writeInfo({required String message, Map<String, Object?>? data}) =>
-      Log.info(message: message, tag: LogTag(_tag), data: data);
+      Logan.info(message: message, tag: LogTag(_tag), data: data);
 
   /// Writes a warning entry of the group.
   @protected
   void writeWarning({required String message, Object? error, StackTrace? stackTrace, Map<String, Object?>? data}) =>
-      Log.warning(message: message, error: error, stackTrace: stackTrace, tag: LogTag(_tag), data: data);
+      Logan.warning(message: message, error: error, stackTrace: stackTrace, tag: LogTag(_tag), data: data);
 
   /// Writes an error entry of the group.
   @protected
   void writeError({required String message, Object? error, StackTrace? stackTrace, Map<String, Object?>? data}) =>
-      Log.error(message: message, error: error, stackTrace: stackTrace, tag: LogTag(_tag), data: data);
+      Logan.error(message: message, error: error, stackTrace: stackTrace, tag: LogTag(_tag), data: data);
 
   /// Writes a fatal entry of the group: the run then counts as crashed if
   /// it is its last one.
   @protected
   void writeFatal({required String message, Object? error, StackTrace? stackTrace, Map<String, Object?>? data}) =>
-      Log.fatal(message: message, error: error, stackTrace: stackTrace, tag: LogTag(_tag), data: data);
+      Logan.fatal(message: message, error: error, stackTrace: stackTrace, tag: LogTag(_tag), data: data);
 }

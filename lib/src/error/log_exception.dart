@@ -31,16 +31,16 @@ import 'package:fiber_log/src/error/log_error_code.dart';
 import 'package:fiber_log/src/error/log_operation.dart';
 import 'package:meta/meta.dart';
 
-/// Why a call of Log failed: the only exception Log throws.
+/// Why a call of Logan failed: the only exception Logan throws.
 ///
 /// [code] tells the case, [message] says what happened and what to do, and
-/// [cause] keeps what failed below Log, to diagnose it. When
-/// `Log.initialize()` throws one, the entries wait in memory and a later
+/// [cause] keeps what failed below Logan, to diagnose it. When
+/// `Logan.initialize()` throws one, the entries wait in memory and a later
 /// call tries again.
 ///
 /// ```dart
 /// try {
-///   await Log.initialize(
+///   await Logan.initialize(
 ///     device: const LogDeviceSource.none(),
 ///     keepFor: const Duration(days: 3),
 ///   );
@@ -56,7 +56,7 @@ final class LogException implements Exception {
   /// What happened, and what to do about it.
   final String message;
 
-  /// What failed below Log, `null` for a mistake in the use of Log.
+  /// What failed below Logan, `null` for a mistake in the use of Logan.
   final Object? cause;
 
   /// Where [cause] was thrown, `null` without a [cause].
@@ -64,16 +64,16 @@ final class LogException implements Exception {
 
   const LogException._({required this.code, required this.message, this.cause, this.causeStackTrace});
 
-  /// The exception of a read before `Log.initialize()`, after
-  /// `Log.dispose()`, or while `Log.initializeConsole()` only prints the
+  /// The exception of a read before `Logan.initialize()`, after
+  /// `Logan.dispose()`, or while `Logan.initializeConsole()` only prints the
   /// entries.
   @internal
   const LogException.notInitialized()
     : this._(
         code: LogErrorCode.notInitialized,
         message:
-            'Log keeps no logs: await Log.initialize() in main before '
-            'runApp. Log.initializeConsole() only prints them.',
+            'Logan keeps no logs: await Logan.initialize() in main before '
+            'runApp. Logan.initializeConsole() only prints them.',
       );
 
   /// The exception of the options that keep the entries for [keepFor].
@@ -90,7 +90,7 @@ final class LogException implements Exception {
   /// [problem].
   @internal
   LogException.invalidQuery(String problem)
-    : this._(code: LogErrorCode.invalidQuery, message: 'This read of Log.logs cannot run: $problem');
+    : this._(code: LogErrorCode.invalidQuery, message: 'This read of Logan.logs cannot run: $problem');
 
   /// The exception of a file of logs written where there is no file
   /// system, as in a browser.
@@ -100,7 +100,7 @@ final class LogException implements Exception {
         code: LogErrorCode.noFileSystem,
         message:
             'This platform has no file system to write the logs to: share the '
-            'JSON of Log.logs.toJson() instead, as a download in a browser.',
+            'JSON of Logan.logs.toJson() instead, as a download in a browser.',
       );
 
   /// The exception of an app built without the encryption of its logs,

@@ -35,20 +35,20 @@
 /// only writes entries, such as screens and their state, imports
 /// `package:fiber_log/write.dart`, which cannot read or delete the logs.
 ///
-/// The app starts Log once at launch, with the `LogDeviceSource` it reads
+/// The app starts Logan once at launch, with the `LogDeviceSource` it reads
 /// the device from:
 ///
 /// ```dart
 /// Future<void> main() async {
 ///   WidgetsFlutterBinding.ensureInitialized();
-///   await Log.initialize(device: const LogDeviceSource.none());
+///   await Logan.initialize(device: const LogDeviceSource.none());
 ///   runApp(MaterialApp(navigatorObservers: [LogNavigatorObserver()]));
 /// }
 /// ```
 library;
 
-export 'package:fiber_log/src/annotation/log_messages.dart'
-    show DebugLog, ErrorLog, FatalLog, InfoLog, LogMessages, TraceLog, WarningLog;
+export 'package:fiber_log/src/annotation/log.dart'
+    show DebugLog, ErrorLog, FatalLog, InfoLog, Log, TraceLog, WarningLog;
 export 'package:fiber_log/src/context/log_device_source.dart';
 export 'package:fiber_log/src/context/log_navigator_observer.dart';
 export 'package:fiber_log/src/context_providers/log_context_data.dart';
@@ -66,8 +66,8 @@ export 'package:fiber_log/src/device/log_storage_reading.dart';
 export 'package:fiber_log/src/device/log_thermal_state.dart';
 export 'package:fiber_log/src/error/log_error_code.dart';
 export 'package:fiber_log/src/error/log_exception.dart';
-export 'package:fiber_log/src/log.dart' show Log;
 export 'package:fiber_log/src/log_options.dart';
+export 'package:fiber_log/src/logan.dart' show Logan;
 export 'package:fiber_log/src/model/build_mode.dart';
 export 'package:fiber_log/src/model/log_app.dart';
 export 'package:fiber_log/src/model/log_context.dart';

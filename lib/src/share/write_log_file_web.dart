@@ -30,7 +30,7 @@
 import 'package:fiber_log/src/error/log_exception.dart';
 import 'package:meta/meta.dart';
 
-/// A browser has no file to write to: `Log.logs.toJson()` gives the JSON
+/// A browser has no file to write to: `Logan.logs.toJson()` gives the JSON
 /// to download instead.
 @internal
 Future<String> writeLogFile({required String name, required String json}) => throw const LogException.noFileSystem();

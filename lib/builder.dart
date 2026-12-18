@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-/// The builder of the `@LogMessages` groups, which `build.yaml` applies to
+/// The builder of the `@Log` groups, which `build.yaml` applies to
 /// the packages that depend on fiber_log.
 ///
 /// It runs with the other builders of a package:
@@ -38,7 +38,7 @@
 library;
 
 import 'package:build/build.dart';
-import 'package:fiber_log/src/builder/log_messages_builder.dart';
+import 'package:fiber_log/src/builder/log_builder.dart';
 
 /// The builder of the log messages, as `build.yaml` names it.
-Builder logMessagesBuilder(BuilderOptions options) => const LogMessagesBuilder();
+Builder logBuilder(BuilderOptions options) => const LogBuilder();

@@ -31,7 +31,7 @@ import 'package:clock/clock.dart';
 import 'package:meta/meta.dart';
 
 /// When the current run started, and how long ago, measured from the first
-/// entry written, even before `Log.initialize()`, so that the entries kept
+/// entry written, even before `Logan.initialize()`, so that the entries kept
 /// for the run keep their order and their delays.
 ///
 /// The time of an entry follows the clock of the device, which can jump;

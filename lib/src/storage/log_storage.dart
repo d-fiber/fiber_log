@@ -37,7 +37,7 @@ import 'package:sqlite3/common.dart';
 /// The tables of the logs in the encrypted database of the app, with the
 /// object that writes and reads each of them.
 ///
-/// Log opens one when it starts and closes it when it is disposed. The
+/// Logan opens one when it starts and closes it when it is disposed. The
 /// tables `logan_runs`, `logan_contexts` and `logan_entries` live beside
 /// the tables of the other packages, and are brought up to date when they
 /// open, so the logs a device already holds read back as they were

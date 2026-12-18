@@ -86,7 +86,7 @@ void main() {
     expect(thrown, _translated(code: LogErrorCode.newerVersion, cause: cause, stackTrace: stackTrace));
   });
 
-  test('any other failure gives unavailable, whose message says what Log '
+  test('any other failure gives unavailable, whose message says what Logan '
       'tried', () {
     // Arrange
     const cause = FormatException('disk');
@@ -99,7 +99,7 @@ void main() {
     expect(thrown.message, contains('be opened'));
   });
 
-  test('no message names what failed below Log', () {
+  test('no message names what failed below Logan', () {
     // Arrange
     final causes = <Object>[
       DatabaseNotEncryptedError(),

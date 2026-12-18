@@ -39,7 +39,7 @@ void main() {
   testWidgets('push and pop give the route on top', (tester) async {
     // Arrange
     await startLog();
-    addTearDown(Log.dispose);
+    addTearDown(Logan.dispose);
     final navigator = await _pumpApp(tester);
 
     // Act
@@ -58,7 +58,7 @@ void main() {
   testWidgets('pushReplacement gives the new route', (tester) async {
     // Arrange
     await startLog();
-    addTearDown(Log.dispose);
+    addTearDown(Logan.dispose);
     final navigator = await _pumpApp(tester);
 
     // Act
@@ -73,7 +73,7 @@ void main() {
   testWidgets('pushAndRemoveUntil gives the new route, not a removed one', (tester) async {
     // Arrange
     await startLog();
-    addTearDown(Log.dispose);
+    addTearDown(Logan.dispose);
     final navigator = await _pumpApp(tester);
     navigator.currentState!.pushNamed('/cart');
     await tester.pumpAndSettle();
@@ -92,7 +92,7 @@ void main() {
   testWidgets('removing a route under the top keeps the route on top', (tester) async {
     // Arrange
     await startLog();
-    addTearDown(Log.dispose);
+    addTearDown(Logan.dispose);
     final navigator = await _pumpApp(tester);
     navigator.currentState!.pushNamed('/cart');
     await tester.pumpAndSettle();
@@ -112,7 +112,7 @@ void main() {
   testWidgets('replacing a route under the top keeps the route on top', (tester) async {
     // Arrange
     await startLog();
-    addTearDown(Log.dispose);
+    addTearDown(Logan.dispose);
     final navigator = await _pumpApp(tester);
     navigator.currentState!.pushNamed('/cart');
     await tester.pumpAndSettle();
@@ -132,7 +132,7 @@ void main() {
   testWidgets('a dialog is the route on top until it closes', (tester) async {
     // Arrange
     await startLog();
-    addTearDown(Log.dispose);
+    addTearDown(Logan.dispose);
     final navigator = await _pumpApp(tester);
 
     // Act
@@ -150,7 +150,7 @@ void main() {
   testWidgets('a route without a name is named by its type', (tester) async {
     // Arrange
     await startLog();
-    addTearDown(Log.dispose);
+    addTearDown(Logan.dispose);
     final navigator = await _pumpApp(tester);
 
     // Act
@@ -165,7 +165,7 @@ void main() {
       'and the outer one takes over when it closes', (tester) async {
     // Arrange
     await startLog();
-    addTearDown(Log.dispose);
+    addTearDown(Logan.dispose);
     final outer = await _pumpApp(tester);
     final inner = GlobalKey<NavigatorState>();
     outer.currentState!.push(
@@ -192,7 +192,7 @@ void main() {
     expect(_routeNow(), '/');
   });
 
-  testWidgets('an observer used while Log is not initialized throws '
+  testWidgets('an observer used while Logan is not initialized throws '
       'nothing', (tester) async {
     // Arrange
     final navigator = GlobalKey<NavigatorState>();
@@ -211,7 +211,7 @@ void main() {
     // Assert
     expect(tester.takeException(), isNull);
     await startLog();
-    addTearDown(Log.dispose);
+    addTearDown(Logan.dispose);
     expect(currentMessages(), ['Opened /.', 'Opened /cart.']);
   });
 }
@@ -237,6 +237,6 @@ Route<Object?> _routeNamed({required WidgetTester tester, required String name})
     ModalRoute.of(tester.element(find.text(name, skipOffstage: false)))!;
 
 String? _routeNow() {
-  Log.info(message: 'Probe.');
+  Logan.info(message: 'Probe.');
   return currentEntries().last.context.route;
 }

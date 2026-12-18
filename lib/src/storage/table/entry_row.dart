@@ -38,7 +38,7 @@ import 'package:fiber_log/src/storage/value/severity_rank.dart';
 /// An entry as the table `logan_entries` keeps it, its error and its data
 /// kept as JSON, deleted with its run.
 ///
-/// The indexes let `Log.logs` filter and page the entries, and the
+/// The indexes let `Logan.logs` filter and page the entries, and the
 /// pruning find the old ones, without reading the whole table.
 @Table(
   name: 'entries',

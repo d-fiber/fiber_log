@@ -38,7 +38,7 @@
 /// ```dart
 /// part '../../gen/log/src/tasks/task_logs.g.dart';
 ///
-/// @LogMessages(tag: 'tasks')
+/// @Log(tag: 'tasks')
 /// abstract final class TaskLogs {
 ///   @InfoLog('{count} tasks loaded.')
 ///   void loaded({required int count});
@@ -58,7 +58,7 @@
 /// named. A warning, an error or a fatal message
 /// may also take `Object? error` and `StackTrace? stackTrace`, which the
 /// entry keeps as its error rather than in its data.
-final class LogMessages {
+final class Log {
   /// The tag of every entry of the group, such as `tasks`.
   final String tag;
 
@@ -66,10 +66,10 @@ final class LogMessages {
   final String? name;
 
   /// A group whose entries are written with [tag].
-  const LogMessages({required this.tag, this.name});
+  const Log({required this.tag, this.name});
 }
 
-/// The severity and the text of a method of a [LogMessages] group.
+/// The severity and the text of a method of a [Log] group.
 ///
 /// The text names the parameters it shows between braces, such as
 /// `'{count} tasks loaded.'`.

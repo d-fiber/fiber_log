@@ -40,7 +40,7 @@ import '../support/scenario_log.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  tearDown(Log.dispose);
+  tearDown(Logan.dispose);
 
   test('the JSON escapes quotes, backslashes, newlines and control '
       'characters, and reads back as written', () async {
@@ -49,10 +49,10 @@ void main() {
     const message =
         'He said "pay", then \\ left,\nwith a tab\t, a null\u0000 '
         'and a bell\u0007; a,b;c|d';
-    Log.info(message: message, data: {'csv': 'a,"b",c\r\n'});
+    Logan.info(message: message, data: {'csv': 'a,"b",c\r\n'});
 
     // Act
-    final json = Log.logs.toJson();
+    final json = Logan.logs.toJson();
 
     // Assert
     final entry = _entriesOf(json).single;
@@ -64,10 +64,10 @@ void main() {
   test('the JSON keeps emoji and right to left text', () async {
     // Arrange
     await startLog();
-    Log.info(message: '💳 مرحبا');
+    Logan.info(message: '💳 مرحبا');
 
     // Act
-    final json = Log.logs.toJson();
+    final json = Logan.logs.toJson();
 
     // Assert
     expect(_entriesOf(json).single['message'], '💳 مرحبا');
@@ -78,17 +78,17 @@ void main() {
     // Arrange
     final file = DatabaseFile();
     await startLog(database: file.open());
-    final firstRunId = Log.run!.id;
-    Log.info(message: 'In the first run.');
-    await Log.dispose();
+    final firstRunId = Logan.run!.id;
+    Logan.info(message: 'In the first run.');
+    await Logan.dispose();
     await startLog(database: file.open());
-    Log.info(message: 'In the second run.');
+    Logan.info(message: 'In the second run.');
 
     // Act
-    final json = Log.logs.toJson();
+    final json = Logan.logs.toJson();
 
     // Assert
-    expect(_runsOf(json).map((run) => run['id']), [Log.run!.id.value, firstRunId.value]);
+    expect(_runsOf(json).map((run) => run['id']), [Logan.run!.id.value, firstRunId.value]);
   });
 
   test('the JSON of named runs gives each run kept, even without a matching '
@@ -96,14 +96,14 @@ void main() {
     // Arrange
     final file = DatabaseFile();
     await startLog(database: file.open());
-    final firstRunId = Log.run!.id;
-    Log.info(message: 'Only info.');
-    await Log.dispose();
+    final firstRunId = Logan.run!.id;
+    Logan.info(message: 'Only info.');
+    await Logan.dispose();
     await startLog(database: file.open());
-    final run = Log.run!;
+    final run = Logan.run!;
 
     // Act
-    final json = Log.logs.toJson(
+    final json = Logan.logs.toJson(
       LogQuery(runs: {run.id, ?run.previousRunId, const RunId('missing')}, minSeverity: LogSeverity.error),
     );
 
@@ -116,10 +116,10 @@ void main() {
   test('the JSON of a query no entry matches has no runs', () async {
     // Arrange
     await startLog();
-    Log.info(message: 'Not matched.');
+    Logan.info(message: 'Not matched.');
 
     // Act
-    final json = Log.logs.toJson(const LogQuery(text: 'missing'));
+    final json = Logan.logs.toJson(const LogQuery(text: 'missing'));
 
     // Assert
     expect(_runsOf(json), isEmpty);
@@ -130,11 +130,11 @@ void main() {
     // Arrange
     await startLog();
     for (final severity in LogSeverity.values) {
-      Log.log(severity: severity, message: severity.name);
+      Logan.log(severity: severity, message: severity.name);
     }
 
     // Act
-    final json = Log.logs.toJson(const LogQuery(minSeverity: LogSeverity.error));
+    final json = Logan.logs.toJson(const LogQuery(minSeverity: LogSeverity.error));
 
     // Assert
     expect(_entriesOf(json).map((entry) => entry['message']), ['error', 'fatal']);
@@ -143,19 +143,19 @@ void main() {
   test('the JSON has the same shape as the export of version 1', () async {
     // Arrange
     await startLog();
-    Log.info(message: 'Shaped.');
+    Logan.info(message: 'Shaped.');
 
     // Act
-    final json = jsonDecode(Log.logs.toJson()) as Map<String, Object?>;
+    final json = jsonDecode(Logan.logs.toJson()) as Map<String, Object?>;
 
     // Assert
     expect(json.keys, ['format', 'version', 'exportedAt', 'runs']);
     expect(json['format'], 'log');
     expect(json['version'], 1);
-    final run = _runsOf(Log.logs.toJson()).single;
+    final run = _runsOf(Logan.logs.toJson()).single;
     expect(run.keys, containsAll(['id', 'startedAt', 'ending', 'app', 'device', 'entries']));
     expect(
-      _entriesOf(Log.logs.toJson()).single.keys,
+      _entriesOf(Logan.logs.toJson()).single.keys,
       containsAll(['id', 'runId', 'time', 'elapsedMicroseconds', 'severity', 'message', 'context']),
     );
   });
@@ -164,13 +164,13 @@ void main() {
       'before', () async {
     // Arrange
     await startLog();
-    Log.info(message: 'First.');
-    Log.info(message: 'Same screen.');
-    Log.setRoute('/cart');
-    Log.info(message: 'New screen.');
+    Logan.info(message: 'First.');
+    Logan.info(message: 'Same screen.');
+    Logan.setRoute('/cart');
+    Logan.info(message: 'New screen.');
 
     // Act
-    final entries = _entriesOf(Log.logs.toJson());
+    final entries = _entriesOf(Logan.logs.toJson());
 
     // Assert
     expect(entries.map((entry) => entry.containsKey('context')), [true, false, true]);
@@ -180,13 +180,13 @@ void main() {
       'on the next entry kept', () async {
     // Arrange
     await startLog();
-    Log.setRoute('/a');
-    Log.debug(message: 'Hidden on /a.');
-    Log.setRoute('/b');
-    Log.error(message: 'Shown on /b.');
+    Logan.setRoute('/a');
+    Logan.debug(message: 'Hidden on /a.');
+    Logan.setRoute('/b');
+    Logan.error(message: 'Shown on /b.');
 
     // Act
-    final entries = _entriesOf(Log.logs.toJson(const LogQuery(minSeverity: LogSeverity.error)));
+    final entries = _entriesOf(Logan.logs.toJson(const LogQuery(minSeverity: LogSeverity.error)));
 
     // Assert
     final context = entries.single['context']! as Map<String, Object?>;
@@ -197,32 +197,32 @@ void main() {
       'zone', () async {
     // Arrange
     await startLog();
-    Log.info(message: 'When.');
+    Logan.info(message: 'When.');
 
     // Act
-    final json = jsonDecode(Log.logs.toJson()) as Map<String, Object?>;
+    final json = jsonDecode(Logan.logs.toJson()) as Map<String, Object?>;
 
     // Assert
-    final run = _runsOf(Log.logs.toJson()).single;
+    final run = _runsOf(Logan.logs.toJson()).single;
     expect(json['exportedAt']! as String, endsWith('Z'));
     expect(run['startedAt']! as String, endsWith('Z'));
-    expect(_entriesOf(Log.logs.toJson()).single['time']! as String, endsWith('Z'));
+    expect(_entriesOf(Logan.logs.toJson()).single['time']! as String, endsWith('Z'));
   });
 
   test('the JSON reads back into the same entries', () async {
     // Arrange
     await startLog();
-    Log.error(
+    Logan.error(
       message: 'Parse failed.',
       error: const FormatException('bad'),
       stackTrace: StackTrace.current,
       tag: const LogTag('api'),
       data: {'status': 500},
     );
-    final written = Log.logs.latest(1).value.single;
+    final written = Logan.logs.latest(1).value.single;
 
     // Act
-    final read = LogEntry.fromJson(_entriesOf(Log.logs.toJson()).single);
+    final read = LogEntry.fromJson(_entriesOf(Logan.logs.toJson()).single);
 
     // Assert
     expect(read.id, written.id);
@@ -254,13 +254,13 @@ void main() {
         'run', () async {
       // Arrange
       await startLog();
-      Log.info(message: 'In the file.');
+      Logan.info(message: 'In the file.');
 
       // Act
-      final path = await Log.logs.writeFile();
+      final path = await Logan.logs.writeFile();
 
       // Assert
-      expect(p.basename(path), 'log-${Log.run!.id.value}.json');
+      expect(p.basename(path), 'log-${Logan.run!.id.value}.json');
       expect(p.dirname(path), folder.path);
       expect(File(path).readAsStringSync(), contains('In the file.'));
     });
@@ -271,7 +271,7 @@ void main() {
       await startLog();
 
       // Act
-      final path = await Log.logs.writeFile(const LogQuery(runs: {RunId('../../escape/x')}));
+      final path = await Logan.logs.writeFile(const LogQuery(runs: {RunId('../../escape/x')}));
 
       // Assert
       expect(p.dirname(path), folder.path);
@@ -282,12 +282,12 @@ void main() {
       // Arrange
       final file = DatabaseFile();
       await startLog(database: file.open());
-      final firstRunId = Log.run!.id;
-      await Log.dispose();
+      final firstRunId = Logan.run!.id;
+      await Logan.dispose();
       await startLog(database: file.open());
 
       // Act
-      final path = await Log.logs.writeFile(LogQuery(runs: {firstRunId}));
+      final path = await Logan.logs.writeFile(LogQuery(runs: {firstRunId}));
 
       // Assert
       expect(p.basename(path), 'log-${firstRunId.value}.json');
@@ -300,7 +300,7 @@ void main() {
       folder.deleteSync(recursive: true);
 
       // Act
-      Future<String> write() => Log.logs.writeFile();
+      Future<String> write() => Logan.logs.writeFile();
 
       // Assert
       await expectLater(
@@ -318,11 +318,11 @@ void main() {
     test('writing it twice replaces the first file', () async {
       // Arrange
       await startLog();
-      await Log.logs.writeFile();
-      Log.info(message: 'Added after the first file.');
+      await Logan.logs.writeFile();
+      Logan.info(message: 'Added after the first file.');
 
       // Act
-      final path = await Log.logs.writeFile();
+      final path = await Logan.logs.writeFile();
 
       // Assert
       expect(folder.listSync(), hasLength(1));

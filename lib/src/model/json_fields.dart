@@ -29,7 +29,7 @@
 
 import 'package:meta/meta.dart';
 
-/// The fields of a JSON object written by a model of Log, read back
+/// The fields of a JSON object written by a model of Logan, read back
 /// leniently: a field that is missing or of another type reads as `null`,
 /// so that a file written by a later version, or a row another writer
 /// changed, still reads.
@@ -92,7 +92,7 @@ extension type const JsonFields(Map<String, Object?> json) {
   };
 }
 
-/// The values of an enum read back by their name, as the models of Log
+/// The values of an enum read back by their name, as the models of Logan
 /// write them.
 ///
 /// ```dart

@@ -85,7 +85,7 @@ LogQuery _randomQuery({required Random random, required List<RunId> runs}) {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  tearDown(Log.dispose);
+  tearDown(Logan.dispose);
 
   test('three hundred random queries give what a filter in Dart gives, in '
       'their order, with the same counts', () async {
@@ -95,13 +95,13 @@ void main() {
     final runs = <RunId>[];
     for (var run = 0; run < 3; run++) {
       await startLog(database: file.open());
-      runs.add(Log.run!.id);
+      runs.add(Logan.run!.id);
       for (var index = 0; index < 200; index++) {
-        Log.setRoute(_routes[random.nextInt(_routes.length)]);
+        Logan.setRoute(_routes[random.nextInt(_routes.length)]);
         final words = [for (var word = 0; word < 2; word++) _words[random.nextInt(_words.length)]];
         withClock(
           Clock.fixed(_base.add(Duration(minutes: random.nextInt(600)))),
-          () => Log.log(
+          () => Logan.log(
             severity: LogSeverity.values[random.nextInt(LogSeverity.values.length)],
             message: 'Entry $index ${words.join(' ')}',
             tag: _tags[random.nextInt(_tags.length)],
@@ -110,14 +110,14 @@ void main() {
         );
       }
       if (run < 2) {
-        await Log.dispose();
+        await Logan.dispose();
       }
     }
-    final everything = Log.logs.where(const LogQuery(order: LogOrder.oldestFirst)).value;
+    final everything = Logan.logs.where(const LogQuery(order: LogOrder.oldestFirst)).value;
     final queries = [for (var index = 0; index < 300; index++) _randomQuery(random: random, runs: runs)];
 
     // Act
-    final results = [for (final query in queries) Log.logs.where(query).value];
+    final results = [for (final query in queries) Logan.logs.where(query).value];
 
     // Assert
     expect(everything, hasLength(600));
@@ -130,9 +130,9 @@ void main() {
       final ordered = query.order == LogOrder.oldestFirst ? expected : expected.reversed.toList();
       final reason = 'query $index';
       expect([for (final entry in results[index]) entry.id], ordered, reason: reason);
-      expect(Log.logs.where(query).count.value, expected.length, reason: reason);
-      expect(Log.logs.where(query).isExisting.value, expected.isNotEmpty, reason: reason);
-      expect(Log.logs.where(query).statistics.value.total, expected.length, reason: reason);
+      expect(Logan.logs.where(query).count.value, expected.length, reason: reason);
+      expect(Logan.logs.where(query).isExisting.value, expected.isNotEmpty, reason: reason);
+      expect(Logan.logs.where(query).statistics.value.total, expected.length, reason: reason);
     }
   });
 
@@ -141,14 +141,14 @@ void main() {
     final random = Random(11);
     await startLog();
     for (var index = 0; index < 300; index++) {
-      Log.log(
+      Logan.log(
         severity: LogSeverity.values[random.nextInt(LogSeverity.values.length)],
         message: 'Entry $index ${_words[random.nextInt(_words.length)]}',
         tag: _tags[random.nextInt(_tags.length)],
       );
     }
     final queries = [
-      for (var index = 0; index < 50; index++) _randomQuery(random: random, runs: [Log.run!.id]),
+      for (var index = 0; index < 50; index++) _randomQuery(random: random, runs: [Logan.run!.id]),
     ];
 
     // Act
@@ -163,7 +163,7 @@ void main() {
     // Assert
     for (var index = 0; index < queries.length; index++) {
       expect(paged[index], [
-        for (final entry in Log.logs.where(queries[index]).value) entry.id,
+        for (final entry in Logan.logs.where(queries[index]).value) entry.id,
       ], reason: 'query $index');
     }
   });
@@ -173,7 +173,7 @@ List<LogPage> _pages({required LogQuery query, required int size}) {
   final pages = <LogPage>[];
   LogPageRequest? request = LogPageRequest(query: query, size: size);
   while (request != null) {
-    final page = Log.logs.page(request).value;
+    final page = Logan.logs.page(request).value;
     pages.add(page);
     request = page.next;
   }

@@ -31,7 +31,7 @@
 ///
 /// The order of the values is the order of seriousness, so a run can be
 /// read from a severity up, as in
-/// `Log.logs.atLeast(LogSeverity.warning)`.
+/// `Logan.logs.atLeast(LogSeverity.warning)`.
 enum LogSeverity {
   /// The path the code took, step by step, to follow a bug closely.
   trace(300),

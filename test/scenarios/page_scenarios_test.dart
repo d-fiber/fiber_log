@@ -35,12 +35,12 @@ import '../support/scenario_log.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  tearDown(Log.dispose);
+  tearDown(Logan.dispose);
 
   Future<void> writeEntries(int count) async {
     await startLog();
     for (var index = 0; index < count; index++) {
-      Log.info(message: 'Entry $index.');
+      Logan.info(message: 'Entry $index.');
     }
   }
 
@@ -48,7 +48,7 @@ void main() {
     final entries = <LogEntry>[];
     LogPageRequest? request = first;
     while (request != null) {
-      final page = Log.logs.page(request).value;
+      final page = Logan.logs.page(request).value;
       entries.addAll(page.entries);
       request = page.next;
     }
@@ -61,7 +61,7 @@ void main() {
     await writeEntries(25);
 
     // Act
-    final page = Log.logs.page(const LogPageRequest(size: 10)).value;
+    final page = Logan.logs.page(const LogPageRequest(size: 10)).value;
 
     // Assert
     expect(page.entries, hasLength(10));
@@ -85,10 +85,10 @@ void main() {
   test('the last page has no next request, even when it is full', () async {
     // Arrange
     await writeEntries(20);
-    final first = Log.logs.page(const LogPageRequest(size: 10)).value;
+    final first = Logan.logs.page(const LogPageRequest(size: 10)).value;
 
     // Act
-    final last = Log.logs.page(first.next!).value;
+    final last = Logan.logs.page(first.next!).value;
 
     // Assert
     expect(last.entries, hasLength(10));
@@ -102,7 +102,7 @@ void main() {
     await writeEntries(3);
 
     // Act
-    final page = Log.logs.page(const LogPageRequest(size: 3)).value;
+    final page = Logan.logs.page(const LogPageRequest(size: 3)).value;
 
     // Assert
     expect(page.entries, hasLength(3));
@@ -113,9 +113,9 @@ void main() {
       'in newestFirst', () async {
     // Arrange
     await writeEntries(25);
-    final first = Log.logs.page(const LogPageRequest(size: 10)).value;
+    final first = Logan.logs.page(const LogPageRequest(size: 10)).value;
     for (var index = 0; index < 5; index++) {
-      Log.info(message: 'Written while paging $index.');
+      Logan.info(message: 'Written while paging $index.');
     }
 
     // Act
@@ -124,7 +124,7 @@ void main() {
     // Assert
     final seen = messagesOf([...first.entries, ...rest]);
     expect(seen, [for (var index = 24; index >= 0; index--) 'Entry $index.']);
-    expect(Log.logs.page(const LogPageRequest(size: 5)).value.entries.first.message, 'Written while paging 4.');
+    expect(Logan.logs.page(const LogPageRequest(size: 5)).value.entries.first.message, 'Written while paging 4.');
   });
 
   test('entries written between two pages come at the end in '
@@ -132,8 +132,8 @@ void main() {
     // Arrange
     await writeEntries(15);
     const request = LogPageRequest(query: LogQuery(order: LogOrder.oldestFirst), size: 10);
-    final first = Log.logs.page(request).value;
-    Log.info(message: 'Written while paging.');
+    final first = Logan.logs.page(request).value;
+    Logan.info(message: 'Written while paging.');
 
     // Act
     final rest = readAll(first.next!);
@@ -155,13 +155,13 @@ void main() {
         message: 'Entry $index.',
       );
     }
-    await Log.dispose();
+    await Logan.dispose();
     await startLog(database: file.open());
-    final first = Log.logs.page(const LogPageRequest(size: 10)).value;
-    Log.logs.clearBefore(base.add(const Duration(seconds: 5)));
+    final first = Logan.logs.page(const LogPageRequest(size: 10)).value;
+    Logan.logs.clearBefore(base.add(const Duration(seconds: 5)));
 
     // Act
-    final second = Log.logs.page(first.next!).value;
+    final second = Logan.logs.page(first.next!).value;
 
     // Assert
     expect(messagesOf(second.entries), [for (var index = 19; index >= 10; index--) 'Entry $index.']);
@@ -171,7 +171,7 @@ void main() {
     // Arrange
     await startLog();
     for (var index = 0; index < 30; index++) {
-      Log.log(severity: index.isEven ? LogSeverity.error : LogSeverity.info, message: 'Entry $index.');
+      Logan.log(severity: index.isEven ? LogSeverity.error : LogSeverity.info, message: 'Entry $index.');
     }
 
     // Act
@@ -187,14 +187,14 @@ void main() {
   test('a cursor kept as an entry id reads the same next page', () async {
     // Arrange
     await writeEntries(12);
-    final first = Log.logs.page(const LogPageRequest(size: 5)).value;
+    final first = Logan.logs.page(const LogPageRequest(size: 5)).value;
     final kept = first.nextCursor!.last.value;
 
     // Act
-    final second = Log.logs.page(LogPageRequest(size: 5, after: LogCursor(LogId(kept)))).value;
+    final second = Logan.logs.page(LogPageRequest(size: 5, after: LogCursor(LogId(kept)))).value;
 
     // Assert
-    expect(messagesOf(second.entries), messagesOf(Log.logs.page(first.next!).value.entries));
+    expect(messagesOf(second.entries), messagesOf(Logan.logs.page(first.next!).value.entries));
   });
 
   test('a page size below 1 is refused with an invalidQuery '
@@ -203,7 +203,7 @@ void main() {
     await startLog();
 
     // Act
-    LogPage read() => Log.logs.page(const LogPageRequest(size: 0)).value;
+    LogPage read() => Logan.logs.page(const LogPageRequest(size: 0)).value;
 
     // Assert
     expect(read, throwsLogException(LogErrorCode.invalidQuery));

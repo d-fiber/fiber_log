@@ -36,11 +36,11 @@ LogSession? _currentSession;
 bool _isConsoleOnly = false;
 final ObservableBoolean _isSessionCurrent = ObservableBoolean();
 
-/// The session of the current run, `null` before `Log.initialize()` and
-/// after `Log.dispose()`.
+/// The session of the current run, `null` before `Logan.initialize()` and
+/// after `Logan.dispose()`.
 ///
-/// `Log` starts and ends it, and `Log.logs` reads through it, so that
-/// the reads never import `Log` back.
+/// `Logan` starts and ends it, and `Logan.logs` reads through it, so that
+/// the reads never import `Logan` back.
 @internal
 LogSession? get currentSession => _currentSession;
 
@@ -50,7 +50,7 @@ set currentSession(LogSession? session) {
   _isSessionCurrent.value = session != null || _isConsoleOnly;
 }
 
-/// Whether Log is started with `Log.initializeConsole()`: it prints the
+/// Whether Logan is started with `Logan.initializeConsole()`: it prints the
 /// entries and keeps the last ones in memory, without a session.
 @internal
 bool get isConsoleOnly => _isConsoleOnly;
@@ -61,15 +61,15 @@ set isConsoleOnly(bool isConsoleOnly) {
   _isSessionCurrent.value = _currentSession != null || isConsoleOnly;
 }
 
-/// Whether a session is current or Log prints to the console only, now and
+/// Whether a session is current or Logan prints to the console only, now and
 /// as it changes, set with [currentSession] and [isConsoleOnly] so that it
-/// never tells otherwise: `Log.isInitialized`.
+/// never tells otherwise: `Logan.isInitialized`.
 @internal
-final Observable<bool> isSessionCurrent = _isSessionCurrent.toObservable();
+final Observable<bool> isSessionCurrent = _isSessionCurrent.observable();
 
 /// The session of the current run.
 ///
 /// Throws a [LogException] of code `LogErrorCode.notInitialized` before
-/// `Log.initialize()` and after `Log.dispose()`.
+/// `Logan.initialize()` and after `Logan.dispose()`.
 @internal
 LogSession requireCurrentSession() => currentSession ?? (throw const LogException.notInitialized());

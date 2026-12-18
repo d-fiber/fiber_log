@@ -32,7 +32,7 @@ import 'package:fiber_log/gen/database/tables.g.dart';
 import 'package:fiber_log/src/storage/table/entry_row.dart';
 import 'package:meta/meta.dart';
 
-/// The entries of the tables of Log narrowed by conditions.
+/// The entries of the tables of Logan narrowed by conditions.
 @internal
 extension EntriesWhereExtension on LoganTables {
   /// The entries [conditions] keeps, every entry when it is `null`.

@@ -167,7 +167,7 @@ final class LogMessageSpec {
   }
 }
 
-/// A class annotated with `@LogMessages`.
+/// A class annotated with `@Log`.
 final class LogGroupSpec {
   /// The name of the class.
   final String className;

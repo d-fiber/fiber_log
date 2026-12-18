@@ -36,18 +36,18 @@ import '../support/scenario_log.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  tearDown(Log.dispose);
+  tearDown(Logan.dispose);
 
   Future<DatabaseFile> oldEntries(int count) async {
     final file = DatabaseFile();
     await startLog(database: file.open()..execute('PRAGMA journal_mode = WAL'));
     for (var index = 0; index < count; index++) {
       if (index % 100 == 0) {
-        Log.setRoute('/screen/$index');
+        Logan.setRoute('/screen/$index');
       }
-      Log.info(message: 'Old $index.');
+      Logan.info(message: 'Old $index.');
     }
-    await Log.dispose();
+    await Logan.dispose();
     final old = DateTime.now().toUtc().subtract(const Duration(days: 30)).microsecondsSinceEpoch;
     file
       ..execute('UPDATE logan_entries SET time = $old')
@@ -63,16 +63,16 @@ void main() {
     await startLog(database: file.open());
     final launch = stopwatch.elapsed;
     final lists = <List<LogEntry>>[];
-    final subscription = Log.logs.where(LogQuery(runs: {Log.run!.id})).stream.listen(lists.add);
+    final subscription = Logan.logs.where(LogQuery(runs: {Logan.run!.id})).stream.listen(lists.add);
 
     // Act
     final counts = <int>[];
     for (var turn = 0; turn < 20; turn++) {
-      Log.info(message: 'Written while pruning $turn.');
-      counts.add(Log.logs.count.value);
+      Logan.info(message: 'Written while pruning $turn.');
+      counts.add(Logan.logs.count.value);
       await Future<void>.delayed(Duration.zero);
     }
-    await Log.pruned;
+    await Logan.pruned;
     stopwatch.stop();
     await settle();
 
@@ -84,8 +84,8 @@ void main() {
     expect(launch, lessThan(const Duration(seconds: 2)));
     expect(stopwatch.elapsed, lessThan(const Duration(seconds: 30)));
     expect(counts.first, greaterThan(counts.last));
-    expect(Log.logs.count.value, 20);
-    expect(Log.logs.runs.value, hasLength(1));
+    expect(Logan.logs.count.value, 20);
+    expect(Logan.logs.runs.value, hasLength(1));
     expect(lists.last, hasLength(20));
     await subscription.cancel();
   }, timeout: const Timeout(Duration(minutes: 2)));
@@ -95,17 +95,17 @@ void main() {
     // Arrange
     final file = DatabaseFile();
     await startLog(database: file.open());
-    Log.info(message: 'Past.');
-    await Log.dispose();
+    Logan.info(message: 'Past.');
+    await Logan.dispose();
 
     // Act
     await startLog(database: file.open(), keepFor: const Duration(microseconds: 1));
-    Log.info(message: 'Current.');
-    await Log.pruned;
+    Logan.info(message: 'Current.');
+    await Logan.pruned;
 
     // Assert
-    expect(messagesOf(Log.logs.all.value), ['Current.']);
-    expect(Log.logs.runs.value.single.run.id, Log.run!.id);
+    expect(messagesOf(Logan.logs.all.value), ['Current.']);
+    expect(Logan.logs.runs.value.single.run.id, Logan.run!.id);
   });
 
   test('a clock gone back a year before the launch deletes nothing of the '
@@ -113,17 +113,17 @@ void main() {
     // Arrange
     final file = DatabaseFile();
     await startLog(database: file.open());
-    Log.info(message: 'Written now.');
-    await Log.dispose();
+    Logan.info(message: 'Written now.');
+    await Logan.dispose();
 
     // Act
     await withClock(Clock.fixed(DateTime.now().toUtc().subtract(const Duration(days: 365))), () async {
       await startLog(database: file.open());
-      await Log.pruned;
+      await Logan.pruned;
     });
 
     // Assert
-    expect(messagesOf(Log.logs.all.value), ['Written now.']);
+    expect(messagesOf(Logan.logs.all.value), ['Written now.']);
   });
 
   test('clearBefore while the background pruning runs leaves a consistent '
@@ -133,12 +133,12 @@ void main() {
     await startLog(database: file.open());
 
     // Act
-    final cleared = Log.logs.clearBefore(DateTime.now().toUtc());
-    await Log.pruned;
+    final cleared = Logan.logs.clearBefore(DateTime.now().toUtc());
+    await Logan.pruned;
 
     // Assert
     expect(cleared, greaterThanOrEqualTo(0));
-    expect(Log.logs.count.value, 0);
-    expect(Log.logs.runs.value, hasLength(1));
+    expect(Logan.logs.count.value, 0);
+    expect(Logan.logs.runs.value, hasLength(1));
   });
 }

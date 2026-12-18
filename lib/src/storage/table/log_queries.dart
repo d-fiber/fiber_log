@@ -33,7 +33,7 @@ import 'package:fiber_log/src/storage/value/context_id.dart';
 import 'package:fiber_log/src/storage/value/run_id.dart';
 import 'package:meta/meta.dart';
 
-/// The reads of the tables of Log that need hand-written SQL: the runs in
+/// The reads of the tables of Logan that need hand-written SQL: the runs in
 /// the order they were launched, and the contexts of a screen, read from
 /// their JSON.
 @internal

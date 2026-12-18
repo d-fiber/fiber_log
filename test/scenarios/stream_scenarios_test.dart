@@ -37,17 +37,17 @@ import '../support/scenario_log.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  tearDown(Log.dispose);
+  tearDown(Logan.dispose);
 
   group('whereStream', () {
     test('gives the entries of its query when it is listened to', () async {
       // Arrange
       await startLog();
-      Log.info(message: 'Already there.');
+      Logan.info(message: 'Already there.');
       final lists = <List<LogEntry>>[];
 
       // Act
-      final subscription = Log.logs.all.stream.listen(lists.add);
+      final subscription = Logan.logs.all.stream.listen(lists.add);
       await settle();
 
       // Assert
@@ -61,12 +61,12 @@ void main() {
       // Arrange
       await startLog();
       final lists = <List<LogEntry>>[];
-      final subscription = Log.logs.all.stream.listen(lists.add);
+      final subscription = Logan.logs.all.stream.listen(lists.add);
       await settle();
 
       // Act
       for (var index = 0; index < 100; index++) {
-        Log.info(message: 'Entry $index.');
+        Logan.info(message: 'Entry $index.');
       }
       await settle();
 
@@ -82,13 +82,13 @@ void main() {
       // Arrange
       await startLog();
       final lists = <List<LogEntry>>[];
-      final subscription = Log.logs.where(const LogQuery(minSeverity: LogSeverity.error)).stream.listen(lists.add);
+      final subscription = Logan.logs.where(const LogQuery(minSeverity: LogSeverity.error)).stream.listen(lists.add);
       await settle();
 
       // Act
-      Log.info(message: 'Not an error.');
+      Logan.info(message: 'Not an error.');
       await settle();
-      Log.error(message: 'An error.');
+      Logan.error(message: 'An error.');
       await settle();
 
       // Assert
@@ -102,17 +102,17 @@ void main() {
     test('gives nothing when a full list of its limit stays the same', () async {
       // Arrange
       await startLog();
-      Log.info(message: 'First.');
-      Log.info(message: 'Second.');
+      Logan.info(message: 'First.');
+      Logan.info(message: 'Second.');
       final lists = <List<LogEntry>>[];
-      final subscription = Log.logs
+      final subscription = Logan.logs
           .where(const LogQuery(order: LogOrder.oldestFirst, limit: 2))
           .stream
           .listen(lists.add);
       await settle();
 
       // Act
-      Log.info(message: 'Third.');
+      Logan.info(message: 'Third.');
       await settle();
 
       // Assert
@@ -125,14 +125,14 @@ void main() {
     test('gives the list again after a clear', () async {
       // Arrange
       await startLog();
-      Log.info(message: 'Cleared.');
+      Logan.info(message: 'Cleared.');
       final lists = <List<LogEntry>>[];
-      final subscription = Log.logs.all.stream.listen(lists.add);
+      final subscription = Logan.logs.all.stream.listen(lists.add);
       await settle();
 
       // Act
-      Log.logs.clear();
-      Log.info(message: 'After the clear.');
+      Logan.logs.clear();
+      Logan.info(message: 'After the clear.');
       await settle();
 
       // Assert
@@ -147,12 +147,12 @@ void main() {
       // Arrange
       await startLog();
       final lists = <List<LogEntry>>[];
-      final subscription = Log.logs.all.stream.listen(lists.add);
+      final subscription = Logan.logs.all.stream.listen(lists.add);
       await settle();
 
       // Act
       await subscription.cancel();
-      Log.info(message: 'After the cancel.');
+      Logan.info(message: 'After the cancel.');
       await settle();
 
       // Assert
@@ -163,11 +163,11 @@ void main() {
       // Arrange
       await startLog();
       final done = Completer<void>();
-      Log.logs.all.stream.listen(null, onDone: done.complete);
+      Logan.logs.all.stream.listen(null, onDone: done.complete);
       await settle();
 
       // Act
-      await Log.dispose();
+      await Logan.dispose();
 
       // Assert
       await expectLater(done.future, completes);
@@ -177,10 +177,10 @@ void main() {
         'then ends', () async {
       // Arrange
       await startLog();
-      final stream = Log.logs.all.stream;
+      final stream = Logan.logs.all.stream;
 
       // Act
-      await Log.dispose();
+      await Logan.dispose();
 
       // Assert
       await expectLater(stream, failsThenEnds(LogErrorCode.notInitialized));
@@ -190,19 +190,19 @@ void main() {
       // Arrange
       final file = DatabaseFile();
       await startLog(database: file.open());
-      Log.setRoute('/x');
-      Log.info(message: 'First.');
+      Logan.setRoute('/x');
+      Logan.info(message: 'First.');
       final errors = <Object>[];
       final lists = <List<LogEntry>>[];
-      final subscription = Log.logs.where(const LogQuery(route: '/x')).stream.listen(lists.add, onError: errors.add);
+      final subscription = Logan.logs.where(const LogQuery(route: '/x')).stream.listen(lists.add, onError: errors.add);
       await settle();
       file.execute("UPDATE logan_contexts SET json = 'not json'");
 
       // Act
-      Log.info(message: 'Read while the context is broken.');
+      Logan.info(message: 'Read while the context is broken.');
       await settle();
       file.execute('''UPDATE logan_contexts SET json = '{"route":"/x"}' ''');
-      Log.info(message: 'Read once the context is mended.');
+      Logan.info(message: 'Read once the context is mended.');
       await settle();
 
       // Assert
@@ -218,7 +218,7 @@ void main() {
       await startLog();
 
       // Act
-      final stream = Log.logs.where(const LogQuery(limit: -1)).stream;
+      final stream = Logan.logs.where(const LogQuery(limit: -1)).stream;
 
       // Assert
       await expectLater(stream, emitsError(isLogException(LogErrorCode.invalidQuery)));
@@ -230,17 +230,17 @@ void main() {
         'before', () async {
       // Arrange
       await startLog();
-      Log.info(message: 'Before the tail.');
+      Logan.info(message: 'Before the tail.');
       final entries = <LogEntry>[];
-      final subscription = Log.logs.tail(const LogQuery(tags: {LogTag('live')})).listen(entries.add);
+      final subscription = Logan.logs.tail(const LogQuery(tags: {LogTag('live')})).listen(entries.add);
       await settle();
 
       // Act
-      Log.info(message: 'Live 1.', tag: const LogTag('live'));
-      Log.info(message: 'Not live.');
-      Log.info(message: 'Live 2.', tag: const LogTag('live'));
+      Logan.info(message: 'Live 1.', tag: const LogTag('live'));
+      Logan.info(message: 'Not live.');
+      Logan.info(message: 'Live 2.', tag: const LogTag('live'));
       await settle();
-      Log.info(message: 'Live 3.', tag: const LogTag('live'));
+      Logan.info(message: 'Live 3.', tag: const LogTag('live'));
       await settle();
 
       // Assert
@@ -253,15 +253,15 @@ void main() {
       // Arrange
       await startLog();
       for (var index = 0; index < 5; index++) {
-        Log.info(message: 'Before $index.');
+        Logan.info(message: 'Before $index.');
       }
       final entries = <LogEntry>[];
-      final subscription = Log.logs.tail().listen(entries.add);
+      final subscription = Logan.logs.tail().listen(entries.add);
       await settle();
 
       // Act
-      Log.logs.clear();
-      Log.info(message: 'After the clear.');
+      Logan.logs.clear();
+      Logan.info(message: 'After the clear.');
       await settle();
 
       // Assert
@@ -273,12 +273,12 @@ void main() {
       // Arrange
       await startLog();
       final entries = <LogEntry>[];
-      final subscription = Log.logs.tail().listen(entries.add);
+      final subscription = Logan.logs.tail().listen(entries.add);
       await settle();
 
       // Act
       await subscription.cancel();
-      Log.info(message: 'After the cancel.');
+      Logan.info(message: 'After the cancel.');
       await settle();
 
       // Assert
@@ -290,13 +290,13 @@ void main() {
       await startLog();
       final entries = <LogEntry>[];
       final done = Completer<void>();
-      Log.logs.tail().listen(entries.add, onDone: done.complete);
+      Logan.logs.tail().listen(entries.add, onDone: done.complete);
       await settle();
 
       // Act
-      await Log.dispose();
+      await Logan.dispose();
       await startLog();
-      Log.info(message: 'In the next run.');
+      Logan.info(message: 'In the next run.');
       await settle();
 
       // Assert
@@ -309,11 +309,11 @@ void main() {
       await startLog();
       final first = <LogEntry>[];
       final second = <LogEntry>[];
-      final subscriptions = [Log.logs.tail().listen(first.add), Log.logs.tail().listen(second.add)];
+      final subscriptions = [Logan.logs.tail().listen(first.add), Logan.logs.tail().listen(second.add)];
       await settle();
 
       // Act
-      Log.info(message: 'Shared.');
+      Logan.info(message: 'Shared.');
       await settle();
 
       // Assert

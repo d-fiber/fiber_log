@@ -62,14 +62,14 @@ List<String> _schemaOf(DatabaseFile file) {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  tearDown(Log.dispose);
+  tearDown(Logan.dispose);
 
   late List<String> freshSchema;
 
   setUpAll(() async {
     final fresh = DatabaseFile();
     await startLog(database: fresh.open());
-    await Log.dispose();
+    await Logan.dispose();
     freshSchema = _schemaOf(fresh);
   });
 
@@ -79,12 +79,12 @@ void main() {
       // Arrange
       final file = DatabaseFile();
       await startLog(database: file.open());
-      final runId = Log.run!.id;
-      Log.setRoute('/old');
+      final runId = Logan.run!.id;
+      Logan.setRoute('/old');
       for (final severity in LogSeverity.values) {
-        Log.log(severity: severity, message: 'Old ${severity.name}.', tag: const LogTag('old'));
+        Logan.log(severity: severity, message: 'Old ${severity.name}.', tag: const LogTag('old'));
       }
-      await Log.dispose();
+      await Logan.dispose();
       for (final index in indexes) {
         file.execute('DROP INDEX $index');
       }
@@ -98,11 +98,11 @@ void main() {
 
       // Assert
       expect(_schemaOf(file), freshSchema);
-      final old = Log.logs.ofRun(runId).value;
+      final old = Logan.logs.ofRun(runId).value;
       expect(old, hasLength(LogSeverity.values.length));
       expect(old.map((entry) => entry.context.route), everyElement('/old'));
-      expect(Log.logs.runs.value, hasLength(2));
-      expect(Log.logs.tagged(const LogTag('old')).value, hasLength(6));
+      expect(Logan.logs.runs.value, hasLength(2));
+      expect(Logan.logs.tagged(const LogTag('old')).value, hasLength(6));
     });
   }
 
@@ -110,15 +110,15 @@ void main() {
     // Arrange
     final file = DatabaseFile();
     await startLog(database: file.open());
-    Log.info(message: 'Kept.');
-    await Log.dispose();
+    Logan.info(message: 'Kept.');
+    await Logan.dispose();
 
     // Act
     await startLog(database: file.open());
 
     // Assert
     expect(_schemaOf(file), freshSchema);
-    expect(Log.logs.count.value, 1);
+    expect(Logan.logs.count.value, 1);
   });
 
   test('the common reads use an index rather than a scan of the entries', () async {

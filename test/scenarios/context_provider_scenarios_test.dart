@@ -77,7 +77,7 @@ final class _Logging implements LogContextProvider {
 
   @override
   LogContextData? describe() {
-    Log.error(message: 'inner');
+    Logan.error(message: 'inner');
     return const LogContextData({'ok': true});
   }
 }
@@ -86,19 +86,19 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   tearDown(() async {
-    Log.contextProviders.clear();
-    await Log.dispose();
+    Logan.contextProviders.clear();
+    await Logan.dispose();
   });
 
   test('an error entry gets the context of each provider', () async {
     // Arrange
     await startLog();
-    Log.contextProviders
+    Logan.contextProviders
       ..add(_Provider(key: const LogDataKey('trail'), value: const LogContextData({'screens': 2})))
       ..add(_Provider(key: const LogDataKey('cart'), value: const LogContextData({'items': 3})));
 
     // Act
-    Log.error(message: 'failed', data: {'code': 7});
+    Logan.error(message: 'failed', data: {'code': 7});
 
     // Assert
     expect(currentEntries().single.data, {
@@ -111,10 +111,10 @@ void main() {
   test('a fatal entry gets the context too', () async {
     // Arrange
     await startLog();
-    Log.contextProviders.add(_Provider(key: const LogDataKey('trail'), value: const LogContextData({'screens': 1})));
+    Logan.contextProviders.add(_Provider(key: const LogDataKey('trail'), value: const LogContextData({'screens': 1})));
 
     // Act
-    Log.fatal(message: 'crashed');
+    Logan.fatal(message: 'crashed');
 
     // Assert
     expect(currentEntries().single.data, {
@@ -126,13 +126,13 @@ void main() {
     // Arrange
     await startLog();
     final provider = _Provider(key: const LogDataKey('trail'), value: const LogContextData({'a': 1}));
-    Log.contextProviders.add(provider);
+    Logan.contextProviders.add(provider);
 
     // Act
-    Log.trace(message: 't');
-    Log.debug(message: 'd');
-    Log.info(message: 'i');
-    Log.warning(message: 'w');
+    Logan.trace(message: 't');
+    Logan.debug(message: 'd');
+    Logan.info(message: 'i');
+    Logan.warning(message: 'w');
 
     // Assert
     expect(provider.calls, 0);
@@ -142,12 +142,12 @@ void main() {
   test('the data the app gave under the same key is kept', () async {
     // Arrange
     await startLog();
-    Log.contextProviders.add(
+    Logan.contextProviders.add(
       _Provider(key: const LogDataKey('trail'), value: const LogContextData({'from': 'provider'})),
     );
 
     // Act
-    Log.error(message: 'failed', data: {'trail': 'app'});
+    Logan.error(message: 'failed', data: {'trail': 'app'});
 
     // Assert
     expect(currentEntries().single.data, {'trail': 'app'});
@@ -156,10 +156,10 @@ void main() {
   test('a provider that gives nothing adds nothing', () async {
     // Arrange
     await startLog();
-    Log.contextProviders.add(_Provider(key: const LogDataKey('trail'), value: null));
+    Logan.contextProviders.add(_Provider(key: const LogDataKey('trail'), value: null));
 
     // Act
-    Log.error(message: 'failed');
+    Logan.error(message: 'failed');
 
     // Assert
     expect(currentEntries().single.data, isNull);
@@ -168,12 +168,12 @@ void main() {
   test('a provider that throws leaves the entry written', () async {
     // Arrange
     await startLog();
-    Log.contextProviders
+    Logan.contextProviders
       ..add(_Failing())
       ..add(_Provider(key: const LogDataKey('trail'), value: const LogContextData({'a': 1})));
 
     // Act
-    Log.error(message: 'failed');
+    Logan.error(message: 'failed');
 
     // Assert
     expect(currentEntries().single.data, {
@@ -184,12 +184,12 @@ void main() {
   test('a provider whose JSON cannot be written leaves the entry written', () async {
     // Arrange
     await startLog();
-    Log.contextProviders
+    Logan.contextProviders
       ..add(_Circular())
       ..add(_Provider(key: const LogDataKey('trail'), value: const LogContextData({'a': 1})));
 
     // Act
-    Log.error(message: 'failed');
+    Logan.error(message: 'failed');
 
     // Assert
     expect(currentEntries().single.data, {
@@ -200,7 +200,7 @@ void main() {
   test('a value JSON cannot hold is written as the rest of the data', () async {
     // Arrange
     await startLog();
-    Log.contextProviders.add(
+    Logan.contextProviders.add(
       _Provider(
         key: const LogDataKey('trail'),
         value: const LogContextData({'severity': LogSeverity.info, 'wait': Duration(seconds: 2)}),
@@ -208,7 +208,7 @@ void main() {
     );
 
     // Act
-    Log.error(message: 'failed');
+    Logan.error(message: 'failed');
 
     // Assert
     expect(currentEntries().single.data, {
@@ -219,10 +219,10 @@ void main() {
   test('an entry a provider writes gets no context and cannot loop', () async {
     // Arrange
     await startLog();
-    Log.contextProviders.add(_Logging());
+    Logan.contextProviders.add(_Logging());
 
     // Act
-    Log.error(message: 'outer');
+    Logan.error(message: 'outer');
 
     // Assert
     final entries = currentEntries();
@@ -235,8 +235,8 @@ void main() {
 
   test('an error written before initialize gets the context of then', () async {
     // Arrange
-    Log.contextProviders.add(_Provider(key: const LogDataKey('trail'), value: const LogContextData({'early': true})));
-    Log.error(message: 'early');
+    Logan.contextProviders.add(_Provider(key: const LogDataKey('trail'), value: const LogContextData({'early': true})));
+    Logan.error(message: 'early');
 
     // Act
     await startLog();
@@ -251,11 +251,11 @@ void main() {
     // Arrange
     await startLog();
     final provider = _Provider(key: const LogDataKey('trail'), value: const LogContextData({'a': 1}));
-    Log.contextProviders.add(provider);
-    Log.contextProviders.remove(provider);
+    Logan.contextProviders.add(provider);
+    Logan.contextProviders.remove(provider);
 
     // Act
-    Log.error(message: 'failed');
+    Logan.error(message: 'failed');
 
     // Assert
     expect(currentEntries().single.data, isNull);

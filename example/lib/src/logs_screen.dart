@@ -43,8 +43,8 @@ final class LogsScreen extends StatefulWidget {
 }
 
 final class _LogsScreenState extends State<LogsScreen> {
-  late final Stream<List<LogEntry>> _entries = Log.logs
-      .where(LogQuery(runs: {Log.run!.id}, limit: LogsScreen.shownEntries))
+  late final Stream<List<LogEntry>> _entries = Logan.logs
+      .where(LogQuery(runs: {Logan.run!.id}, limit: LogsScreen.shownEntries))
       .stream;
 
   @override
@@ -53,7 +53,7 @@ final class _LogsScreenState extends State<LogsScreen> {
       title: const Text('Latest entries'),
       actions: [
         IconButton(onPressed: () => _showJson(context), tooltip: 'Share', icon: const Icon(Icons.ios_share)),
-        IconButton(onPressed: Log.logs.clear, tooltip: 'Clear', icon: const Icon(Icons.delete_sweep)),
+        IconButton(onPressed: Logan.logs.clear, tooltip: 'Clear', icon: const Icon(Icons.delete_sweep)),
       ],
     ),
     body: StreamBuilder<List<LogEntry>>(
@@ -64,7 +64,7 @@ final class _LogsScreenState extends State<LogsScreen> {
           children: [
             ListTile(
               title: Text(
-                '${Log.logs.atLeast(LogSeverity.error).count.value} '
+                '${Logan.logs.atLeast(LogSeverity.error).count.value} '
                 'errors kept',
               ),
             ),
@@ -82,9 +82,9 @@ final class _LogsScreenState extends State<LogsScreen> {
   );
 
   static Future<void> _showJson(BuildContext context) {
-    final run = Log.run!;
+    final run = Logan.run!;
     final query = LogQuery(runs: {run.id, ?run.previousRunId});
-    final json = Log.logs.toJson(query);
+    final json = Logan.logs.toJson(query);
     final messenger = ScaffoldMessenger.of(context);
     return showDialog<void>(
       context: context,
@@ -95,7 +95,7 @@ final class _LogsScreenState extends State<LogsScreen> {
           if (!kIsWeb)
             TextButton(
               onPressed: () async {
-                final path = await Log.logs.writeFile(query);
+                final path = await Logan.logs.writeFile(query);
                 messenger.showSnackBar(SnackBar(content: Text(path)));
               },
               child: const Text('Save to a file'),

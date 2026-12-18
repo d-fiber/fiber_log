@@ -40,9 +40,9 @@ void testLog({required String description, required Future<void> Function(Widget
     try {
       await body(tester);
     } finally {
-      await Log.dispose();
+      await Logan.dispose();
     }
   });
 }
 
-List<LogEntry> currentEntries() => Log.logs.where(LogQuery(runs: {Log.run!.id}, order: LogOrder.oldestFirst)).value;
+List<LogEntry> currentEntries() => Logan.logs.where(LogQuery(runs: {Logan.run!.id}, order: LogOrder.oldestFirst)).value;

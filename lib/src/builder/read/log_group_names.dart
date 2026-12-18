@@ -124,14 +124,14 @@ final class LogGroupDeclaration {
       for (final declaration in unit.declarations)
         if (declaration is ClassDeclaration)
           for (final annotation in declaration.metadata)
-            if (_isLogMessages(annotation))
+            if (_isLog(annotation))
               ?_declarationOf(className: declaration.namePart.typeName.lexeme, annotation: annotation, path: path),
     ];
   }
 
-  static bool _isLogMessages(Annotation annotation) => switch (annotation.name) {
-    PrefixedIdentifier(:final identifier) => identifier.name == 'LogMessages',
-    final Identifier name => name.name == 'LogMessages',
+  static bool _isLog(Annotation annotation) => switch (annotation.name) {
+    PrefixedIdentifier(:final identifier) => identifier.name == 'Log',
+    final Identifier name => name.name == 'Log',
   };
 
   static LogGroupDeclaration? _declarationOf({
