@@ -1,6 +1,6 @@
 ## 2.0.1
 
-* Requires `path_provider` 2.1.7 or later, its latest version.
+* Requires `fiber_database` 1.1.1 and `path_provider` 2.1.7 or later, their latest versions.
 
 ## 2.0.0
 
