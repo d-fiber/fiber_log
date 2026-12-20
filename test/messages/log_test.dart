@@ -191,7 +191,7 @@ void main() {
     // Assert
     final entry = currentEntries().single;
     expect(entry.message, 'Sync null of null.');
-    expect(entry.tag, const LogTag('task-sync'));
+    expect(entry.tag, const LogTag('task_sync'));
     expect(entry.data, {'ratio': null, 'total': null, 'isMetered': null});
   });
 

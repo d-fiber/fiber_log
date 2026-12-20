@@ -83,17 +83,36 @@ abstract final class TwoFactorLogs {
   void sent();
 }
 ''':
-        "The tag '2fa' of TwoFactorLogs gives no name of Dart for its getter "
-        "on log: give @Log a name, such as name: 'tasks'.",
+        "The tag '2fa' of TwoFactorLogs is not in snake_case: write it in lowercase letters, digits and underscores, "
+        "starting with a letter, such as tag: 'tasks'. Its getter on log is written in lowerCamelCase.",
     '''
-@Log(tag: 'tasks', name: 'my tasks')
+@Log(tag: 'taskSync')
+abstract final class TaskSyncLogs {
+  @InfoLog('Synced.')
+  void synced();
+}
+''':
+        "The tag 'taskSync' of TaskSyncLogs is not in snake_case: write it in lowercase letters, digits and "
+        "underscores, starting with a letter, such as tag: 'task_sync'. Its getter on log is written in "
+        'lowerCamelCase.',
+    '''
+@Log(tag: 'tasks', name: 'myTasks')
 abstract final class TaskLogs {
   @InfoLog('Loaded.')
   void loaded();
 }
 ''':
-        "The name 'my tasks' of TaskLogs is not a name of Dart: give "
-        "@Log a name such as 'tasks'.",
+        "The name 'myTasks' of TaskLogs is not in snake_case: write it in lowercase letters, digits and underscores, "
+        "starting with a letter, such as name: 'my_tasks'. Its getter on log is written in lowerCamelCase.",
+    '''
+@Log(tag: 'class')
+abstract final class ClassLogs {
+  @InfoLog('Loaded.')
+  void loaded();
+}
+''':
+        'ClassLogs would be log.class, which is a reserved word of Dart: give '
+        "@Log a name, such as name: 'class_logs'.",
     '''
 @Log(tag: 'error')
 abstract final class ErrorLogs {
@@ -102,7 +121,7 @@ abstract final class ErrorLogs {
 }
 ''':
         'ErrorLogs would be log.error, which LogWriter already has: give '
-        "@Log another name, such as name: 'errorLogs'.",
+        "@Log another name, such as name: 'error_logs'.",
     '''
 @Log(tag: 'tasks', name: 'tag')
 abstract final class TaskLogs {
@@ -127,13 +146,13 @@ abstract final class TaskLogs {
   void loaded();
 }
 
-@Log(tag: 'tasks', name: 'taskList')
+@Log(tag: 'tasks', name: 'task_list')
 abstract final class TaskListLogs {
   @InfoLog('Shown.')
   void shown();
 }
 ''':
-        'TaskListLogs and TaskLogs (lib/src/logs9.dart) both write the tag '
+        'TaskListLogs and TaskLogs (lib/src/logs11.dart) both write the tag '
         "'tasks': keep the messages of one tag in one group.",
     '''
 @Log(tag: 'tasks')
@@ -148,7 +167,7 @@ abstract final class TaskListLogs {
   void shown();
 }
 ''':
-        'TaskListLogs and TaskLogs (lib/src/logs10.dart) are both log.tasks: '
+        'TaskListLogs and TaskLogs (lib/src/logs12.dart) are both log.tasks: '
         'give one of them another name in its @Log.',
     '''
 @Log(tag: 'tasks')

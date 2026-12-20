@@ -82,12 +82,24 @@ LogGroupSpec readLogGroup({required InterfaceElement element, required DartObjec
       element: element,
     );
   }
-  final getter = _getterOf(
-    className: className,
-    tag: tag,
-    name: annotation.getField('name')?.toStringValue(),
-    element: element,
-  );
+  if (!isLogName(tag)) {
+    throw InvalidGenerationSourceError(
+      "The tag '$tag' of $className is not in snake_case: write it in "
+      "lowercase letters, digits and underscores, starting with a letter, such as tag: '${_suggestion(tag)}'. "
+      'Its getter on log is written in lowerCamelCase.',
+      element: element,
+    );
+  }
+  final name = annotation.getField('name')?.toStringValue();
+  if (name != null && !isLogName(name)) {
+    throw InvalidGenerationSourceError(
+      "The name '$name' of $className is not in snake_case: write it in "
+      "lowercase letters, digits and underscores, starting with a letter, such as name: '${_suggestion(name)}'. "
+      'Its getter on log is written in lowerCamelCase.',
+      element: element,
+    );
+  }
+  final getter = _getterOf(className: className, tag: tag, name: name, element: element);
   _refuseOtherMembers(element);
   return LogGroupSpec(
     className: className,
@@ -101,26 +113,28 @@ LogGroupSpec readLogGroup({required InterfaceElement element, required DartObjec
 }
 
 String _getterOf({required String className, required String tag, required String? name, required Element element}) {
-  final getter = name ?? getterOfTag(tag);
+  final getter = getterOfTag(name ?? tag);
   if (!isGetterName(getter)) {
     throw InvalidGenerationSourceError(
-      name == null
-          ? "The tag '$tag' of $className gives no name of Dart for its "
-                'getter on log: give @Log a name, such as name: '
-                "'tasks'."
-          : "The name '$name' of $className is not a name of Dart: give "
-                "@Log a name such as 'tasks'.",
+      '$className would be log.$getter, which is a reserved word of Dart: give '
+      "@Log a name, such as name: '${snakeCaseOf(className)}'.",
       element: element,
     );
   }
   if (logWriterMembers.contains(getter)) {
     throw InvalidGenerationSourceError(
       '$className would be log.$getter, which LogWriter already has: give '
-      "@Log another name, such as name: '${getter}Logs'.",
+      "@Log another name, such as name: '${snakeCaseOf(getter)}_logs'.",
       element: element,
     );
   }
   return getter;
+}
+
+/// [text] in snake_case, or `tasks` when nothing of it is left.
+String _suggestion(String text) {
+  final snake = snakeCaseOf(text);
+  return isLogName(snake) ? snake : 'tasks';
 }
 
 void _refuseOtherMembers(ClassElement element) {

@@ -61,7 +61,7 @@ extension TaskSyncLogsExtension on LogGroups {
 }
 
 final class _$TaskSyncLogs extends LogGroupWriter implements TaskSyncLogs {
-  const _$TaskSyncLogs() : super('task-sync');
+  const _$TaskSyncLogs() : super('task_sync');
 
   @override
   void progress({required ratio, total, isMetered}) => super.writeDebug(

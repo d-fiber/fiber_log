@@ -85,8 +85,9 @@ const List<String> _reservedWords = <String>[
 bool isGetterName(String name) =>
     RegExp(r'^[A-Za-z_$][A-Za-z0-9_$]*$').hasMatch(name) && !_reservedWords.contains(name);
 
-/// [tag] in lowerCamelCase, the getter of a group that gives no name:
-/// `tasks` gives `tasks`, `task_sync` and `task-sync` give `taskSync`.
+/// [tag] in lowerCamelCase, the getter of a group: `tasks` gives `tasks`,
+/// `task_sync` gives `taskSync`. The `name` of a group, when it has one,
+/// gives its getter the same way.
 String getterOfTag(String tag) {
   final words = tag.split(RegExp('[^A-Za-z0-9]+')).where((word) => word.isNotEmpty).toList();
   if (words.isEmpty) return '';
@@ -96,6 +97,23 @@ String getterOfTag(String tag) {
     for (final word in words.skip(1)) word[0].toUpperCase() + word.substring(1),
   ].join();
 }
+
+/// The tags and the names `@Log` accepts: lowercase letters and digits, in
+/// words joined by one underscore, starting with a letter.
+final RegExp logNameFormat = RegExp(r'^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$');
+
+/// Whether [text] is a tag or a name `@Log` accepts: `task_sync` is one,
+/// `taskSync` and `task-sync` are not.
+bool isLogName(String text) => logNameFormat.hasMatch(text);
+
+/// [text] in snake_case, as `@Log` wants it: `taskSync`, `TaskSync` and
+/// `task-sync` give `task_sync`.
+String snakeCaseOf(String text) => text
+    .replaceAllMapped(RegExp('([a-z0-9])([A-Z])'), (match) => '${match[1]}_${match[2]}')
+    .split(RegExp('[^A-Za-z0-9]+'))
+    .where((word) => word.isNotEmpty)
+    .map((word) => word.toLowerCase())
+    .join('_');
 
 /// A group declared in another file of the package, read from its source,
 /// to refuse two groups with one getter or one tag.
@@ -155,6 +173,6 @@ final class LogGroupDeclaration {
       }
     }
     if (tag == null || (isNamed && name == null)) return null;
-    return LogGroupDeclaration(className: className, tag: tag, getter: name ?? getterOfTag(tag), path: path);
+    return LogGroupDeclaration(className: className, tag: tag, getter: getterOfTag(name ?? tag), path: path);
   }
 }
