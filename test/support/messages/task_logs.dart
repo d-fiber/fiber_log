@@ -86,8 +86,8 @@ abstract final class TaskLogs {
   void storeLost({required bool isEncrypted, Object? error});
 }
 
-/// A group with a name of its own and a tag that is not one of Dart.
-@Log(tag: 'task-sync', name: 'taskSyncing')
+/// A group with a name of its own, in snake_case.
+@Log(tag: 'task_sync', name: 'task_syncing')
 abstract final class TaskSyncLogs {
   /// A debug of nullable values.
   @DebugLog('Sync {ratio} of {total}.')

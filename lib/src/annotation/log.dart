@@ -32,8 +32,10 @@
 /// getter on the `log` writer and writes each of its methods.
 ///
 /// Every entry of the group is written with [tag]. The getter is [name], or
-/// [tag] in lowerCamelCase when [name] is null, so `tag: 'task_sync'` gives
-/// `log.taskSync`.
+/// [tag] when [name] is null, in lowerCamelCase, so `tag: 'task_sync'`
+/// gives `log.taskSync`. Both are written in snake_case: lowercase letters,
+/// digits and underscores, starting with a letter. The build refuses any
+/// other form.
 ///
 /// ```dart
 /// part '../../gen/log/src/tasks/task_logs.g.dart';
@@ -59,10 +61,13 @@
 /// may also take `Object? error` and `StackTrace? stackTrace`, which the
 /// entry keeps as its error rather than in its data.
 final class Log {
-  /// The tag of every entry of the group, such as `tasks`.
+  /// The tag of every entry of the group, in snake_case, such as `tasks` or
+  /// `task_sync`.
   final String tag;
 
-  /// The getter of the group on `log`, or null for [tag] in lowerCamelCase.
+  /// The name of the group in snake_case, whose lowerCamelCase form is its
+  /// getter on `log`, or null to take [tag]: `name: 'syncing'` gives
+  /// `log.syncing`.
   final String? name;
 
   /// A group whose entries are written with [tag].

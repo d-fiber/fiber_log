@@ -1,3 +1,10 @@
+## 3.0.0
+
+* **Breaking:** the `tag` and the `name` of `@Log` are written in snake_case: lowercase letters, digits and underscores, starting with a letter, such as `tag: 'task_sync'`. The build refuses any other form and says what to write. The getter on `log` is their lowerCamelCase form, as before: `tag: 'task_sync'` gives `log.taskSync`, and `name: 'task_syncing'` gives `log.taskSyncing`.
+* The entries written before keep the tag they were written with: after `tag: 'task-sync'` becomes `tag: 'task_sync'`, the old entries are still read under `task-sync` until the retention removes them.
+
+Migration: write each `tag:` and `name:` of `@Log` in snake_case, then run `dart run build_runner build`. A `name:` written in lowerCamelCase keeps its getter once in snake_case (`name: 'taskSyncing'` becomes `name: 'task_syncing'`, still `log.taskSyncing`), so no call changes.
+
 ## 2.0.3
 
 * Requires `fiber_database` 1.1.3 or later, its latest version.

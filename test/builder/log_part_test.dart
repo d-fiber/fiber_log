@@ -241,15 +241,34 @@ const TaskLogs tasks = TaskLogs();
 
   test('a group without a name takes its tag in lowerCamelCase', () {
     // Act
-    final getters = <String>[
-      getterOfTag('tasks'),
-      getterOfTag('task_sync'),
-      getterOfTag('task-sync.v2'),
-      getterOfTag('Payment'),
+    final getters = <String>[getterOfTag('tasks'), getterOfTag('task_sync'), getterOfTag('task_sync_v2')];
+
+    // Assert
+    expect(getters, ['tasks', 'taskSync', 'taskSyncV2']);
+  });
+
+  test('a tag or a name is in snake_case', () {
+    // Act
+    final verdicts = <bool>[
+      isLogName('tasks'),
+      isLogName('task_sync_v2'),
+      isLogName('taskSync'),
+      isLogName('task-sync'),
+      isLogName('task__sync'),
+      isLogName('2fa'),
+      isLogName('_tasks'),
     ];
 
     // Assert
-    expect(getters, ['tasks', 'taskSync', 'taskSyncV2', 'payment']);
+    expect(verdicts, [true, true, false, false, false, false, false]);
+  });
+
+  test('a name in another form gives its snake_case form', () {
+    // Act
+    final names = <String>[snakeCaseOf('taskSync'), snakeCaseOf('TaskSync'), snakeCaseOf('task-sync.v2')];
+
+    // Assert
+    expect(names, ['task_sync', 'task_sync', 'task_sync_v2']);
   });
 
   test('the groups of another file are read from its source', () {
@@ -258,7 +277,7 @@ const TaskLogs tasks = TaskLogs();
 @Log(tag: 'tasks')
 abstract final class TaskLogs {}
 
-@logs.Log(tag: 'task_sync', name: 'syncing')
+@logs.Log(tag: 'task_sync', name: 'sync_jobs')
 abstract final class SyncLogs {}
 
 @Log(tag: AppTags.cart)
@@ -273,7 +292,7 @@ final class Plain {}
     // Assert
     expect(groups.map((group) => '${group.className} ${group.tag} ${group.getter}'), [
       'TaskLogs tasks tasks',
-      'SyncLogs task_sync syncing',
+      'SyncLogs task_sync syncJobs',
     ]);
   });
 }
