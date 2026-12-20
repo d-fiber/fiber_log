@@ -319,6 +319,16 @@ abstract final class TaskLogs {
 @Log(tag: 'tasks')
 abstract final class TaskLogs {
   @ErrorLog('Failed.')
+  void failed({required Object error});
+}
+''':
+        'TaskLogs.failed takes error as an Object, which may not be null: '
+        'error is the one the entry keeps apart, an Object?, null when there '
+        'is none. Declare it Object? error.',
+    '''
+@Log(tag: 'tasks')
+abstract final class TaskLogs {
+  @ErrorLog('Failed.')
   void failed({String? stackTrace});
 }
 ''':

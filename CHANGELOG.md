@@ -1,3 +1,7 @@
+## 3.0.1
+
+* The build tells a message that takes `Object error`, which may not be null, to declare it `Object? error`, the one the entry keeps apart, null when there is none. Its messages write `an Object` rather than `a Object`.
+
 ## 3.0.0
 
 * **Breaking:** the `tag` and the `name` of `@Log` are written in snake_case: lowercase letters, digits and underscores, starting with a letter, such as `tag: 'task_sync'`. The build refuses any other form and says what to write. The getter on `log` is their lowerCamelCase form, as before: `tag: 'task_sync'` gives `log.taskSync`, and `name: 'task_syncing'` gives `log.taskSyncing`.
