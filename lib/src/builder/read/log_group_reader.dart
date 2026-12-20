@@ -299,8 +299,18 @@ void _checkReserved({required String name, required LogMessageLevel level, requi
       ? type.isDartCoreObject && isNullable
       : _isDartCore(type: type, name: 'StackTrace') && isNullable;
   if (!isExpected) {
+    final written = type.getDisplayString();
+    if ('$written?' == expected) {
+      throw InvalidGenerationSourceError(
+        '$name takes $parameterName as ${_withArticle(written)}, which may not '
+        'be null: $parameterName is the one the entry keeps apart, '
+        '$article $expected, null when there is none. Declare it $expected '
+        '$parameterName.',
+        element: parameter,
+      );
+    }
     throw InvalidGenerationSourceError(
-      '$name takes $parameterName as a ${type.getDisplayString()}: '
+      '$name takes $parameterName as ${_withArticle(written)}: '
       '$parameterName is the one the entry keeps apart, $article $expected. '
       'Declare it $expected $parameterName, or rename the parameter to keep '
       'it in the data, such as reason.',
@@ -308,6 +318,10 @@ void _checkReserved({required String name, required LogMessageLevel level, requi
     );
   }
 }
+
+/// [type] after `a`, or `an` when it starts with a vowel: `an Object`, `a
+/// String?`.
+String _withArticle(String type) => '${'AEIOUaeiou'.contains(type.isEmpty ? 'x' : type[0]) ? 'an' : 'a'} $type';
 
 /// How the text shows a value of [declared], or null when an entry cannot keep
 /// it. An extension type is read as the type it wraps, which the entry
