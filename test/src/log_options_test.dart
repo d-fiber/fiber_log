@@ -56,7 +56,7 @@ void main() {
     expect(printing, [true, true, false]);
   });
 
-  test('the options keep the entries for seven days by default', () {
+  test('the options keep the entries for thirty days by default', () {
     // Arrange
     const options = LogOptions();
 
@@ -65,6 +65,29 @@ void main() {
 
     // Assert
     expect(keepFor, LogOptions.defaultKeepFor);
-    expect(LogOptions.defaultKeepFor, const Duration(days: 7));
+    expect(LogOptions.defaultKeepFor, const Duration(days: 30));
+  });
+  test('a keepFor longer than thirty days is cut down to thirty days', () {
+    // Arrange
+    const options = LogOptions(keepFor: Duration(days: 90));
+
+    // Act
+    final keptFor = options.keptFor;
+
+    // Assert
+    expect(options.isKeepForCapped, isTrue);
+    expect(keptFor, LogOptions.maxKeepFor);
+  });
+
+  test('a keepFor of thirty days or less is kept as given', () {
+    // Arrange
+    const options = [LogOptions(keepFor: Duration(days: 3)), LogOptions()];
+
+    // Act
+    final keptFor = [for (final option in options) option.keptFor];
+
+    // Assert
+    expect(keptFor, const [Duration(days: 3), Duration(days: 30)]);
+    expect(options.map((option) => option.isKeepForCapped), [false, false]);
   });
 }

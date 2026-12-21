@@ -2,7 +2,7 @@ name: fiber_log
 description: >-
   Logs of a Flutter app in an encrypted local database: one run per launch, each
   entry with the context it was written in, exported as JSON to replay a bug.
-version: 3.2.0
+version: 3.3.0
 repository: https://github.com/d-fiber/fiber_log
 
 environment:

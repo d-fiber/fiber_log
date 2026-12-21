@@ -36,7 +36,7 @@ import '../support/scenario_log.dart';
 
 final DateTime _start = DateTime.utc(2026, 11, 1, 12);
 
-const Duration _week = Duration(days: 7);
+const Duration _month = Duration(days: 30);
 
 const Duration _microsecond = Duration(microseconds: 1);
 
@@ -79,7 +79,7 @@ void main() {
 
     // Act
     await at(
-      time: _start.add(_week).add(_microsecond),
+      time: _start.add(_month).add(_microsecond),
       body: () async {
         await startLog(database: file.open());
         await Logan.pruned;
@@ -100,7 +100,7 @@ void main() {
 
     // Act
     await at(
-      time: _start.add(_week).add(const Duration(days: 1)),
+      time: _start.add(_month).add(const Duration(days: 1)),
       body: () async {
         await startLog(database: file.open());
         await Logan.pruned;
@@ -131,6 +131,28 @@ void main() {
 
     // Assert
     expect(keptRuns().single.id, Logan.run!.id);
+  });
+
+  test('a keepFor longer than thirty days deletes the entries older than '
+      'thirty days, and says so in a warning entry', () async {
+    // Arrange
+    final file = DatabaseFile();
+    final oldRunId = await launchAndWrite(file: file, time: _start, message: 'Thirty-one days old.');
+
+    // Act
+    await at(
+      time: _start.add(const Duration(days: 31)),
+      body: () async {
+        await startLog(database: file.open(), keepFor: const Duration(days: 90));
+        await Logan.pruned;
+      },
+    );
+
+    // Assert
+    expect(keptRuns().map((run) => run.id), isNot(contains(oldRunId)));
+    final warning = currentEntries().single;
+    expect(warning.severity, LogSeverity.warning);
+    expect(warning.message, contains('kept for 30 days'));
   });
 
   test('the entries of the current run are never deleted, even dated before '
