@@ -91,5 +91,8 @@ export 'package:fiber_log/src/read/summary/log_statistics.dart';
 export 'package:fiber_log/src/storage/value/log_id.dart';
 export 'package:fiber_log/src/storage/value/run_ending.dart';
 export 'package:fiber_log/src/storage/value/run_id.dart';
+export 'package:fiber_log/src/uncaught/uncaught_error.dart';
+export 'package:fiber_log/src/uncaught/uncaught_error_listener.dart';
+export 'package:fiber_log/src/uncaught/uncaught_error_source.dart';
 export 'package:fiber_log/src/write/log_group_writer.dart';
 export 'package:fiber_log/src/write/log_writer.dart';

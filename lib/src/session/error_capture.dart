@@ -29,19 +29,21 @@
 
 import 'dart:ui';
 
+import 'package:fiber_log/src/uncaught/uncaught_error.dart';
+import 'package:fiber_log/src/uncaught/uncaught_error_source.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 /// Called for each error nothing caught.
 @internal
-typedef UncaughtError = void Function(String message, Object error, StackTrace? stackTrace);
+typedef UncaughtErrorCallback = void Function(UncaughtError error);
 
 /// Writes the errors nothing caught, from Flutter and from the rest of the
 /// app, then hands them to the handlers that were there before, so that
 /// they are still printed and still reach another reporter.
 @internal
 final class ErrorCapture {
-  final UncaughtError _onError;
+  final UncaughtErrorCallback _onError;
   FlutterExceptionHandler? _previousFlutter;
   ErrorCallback? _previousPlatform;
   bool _isInstalled = false;
@@ -82,9 +84,12 @@ final class ErrorCapture {
     final context = details.context?.toDescription();
     if (_isInstalled) {
       _onError(
-        context == null ? 'Uncaught Flutter error.' : 'Uncaught Flutter error $context.',
-        details.exception,
-        details.stack,
+        UncaughtError(
+          error: details.exception,
+          stackTrace: details.stack,
+          source: UncaughtErrorSource.flutter,
+          message: context == null ? 'Uncaught Flutter error.' : 'Uncaught Flutter error $context.',
+        ),
       );
     }
     final previous = _previousFlutter;
@@ -95,7 +100,14 @@ final class ErrorCapture {
 
   bool _onPlatformError(Object error, StackTrace stackTrace) {
     if (_isInstalled) {
-      _onError('Uncaught error.', error, stackTrace);
+      _onError(
+        UncaughtError(
+          error: error,
+          stackTrace: stackTrace,
+          source: UncaughtErrorSource.platform,
+          message: 'Uncaught error.',
+        ),
+      );
     }
     return _previousPlatform?.call(error, stackTrace) ?? false;
   }

@@ -1,3 +1,7 @@
+## 3.2.0
+
+* Adds `Logan.uncaughtListeners`, the `UncaughtErrorListener` functions told of each error nothing caught, before Logan writes it, with an `UncaughtError`: the error, its stack trace, its `UncaughtErrorSource` (`flutter` or `platform`) and the message of the entry. Another package can keep the uncaught errors that way, such as in a table of crashes, without installing a second `FlutterError.onError` or `PlatformDispatcher.onError`. A listener that throws stops neither the next one nor the entry.
+
 ## 3.1.1
 
 * Requires `fiber_observable` 3.0.1 and `fiber_database` 1.2.1 or later, their latest versions.
