@@ -58,6 +58,8 @@ import 'package:fiber_log/src/storage/log_storage.dart';
 import 'package:fiber_log/src/storage/value/run_ending.dart';
 import 'package:fiber_log/src/storage/value/run_id.dart';
 import 'package:fiber_log/src/store/log_store.dart';
+import 'package:fiber_log/src/uncaught/uncaught_error.dart';
+import 'package:fiber_log/src/uncaught/uncaught_error_listener.dart';
 import 'package:fiber_log/src/write/entry_data.dart';
 import 'package:fiber_log/src/write/entry_draft.dart';
 import 'package:fiber_log/src/write/pending_entries.dart';
@@ -132,6 +134,25 @@ abstract final class Logan {
   /// taps of the user.
   static final Set<LogContextProvider> contextProviders = {};
   static final ContextCollector _contextCollector = ContextCollector(contextProviders);
+
+  /// Told of each error nothing caught, before Logan writes it, while
+  /// Logan is started with [initialize].
+  ///
+  /// Add an [UncaughtErrorListener] to keep the uncaught errors elsewhere
+  /// too, such as in a table of crashes, rather than replacing
+  /// `FlutterError.onError` or `PlatformDispatcher.onError`, which Logan
+  /// owns. Remove it when it is done.
+  ///
+  /// ```dart
+  /// void keepCrash(UncaughtError error) => crashes.add(error.error.runtimeType);
+  ///
+  /// Logan.uncaughtListeners.add(keepCrash);
+  /// ```
+  ///
+  /// The listeners are called in the order they were added, each one even
+  /// when one before it throws. [initializeConsole] catches no error, so
+  /// they are not called after it.
+  static final List<UncaughtErrorListener> uncaughtListeners = [];
 
   /// Starts a new run and writes to it the entries logged before.
   ///
@@ -512,9 +533,7 @@ abstract final class Logan {
       store: store,
       tracker: tracker,
       describer: describer,
-      capture: ErrorCapture(
-        (message, error, stackTrace) => _onUncaught(message: message, error: error, stackTrace: stackTrace),
-      ),
+      capture: ErrorCapture(_onUncaught),
       keepFor: keepFor,
       run: run,
     );
@@ -531,8 +550,27 @@ abstract final class Logan {
     }
   }
 
-  static void _onUncaught({required String message, required Object error, required StackTrace? stackTrace}) =>
-      Logan.error(message: message, error: error, stackTrace: stackTrace, tag: LogTag.uncaught);
+  static void _onUncaught(UncaughtError uncaught) {
+    for (final listener in [...uncaughtListeners]) {
+      try {
+        listener(uncaught);
+      } on Object catch (failure, failureStack) {
+        developer.log(
+          'A listener of the uncaught errors threw.',
+          name: 'log',
+          level: LogSeverity.warning.level,
+          error: failure,
+          stackTrace: failureStack,
+        );
+      }
+    }
+    Logan.error(
+      message: uncaught.message,
+      error: uncaught.error,
+      stackTrace: uncaught.stackTrace,
+      tag: LogTag.uncaught,
+    );
+  }
 
   static void _write({required LogSession session, required EntryDraft draft}) {
     try {

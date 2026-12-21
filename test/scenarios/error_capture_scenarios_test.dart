@@ -48,6 +48,7 @@ void main() {
   });
 
   tearDown(() async {
+    Logan.uncaughtListeners.clear();
     await Logan.dispose();
     FlutterError.onError = flutterHandler;
     WidgetsBinding.instance.platformDispatcher.onError = platformHandler;
@@ -160,7 +161,67 @@ void main() {
     expect(FlutterError.onError, before);
     expect(WidgetsBinding.instance.platformDispatcher.onError, beforePlatform);
   });
+  test('a listener is told of a Flutter error before Logan writes it', () async {
+    // Arrange
+    await startLog();
+    final listener = _RecordingListener();
+    Logan.uncaughtListeners.add(listener.call);
+    final error = StateError('layout');
+
+    // Act
+    FlutterError.onError!(FlutterErrorDetails(exception: error, context: ErrorDescription('while laying out')));
+
+    // Assert
+    final seen = listener.errors.single;
+    expect(seen.error, same(error));
+    expect(seen.source, UncaughtErrorSource.flutter);
+    expect(seen.message, 'Uncaught Flutter error while laying out.');
+    expect(listener.entriesWhenTold, [0]);
+    expect(currentEntries().single.tag, LogTag.uncaught);
+  });
+
+  test('a listener that throws stops neither the next listener nor the entry', () async {
+    // Arrange
+    await startLog();
+    final listener = _RecordingListener();
+    Logan.uncaughtListeners
+      ..add(_throwingListener)
+      ..add(listener.call);
+
+    // Act
+    FlutterError.onError!(FlutterErrorDetails(exception: StateError('paint')));
+
+    // Assert
+    expect(listener.errors, hasLength(1));
+    expect(currentEntries(), hasLength(1));
+  });
+
+  test('a listener removed is told nothing more', () async {
+    // Arrange
+    await startLog();
+    final listener = _RecordingListener();
+    Logan.uncaughtListeners.add(listener.call);
+    Logan.uncaughtListeners.remove(listener.call);
+
+    // Act
+    FlutterError.onError!(FlutterErrorDetails(exception: StateError('paint')));
+
+    // Assert
+    expect(listener.errors, isEmpty);
+  });
 }
+
+final class _RecordingListener {
+  final List<UncaughtError> errors = [];
+  final List<int> entriesWhenTold = [];
+
+  void call(UncaughtError error) {
+    errors.add(error);
+    entriesWhenTold.add(currentEntries().length);
+  }
+}
+
+void _throwingListener(UncaughtError error) => throw StateError('the listener is broken');
 
 final class _ThrowingError extends Error {
   @override
