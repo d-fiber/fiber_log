@@ -24,6 +24,7 @@ Each launch is a run that records the app and the device it ran on, and each ent
 - **Context with every entry.** The screen, the app state, the network, the battery, the memory, the heat and the display at the moment of the entry.
 - **Private by default.** The logs live in the encrypted database of [fiber_database](https://pub.dev/packages/fiber_database), which only the app can read.
 - **Ready to replay.** `Logan.logs.toJson` exports the logs as JSON, so a developer can replay a bug on their side.
+- **Kept 30 days at most.** Entries older than `keepFor` are deleted on their own at launch and about once a day after, and `keepFor` never goes past 30 days, its default.
 - **Write-only access.** Code that only writes entries imports `package:fiber_log/write.dart`, which cannot read or delete the logs.
 - **Uncaught errors kept.** Logan writes the errors nothing caught, and hands each one to the `Logan.uncaughtListeners` first, so another package can keep them too without replacing `FlutterError.onError`.
 - **Console mode.** `Logan.initializeConsole` logs without a database, for a web page without `sqlite3.wasm` or a test without SQLite.

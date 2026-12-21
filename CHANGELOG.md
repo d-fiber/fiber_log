@@ -1,3 +1,8 @@
+## 3.3.0
+
+* Logs are kept 30 days at most: `LogOptions.maxKeepFor` is 30 days, and `LogOptions.defaultKeepFor` is now 30 days instead of 7, so a `keepFor` left out keeps the entries longer than before.
+* A `keepFor` longer than 30 days is cut down to 30 days: `Logan.initialize()` no longer keeps the entries longer, and writes a warning entry that says so. It still starts, so nothing breaks; set `keepFor` to 30 days or less to remove the warning. `LogOptions.keptFor` gives the time the entries are really kept, and `LogOptions.isKeepForCapped` whether `keepFor` was cut down.
+
 ## 3.2.0
 
 * Adds `Logan.uncaughtListeners`, the `UncaughtErrorListener` functions told of each error nothing caught, before Logan writes it, with an `UncaughtError`: the error, its stack trace, its `UncaughtErrorSource` (`flutter` or `platform`) and the message of the entry. Another package can keep the uncaught errors that way, such as in a table of crashes, without installing a second `FlutterError.onError` or `PlatformDispatcher.onError`. A listener that throws stops neither the next one nor the entry.

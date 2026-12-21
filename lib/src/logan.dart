@@ -160,7 +160,8 @@ abstract final class Logan {
   /// runs and the contexts read the device: Logan reads nothing native
   /// itself, so the app gives the real one;
   /// `LogDeviceSource.none()` keeps only what Flutter knows. Entries are
-  /// kept for [keepFor], then deleted in the background. [isPrintingToConsole]
+  /// kept for [keepFor], 30 days at most, then deleted in the background: a
+  /// longer [keepFor] keeps them for 30 days and writes a warning entry. [isPrintingToConsole]
   /// prints each entry to the console in a debug build, which is the
   /// default; Logan never prints in a profile or release build.
   ///
@@ -482,10 +483,18 @@ abstract final class Logan {
       throwAsLogException(error: failure, stackTrace: failureStack, during: LogOperation.open);
     }
     try {
-      _startRun(storage: storage, startedAt: startedAt, keepFor: options.keepFor, device: device);
+      _startRun(storage: storage, startedAt: startedAt, keepFor: options.keptFor, device: device);
     } on Object catch (failure, failureStack) {
       storage.close();
       throwAsLogException(error: failure, stackTrace: failureStack, during: LogOperation.startRun);
+    }
+    if (options.isKeepForCapped) {
+      warning(
+        message:
+            'keepFor is ${options.keepFor}, longer than the ${LogOptions.maxKeepFor.inDays} days logs may be kept: '
+            'they are kept for ${LogOptions.maxKeepFor.inDays} days.',
+        data: {'keepFor': options.keepFor.inMicroseconds, 'keptFor': options.keptFor.inMicroseconds},
+      );
     }
   }
 
