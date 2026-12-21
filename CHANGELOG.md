@@ -1,3 +1,7 @@
+## 3.1.0
+
+* Requires `fiber_observable` 3.0.0 and `fiber_database` 1.2.0 or later, their latest versions.
+
 ## 3.0.1
 
 * The build tells a message that takes `Object error`, which may not be null, to declare it `Object? error`, the one the entry keeps apart, null when there is none. Its messages write `an Object` rather than `a Object`.
