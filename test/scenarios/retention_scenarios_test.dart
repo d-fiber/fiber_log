@@ -133,6 +133,78 @@ void main() {
     expect(keptRuns().single.id, Logan.run!.id);
   });
 
+  test('an entry older than 30 days is deleted at the next launch', () async {
+    // Arrange
+    final file = DatabaseFile();
+    final oldRunId = await launchAndWrite(file: file, time: _start, message: 'Old.');
+
+    // Act
+    await at(
+      time: _start.add(const Duration(days: 31)),
+      body: () async {
+        await startLog(database: file.open());
+        await Logan.pruned;
+      },
+    );
+
+    // Assert
+    expect(keptRuns().map((run) => run.id), isNot(contains(oldRunId)));
+  });
+
+  test('an entry of the last 30 days is kept at the next launch', () async {
+    // Arrange
+    final file = DatabaseFile();
+    final oldRunId = await launchAndWrite(file: file, time: _start, message: 'Old.');
+
+    // Act
+    await at(
+      time: _start.add(const Duration(days: 29)),
+      body: () async {
+        await startLog(database: file.open());
+        await Logan.pruned;
+      },
+    );
+
+    // Assert
+    expect(entriesOf(oldRunId).map((entry) => entry.message), ['Old.']);
+  });
+
+  test('a keepFor of 7 days deletes an entry of 8 days ago at the next launch', () async {
+    // Arrange
+    final file = DatabaseFile();
+    final oldRunId = await launchAndWrite(file: file, time: _start, message: 'Old.');
+
+    // Act
+    await at(
+      time: _start.add(const Duration(days: 8)),
+      body: () async {
+        await startLog(database: file.open(), keepFor: const Duration(days: 7));
+        await Logan.pruned;
+      },
+    );
+
+    // Assert
+    expect(keptRuns().map((run) => run.id), isNot(contains(oldRunId)));
+  });
+
+  test('a keepFor of 7 days keeps an entry of 6 days ago at the next launch', () async {
+    // Arrange
+    final file = DatabaseFile();
+    final oldRunId = await launchAndWrite(file: file, time: _start, message: 'Old.');
+
+    // Act
+    await at(
+      time: _start.add(const Duration(days: 6)),
+      body: () async {
+        await startLog(database: file.open(), keepFor: const Duration(days: 7));
+        await Logan.pruned;
+      },
+    );
+
+    // Assert
+    expect(entriesOf(oldRunId).map((entry) => entry.message), ['Old.']);
+  });
+
   test('a keepFor longer than thirty days deletes the entries older than '
       'thirty days, and says so in a warning entry', () async {
     // Arrange
