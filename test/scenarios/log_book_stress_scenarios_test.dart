@@ -45,6 +45,23 @@ void main() {
 
   tearDown(Logan.dispose);
 
+  test('a search out of ASCII matching more entries than SQLite takes '
+      'parameters counts, reads and tallies them all', () async {
+    // Arrange
+    await startLog();
+    for (var index = 0; index < 33000; index++) {
+      Logan.info(message: 'Café $index');
+    }
+
+    // Act
+    final selection = Logan.logs.search('é');
+
+    // Assert
+    expect(selection.count.value, 33000);
+    expect(selection.value, hasLength(33000));
+    expect(selection.statistics.value.total, 33000);
+  });
+
   group('pagination', () {
     test('pages read while another task writes between them give every '
         'entry of the start once', () async {

@@ -39,10 +39,22 @@ extension FirstViewExtension on PlatformDispatcher {
   /// app, `null` before the engine gave any.
   FlutterView? get firstView => implicitView ?? views.firstOrNull;
 
-  /// The size of [firstView] in logical pixels, `null` without one: it
-  /// changes with the rotation, a split screen or a resized window.
-  Size? get firstViewSize => switch (firstView) {
-    final view? => view.physicalSize / view.devicePixelRatio,
-    null => null,
+  /// The size of [firstView] in logical pixels, `null` without one or
+  /// while the view has no pixel ratio yet: it changes with the rotation,
+  /// a split screen or a resized window.
+  Size? get firstViewSize {
+    final view = firstView;
+    if (view == null) return null;
+    final ratio = view.devicePixelRatio;
+    if (!(ratio > 0)) return null;
+    final size = view.physicalSize / ratio;
+    return size.isFinite ? size : null;
+  }
+
+  /// The pixel ratio of [firstView], `null` without one or while it is not
+  /// a positive number.
+  double? get firstViewPixelRatio => switch (firstView?.devicePixelRatio) {
+    final ratio? when ratio > 0 && ratio.isFinite => ratio,
+    _ => null,
   };
 }

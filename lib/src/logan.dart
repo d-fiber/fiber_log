@@ -108,9 +108,9 @@ import 'package:sqlite3/common.dart';
 /// nothing that identifies the person or the device, but the `data` of an
 /// entry is written as given: never put a password, a token or a personal
 /// detail in it.
-// The app has one log, written from anywhere, so its members are static.
-// ignore: avoid_classes_with_only_static_members
-abstract final class Logan {
+final class Logan {
+  const Logan._();
+
   /// How many entries written before [initialize] are kept for the run.
   static const int pendingLimit = 1000;
   static final RunClock _runClock = RunClock();

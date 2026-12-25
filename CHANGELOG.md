@@ -1,3 +1,8 @@
+## 3.3.1
+
+* A view without a pixel ratio yet no longer stops `Logan.initialize()` nor drops the entries of the run: its size and its pixel ratio are left out, and a number that is not finite is stored as `null`.
+* A `LogDeviceSource` reading that throws at once, before giving a future, reads as `null` like one that fails or times out: the run is still described, nothing reaches the app as an uncaught error, and `Logan.dispose()` ends the run as closed.
+
 ## 3.3.0
 
 * Logs are kept 30 days at most: `LogOptions.maxKeepFor` is 30 days, and `LogOptions.defaultKeepFor` is now 30 days instead of 7, so a `keepFor` left out keeps the entries longer than before.

@@ -27,6 +27,8 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'dart:math';
+
 import 'package:fiber_log/fiber_log.dart';
 import 'package:fiber_log/src/write/entry_draft.dart';
 import 'package:fiber_log/src/write/pending_entries.dart';
@@ -59,5 +61,31 @@ void main() {
 
     // Assert
     expect(drained, isEmpty);
+  });
+
+  test('whatever the count, the last entries are kept in order, for seeded '
+      'random counts', () {
+    // Arrange
+    final random = Random(7);
+    final counts = [for (var index = 0; index < 200; index++) random.nextInt(40)];
+
+    // Act
+    final drained = [
+      for (final count in counts)
+        () {
+          final pending = PendingEntries(10);
+          for (var index = 0; index < count; index++) {
+            pending.add(_draft('$index'));
+          }
+          return [for (final draft in pending.drain()) draft.message];
+        }(),
+    ];
+
+    // Assert
+    for (var index = 0; index < counts.length; index++) {
+      final count = counts[index];
+      final first = max(0, count - 10);
+      expect(drained[index], [for (var number = first; number < count; number++) '$number']);
+    }
   });
 }

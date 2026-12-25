@@ -177,6 +177,68 @@ void main() {
     // Assert
     expect(currentEntries().map((entry) => entry.context.route), ['/a', '/b', '/a']);
   });
+
+  test('the same display read again keeps the context row of the entries', () async {
+    // Arrange
+    final database = sqlite3.openInMemory();
+    await startLog(database: database, device: device);
+    Logan.info(message: 'Before.');
+
+    // Act
+    binding.handleMetricsChanged();
+    Logan.info(message: 'After.');
+
+    // Assert
+    final rows = database.select('SELECT count(*) AS count FROM logan_contexts');
+    expect(rows.first['count'], 1);
+  });
+
+  group('a view without a pixel ratio', () {
+    setUp(() {
+      binding.platformDispatcher.implicitView!
+        ..physicalSize = Size.zero
+        ..devicePixelRatio = 0;
+    });
+
+    tearDown(() {
+      binding.platformDispatcher.implicitView!
+        ..resetDevicePixelRatio()
+        ..resetPhysicalSize();
+    });
+
+    test('at launch still starts the run, without a size', () async {
+      // Arrange
+      await startLog(device: device);
+
+      // Act
+      Logan.info(message: 'Started.');
+
+      // Assert
+      expect(currentMessages(), ['Started.']);
+      expect(Logan.run!.device.screenWidth, isNull);
+      expect(Logan.run!.device.pixelRatio, isNull);
+    });
+
+    test('during the run loses no entry, and the context has no size', () async {
+      // Arrange
+      binding.platformDispatcher.implicitView!
+        ..resetDevicePixelRatio()
+        ..resetPhysicalSize();
+      await startLog(device: device);
+      binding.platformDispatcher.implicitView!
+        ..physicalSize = Size.zero
+        ..devicePixelRatio = 0;
+
+      // Act
+      binding.handleMetricsChanged();
+      Logan.info(message: 'Still written.');
+
+      // Assert
+      final entry = currentEntries().single;
+      expect(entry.message, 'Still written.');
+      expect(entry.context.viewWidth, isNull);
+    });
+  });
 }
 
 LogBatteryReading _battery(int level) => LogBatteryReading(level: level, isCharging: false, isPowerSaving: false);

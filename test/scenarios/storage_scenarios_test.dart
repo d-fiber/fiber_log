@@ -255,6 +255,27 @@ void main() {
     await expectLater(Logan.dispose(), completes);
   });
 
+  test('a device whose readings throw before giving a future still describes '
+      'the run, and dispose closes it', () async {
+    // Arrange
+    final file = DatabaseFile();
+    final device = _ThrowingDevice();
+    addTearDown(device.close);
+    await startLog(database: file.open(), device: device);
+    final firstRunId = Logan.run!.id;
+
+    // Act
+    await Logan.described;
+    await Logan.dispose();
+    await startLog(database: file.open());
+
+    // Assert
+    final first = Logan.logs.run(firstRunId).value!.run;
+    expect(first.ending, RunEnding.closed);
+    expect(first.app.name, isNull);
+    expect(first.device.osName, isNull);
+  });
+
   test('a read-only database file makes initialize throw, and keeps the '
       'entries', () async {
     // Arrange
@@ -383,4 +404,17 @@ final class _SlowDevice extends FakeDeviceSource {
 
   @override
   Future<LogAppReading?> app() => _app.future;
+}
+
+/// A device whose readings throw at once, before giving a future, as a
+/// plugin that is not registered.
+final class _ThrowingDevice extends FakeDeviceSource {
+  @override
+  Future<LogAppReading?> app() => throw StateError('No app plugin.');
+
+  @override
+  Future<LogHardwareReading?> hardware() => throw StateError('No hardware plugin.');
+
+  @override
+  Future<String?> timeZone() => throw StateError('No time zone plugin.');
 }
