@@ -1,3 +1,10 @@
+## 3.4.0
+
+* Requires `fiber_parity` 2.0.0 and `fiber_observable` 3.0.4 or later, their latest versions. `LogQuery`, `LogStatistics`, `LogPageRequest`, `LogContext` and the readings `LogAppReading`, `LogBatteryReading`, `LogCpuReading`, `LogHardwareReading`, `LogMemoryReading`, `LogNetworkReading` and `LogStorageReading` take the equality of `fiber_parity` 2.0.0 in three edge cases:
+  * a map keyed by NaN compares its values;
+  * a set or a map with an equality of its own, such as `Map.identity()`, is compared by its contents;
+  * an `int` equals a `double` only when the `double` holds exactly that `int`.
+
 ## 3.3.3
 
 * Requires `fiber_database` 2.0.0 or later, its latest version: key rotations run one after the other, imports refuse values the tables cannot read back, and text matches handle lone surrogates and the NUL character. The logs and their API are unchanged.
