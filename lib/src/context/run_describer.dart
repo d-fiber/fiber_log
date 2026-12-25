@@ -64,7 +64,7 @@ final class RunDescriber {
 
   /// The app as the platform describes it.
   Future<LogApp> describeApp() async {
-    final app = await _read(source.app());
+    final app = await _read(source.app);
     return LogApp(
       name: app?.name,
       packageName: app?.packageName,
@@ -76,11 +76,11 @@ final class RunDescriber {
 
   /// The device as the platform and Flutter describe it.
   Future<LogDevice> describeDevice() async {
-    final hardware = _read(source.hardware());
-    final cpu = _read(source.cpu());
-    final memory = _read(source.memory());
-    final storage = _read(source.storage());
-    final timeZone = _read(source.timeZone());
+    final hardware = _read(source.hardware);
+    final cpu = _read(source.cpu);
+    final memory = _read(source.memory);
+    final storage = _read(source.storage);
+    final timeZone = _read(source.timeZone);
     return _deviceOf(
       hardware: await hardware,
       cpu: await cpu,
@@ -115,7 +115,7 @@ final class RunDescriber {
       locales: [for (final locale in dispatcher.locales) locale.toLanguageTag()],
       screenWidth: size?.width,
       screenHeight: size?.height,
-      pixelRatio: dispatcher.firstView?.devicePixelRatio,
+      pixelRatio: dispatcher.firstViewPixelRatio,
       isScreenReaderOn: features.accessibleNavigation,
       isBoldText: features.boldText,
       isHighContrast: features.highContrast,
@@ -123,8 +123,8 @@ final class RunDescriber {
     );
   }
 
-  /// What [value] gives, `null` when it fails or takes longer than
-  /// [readTimeout].
-  static Future<T?> _read<T extends Object>(Future<T?> value) =>
-      value.timeout(readTimeout, onTimeout: () => null).catchError((Object _) => null);
+  /// What [read] gives, `null` when it fails, even by throwing before it
+  /// returns a future, or takes longer than [readTimeout].
+  static Future<T?> _read<T extends Object>(Future<T?> Function() read) =>
+      Future<T?>.sync(read).timeout(readTimeout, onTimeout: () => null).catchError((Object _) => null);
 }

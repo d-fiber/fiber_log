@@ -27,6 +27,8 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'dart:math';
+
 import 'package:fiber_log/fiber_log.dart';
 import 'package:fiber_log/src/console/ansi_style.dart';
 import 'package:fiber_log/src/console/console_entry_format.dart';
@@ -207,4 +209,41 @@ void main() {
     expect(empty, '');
     expect(unstyled, 'text');
   });
+
+  test('shortened data never ends on half a surrogate pair, for seeded random '
+      'texts', () {
+    // Arrange
+    final random = Random(162);
+    final texts = [
+      for (var index = 0; index < 300; index++)
+        String.fromCharCodes([
+          for (var rune = 0; rune < 480 + random.nextInt(60); rune++)
+            if (random.nextBool()) 0x1F600 + random.nextInt(50) else 0x41 + random.nextInt(26),
+        ]),
+    ];
+
+    // Act
+    final outputs = [
+      for (final text in texts)
+        _plain.format(
+          draft: _draft(message: 'm', data: text),
+        ),
+    ];
+
+    // Assert
+    expect(outputs.where(_hasLoneSurrogate), isEmpty);
+  });
+}
+
+bool _hasLoneSurrogate(String text) {
+  for (var index = 0; index < text.length; index++) {
+    final unit = text.codeUnitAt(index);
+    if (unit >= 0xDC00 && unit <= 0xDFFF) return true;
+    if (unit >= 0xD800 && unit <= 0xDBFF) {
+      final next = index + 1 < text.length ? text.codeUnitAt(index + 1) : 0;
+      if (next < 0xDC00 || next > 0xDFFF) return true;
+      index++;
+    }
+  }
+  return false;
 }

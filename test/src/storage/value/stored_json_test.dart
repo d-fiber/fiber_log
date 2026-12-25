@@ -67,4 +67,15 @@ void main() {
     expect(fromEmpty, isEmpty);
     expect(fromDamaged, isNull);
   });
+
+  test('a number that is not finite is written as null', () {
+    // Arrange
+    final json = <String, Object?>{'width': double.nan, 'height': double.infinity, 'scale': 1.5};
+
+    // Act
+    final stored = StoredJson.of(json);
+
+    // Assert
+    expect(stored.text, '{"width":null,"height":null,"scale":1.5}');
+  });
 }

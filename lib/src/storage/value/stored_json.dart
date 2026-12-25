@@ -35,8 +35,9 @@ import 'dart:convert';
 /// else than a JSON object reads as an empty one, so that a damaged row
 /// still gives its entry.
 extension type const StoredJson(String text) {
-  /// The text of [json].
-  StoredJson.of(Map<String, Object?> json) : text = jsonEncode(json);
+  /// The text of [json], where a number that is not finite, such as the
+  /// size of a view without a pixel ratio, is written as `null`.
+  StoredJson.of(Map<String, Object?> json) : text = jsonEncode(json, toEncodable: _finiteOrNull);
 
   /// The JSON object, empty when the text holds something else.
   Map<String, Object?> get object {
@@ -56,4 +57,9 @@ extension type const StoredJson(String text) {
     final decoded = object;
     return decoded.isEmpty && text != '{}' ? null : decoded;
   }
+
+  static Object? _finiteOrNull(Object? value) => switch (value) {
+    final double number when !number.isFinite => null,
+    _ => throw JsonUnsupportedObjectError(value),
+  };
 }

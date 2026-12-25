@@ -137,6 +137,21 @@ void main() {
     expect(currentMessages(), ['Fresh run.']);
   });
 
+  test('initialize and dispose twice without waiting, then initialize, gives '
+      'one working run', () async {
+    // Arrange
+    final steps = [startLog(), Logan.dispose(), startLog(), Logan.dispose()];
+    await Future.wait(steps);
+
+    // Act
+    await startLog();
+    Logan.info(message: 'Final run.');
+
+    // Assert
+    expect(Logan.isInitialized.value, isTrue);
+    expect(currentMessages(), ['Final run.']);
+  });
+
   test('every read throws a typed error after dispose', () async {
     // Arrange
     await startLog();

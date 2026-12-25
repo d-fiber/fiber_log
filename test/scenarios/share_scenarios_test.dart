@@ -329,6 +329,20 @@ void main() {
       expect(File(path).readAsStringSync(), contains('Added after the first file.'));
     });
   });
+
+  test('an export with an offset and no limit leaves out the first entries', () async {
+    // Arrange
+    await startLog();
+    for (final message in ['One.', 'Two.', 'Three.']) {
+      Logan.info(message: message);
+    }
+
+    // Act
+    final json = Logan.logs.toJson(const LogQuery(offset: 1, order: LogOrder.oldestFirst));
+
+    // Assert
+    expect([for (final entry in _entriesOf(json)) entry['message']], ['Two.', 'Three.']);
+  });
 }
 
 const MethodChannel _pathProvider = MethodChannel('plugins.flutter.io/path_provider');

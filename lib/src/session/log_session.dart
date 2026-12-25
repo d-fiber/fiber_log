@@ -187,17 +187,18 @@ final class LogSession {
   Future<void> _describe() async {
     final app = describer.describeApp();
     final device = describer.describeDevice();
-    _run = LogRun(
-      id: _run.id,
-      startedAt: _run.startedAt,
-      ending: _run.ending,
-      previousRunId: _run.previousRunId,
-      app: await app,
-      device: await device,
-    );
     try {
+      _run = LogRun(
+        id: _run.id,
+        startedAt: _run.startedAt,
+        ending: _run.ending,
+        previousRunId: _run.previousRunId,
+        app: await app,
+        device: await device,
+      );
       store.describeRun(_run);
     } on Object catch (failure, failureStack) {
+      device.ignore();
       _print(message: 'The run could not be described.', failure: failure, stack: failureStack);
     } finally {
       _isDescribed = true;
