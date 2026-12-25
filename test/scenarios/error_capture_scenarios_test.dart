@@ -209,6 +209,25 @@ void main() {
     // Assert
     expect(listener.errors, isEmpty);
   });
+
+  test('a Flutter error whose context cannot be described is written and still reaches the handler set before '
+      'Logan', () async {
+    // Arrange
+    final handled = <FlutterErrorDetails>[];
+    FlutterError.onError = handled.add;
+    await startLog();
+    final details = FlutterErrorDetails(
+      exception: StateError('boom'),
+      context: DiagnosticsProperty<Object>('while', _ThrowingError()),
+    );
+
+    // Act
+    FlutterError.onError!(details);
+
+    // Assert
+    expect(handled.length == 1 && identical(handled.single, details), isTrue);
+    expect(currentEntries().single.message, 'Uncaught Flutter error.');
+  });
 }
 
 final class _RecordingListener {

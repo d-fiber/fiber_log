@@ -164,6 +164,15 @@ final class EntryDao {
   /// Deletes every entry, and returns how many it deleted.
   int deleteAll() => _tables.entries.all.entireTable().delete().orThrow();
 
+  /// Deletes the entries of the runs other than [keep] that ended before
+  /// [cutoff], whatever their own time, and returns how many it deleted:
+  /// an entry a wrong clock dated in the future goes with its run.
+  int deleteOfRunsEndedBefore({required DateTime cutoff, required RunId keep}) {
+    final ended = _tables.runs.where((runs) => runs.endedAt.lt(cutoff)..id.neq(keep)).select((runs) => runs.id).get();
+    if (ended.isEmpty) return 0;
+    return _tables.entries.where((entries) => entries.runId.isIn(ended)).delete().orThrow();
+  }
+
   /// Deletes every entry of the run [run], and returns how many it deleted.
   int deleteRun(RunId run) => _tables.entries.where((entries) => entries.runId.eq(run)).delete().orThrow();
 
