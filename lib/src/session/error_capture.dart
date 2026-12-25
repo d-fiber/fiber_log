@@ -81,20 +81,28 @@ final class ErrorCapture {
   }
 
   void _onFlutterError(FlutterErrorDetails details) {
-    final context = details.context?.toDescription();
-    if (_isInstalled) {
-      _onError(
-        UncaughtError(
-          error: details.exception,
-          stackTrace: details.stack,
-          source: UncaughtErrorSource.flutter,
-          message: context == null ? 'Uncaught Flutter error.' : 'Uncaught Flutter error $context.',
-        ),
-      );
+    try {
+      if (_isInstalled) {
+        final context = _describe(details.context);
+        _onError(
+          UncaughtError(
+            error: details.exception,
+            stackTrace: details.stack,
+            source: UncaughtErrorSource.flutter,
+            message: context == null ? 'Uncaught Flutter error.' : 'Uncaught Flutter error $context.',
+          ),
+        );
+      }
+    } finally {
+      _previousFlutter?.call(details);
     }
-    final previous = _previousFlutter;
-    if (previous != null) {
-      previous(details);
+  }
+
+  static String? _describe(DiagnosticsNode? context) {
+    try {
+      return context?.toDescription();
+    } on Object {
+      return null;
     }
   }
 

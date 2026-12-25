@@ -78,25 +78,45 @@ final class ConsoleEntryFormat {
   /// device.
   String format({required EntryDraft draft, String? route}) {
     final severity = draft.severity;
-    final messageLines = draft.message.split('\n');
+    final messageLines = _linesOf(draft.message);
     final header = [
       _paint(text: _timeOf(draft.time.toLocal()), styles: const [AnsiStyle.dim]),
       _paint(text: severity.label, styles: severity.styles),
-      if (draft.tag case final tag?) _paint(text: '[${tag.name}]', styles: const [AnsiStyle.bold]),
-      if (route != null) _paint(text: route, styles: const [AnsiStyle.grey]),
+      if (draft.tag case final tag?) _paint(text: '[${_escaped(tag.name)}]', styles: const [AnsiStyle.bold]),
+      if (route != null) _paint(text: _escaped(route), styles: const [AnsiStyle.grey]),
     ].join(' ');
     final lines = [
-      '$header  ${messageLines.first}',
-      for (final line in messageLines.skip(1)) '$_indent$line',
-      if (draft.data case final data?) _faint('data: ${_shortened(data)}'),
+      ..._indented(['$header  ${messageLines.first}', ...messageLines.skip(1)]),
+      if (draft.data case final data?) _faint('data: ${_escaped(_shortened(data))}'),
       if (draft.error case final error?) ...[
-        _faint('error: ${error.type}: ${error.description}'),
+        ..._indented(_linesOf('error: ${error.type}: ${error.description}')).map(_faint),
         if (error.stackTrace case final stackTrace?)
-          for (final frame in _framesOf(stackTrace)) _faint('$_indent$frame'),
+          for (final frame in _framesOf(stackTrace)) _faint('$_indent${_escaped(frame)}'),
       ],
     ];
     return lines.join('\n');
   }
+
+  /// [lines] with every line after the first indented, so that no line of
+  /// a field starts as an entry of its own.
+  static List<String> _indented(List<String> lines) => [lines.first, for (final line in lines.skip(1)) '$_indent$line'];
+
+  /// The lines of [text], each with its control characters escaped.
+  static List<String> _linesOf(String text) => [for (final line in text.split('\n')) _escaped(line)];
+
+  /// [text] with each control character but the tab written as `\u{..}`,
+  /// so that a carriage return, a newline or an ANSI escape from a message,
+  /// a tag, a route or an error cannot forge an entry or move the cursor.
+  static String _escaped(String text) {
+    if (!text.codeUnits.any(_isControl)) return text;
+    final escaped = StringBuffer();
+    for (final unit in text.codeUnits) {
+      escaped.write(_isControl(unit) ? '\\u{${unit.toRadixString(16)}}' : String.fromCharCode(unit));
+    }
+    return escaped.toString();
+  }
+
+  static bool _isControl(int unit) => (unit < 0x20 && unit != 0x09) || (unit >= 0x7F && unit <= 0x9F);
 
   String _paint({required String text, required List<AnsiStyle> styles}) =>
       isStyled ? AnsiStyle.paint(text: text, styles: styles) : text;

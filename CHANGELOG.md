@@ -1,3 +1,11 @@
+## 4.0.1
+
+* The console escapes the control characters of an entry other than the tab, as `\u{..}`, and indents every line after the first, including those of an error description: a carriage return, an ANSI escape or a newline in a message, a tag, a route or an error can no longer forge an entry or move the cursor. Stored entries and exports are unchanged.
+* The pruning also deletes the entries of the runs that ended before the cutoff, whatever their own time: an entry a wrong clock dated in the future is no longer kept past 30 days after its run.
+* A Flutter error whose context cannot be described is written as `Uncaught Flutter error.` and still reaches the handler set before Logan, instead of escaping from `FlutterError.onError`.
+* `LogEntry.fromJson` and the other `fromJson` read a number too large for an `int`, such as `1e400`, as missing instead of throwing.
+* A search finds the text after a NUL character in a message, which `fiber_database` 2.0.0 already allowed; a test now covers it.
+
 ## 4.0.0
 
 The same code as 3.4.0, released as a major version because 3.4.0 changed the equality of public classes in a minor release.

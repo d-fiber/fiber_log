@@ -110,7 +110,9 @@ final class LogPruner {
         _batch = Timer(Duration.zero, () => _deleteBatch(cutoff));
         return;
       }
-      eraser.deleteEmptyRunsEndedBefore(cutoff);
+      eraser
+        ..deleteEntriesOfRunsEndedBefore(cutoff)
+        ..deleteEmptyRunsEndedBefore(cutoff);
     } on Object catch (failure, failureStack) {
       developer.log(
         'The old entries could not be deleted.',

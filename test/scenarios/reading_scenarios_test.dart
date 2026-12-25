@@ -556,4 +556,16 @@ void main() {
     // Assert
     expect(messagesOf(Logan.logs.ofCurrentRun.value), ['Before initialize.']);
   });
+
+  test('a search finds a word written after a NUL character', () async {
+    // Arrange
+    await startLog();
+    Logan.info(message: 'header\u0000password=hunter2');
+
+    // Act
+    final found = Logan.logs.search('hunter2').value;
+
+    // Assert
+    expect(messagesOf(found), ['header\u0000password=hunter2']);
+  });
 }

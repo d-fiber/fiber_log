@@ -274,6 +274,35 @@ void main() {
     expect(Logan.run!.previousRunId, futureRunId);
   });
 
+  test('an entry stamped in the future by a wrong clock is deleted once its run ended before the cutoff', () async {
+    // Arrange
+    final file = DatabaseFile();
+    final wrongRunId = await at(
+      time: _start,
+      body: () async {
+        await startLog(database: file.open());
+        writeAt(time: DateTime.utc(2099), message: 'From a wrong clock.');
+        final runId = Logan.run!.id;
+        now = _start.add(const Duration(days: 3));
+        await Logan.dispose();
+        return runId;
+      },
+    );
+
+    // Act
+    await at(
+      time: _start.add(const Duration(days: 40)),
+      body: () async {
+        await startLog(database: file.open());
+        await Logan.pruned;
+      },
+    );
+
+    // Assert
+    expect(entriesOf(wrongRunId), isEmpty);
+    expect(keptRuns().map((run) => run.id), isNot(contains(wrongRunId)));
+  });
+
   test('the old entries are deleted with the first entry written once a day '
       'has passed', () {
     // Arrange
