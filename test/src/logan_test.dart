@@ -58,7 +58,7 @@ void main() {
 
   test('a run gets an id made of its date and starts running', () async {
     // Arrange
-    final id = RegExp(r'^\d{8}T\d{6}Z-[0-9a-f]{4}$');
+    final id = RegExp(r'^\d{8}T\d{6}Z-[0-9a-f]{16}$');
 
     // Act
     await initialize();

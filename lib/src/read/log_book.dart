@@ -256,7 +256,7 @@ final class LogBook {
   ///
   /// The file is named after the run of [LogQuery.runs] when it names only
   /// one, after the current run otherwise, such as
-  /// `log-20261127T101530Z-4f9a.json`. A second file of the same run
+  /// `log-20261127T101530Z-4f9a0c3e81b27d56.json`. A second file of the same run
   /// replaces the first. The file is not encrypted: it is meant to leave the
   /// app.
   ///

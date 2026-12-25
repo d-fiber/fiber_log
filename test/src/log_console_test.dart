@@ -70,7 +70,7 @@ void main() {
 
   test('the entries share the id of the run and number from 1', () async {
     // Arrange
-    final runId = RegExp(r'^\d{8}T\d{6}Z-[0-9a-f]{4}$');
+    final runId = RegExp(r'^\d{8}T\d{6}Z-[0-9a-f]{16}$');
     await Logan.initializeConsole(isPrintingToConsole: false);
 
     // Act

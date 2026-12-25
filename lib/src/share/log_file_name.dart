@@ -31,7 +31,7 @@ import 'package:fiber_log/src/storage/value/run_id.dart';
 import 'package:meta/meta.dart';
 
 /// The name of the file `Logan.logs.writeFile()` writes the logs of the
-/// run [run] to, such as `log-20261127T101530Z-4f9a.json`.
+/// run [run] to, such as `log-20261127T101530Z-4f9a0c3e81b27d56.json`.
 ///
 /// Each character of the id other than a letter, a digit, `-` or `_`
 /// becomes `_`, so that a run id another writer stored can never lead the
