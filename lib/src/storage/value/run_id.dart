@@ -29,16 +29,17 @@
 
 import 'dart:math';
 
-/// The id of a run: the time it started, in UTC, and four random
-/// characters, such as `20261127T101530Z-4f9a`, so that the runs sort by
-/// date and two runs started in the same second stay apart.
+/// The id of a run: the time it started, in UTC, and sixteen random
+/// hexadecimal characters, such as `20261127T101530Z-4f9a0c3e81b27d56`,
+/// so that the runs sort by date and runs started in the same second,
+/// even many of them, stay apart.
 extension type const RunId(String value) implements Object {
   /// A new id for a run started at [startedAt].
   factory RunId.startedAt(DateTime startedAt) {
     final time = startedAt.toUtc();
     final random = Random.secure();
     final suffix = StringBuffer();
-    for (var index = 0; index < 4; index++) {
+    for (var index = 0; index < _suffixLength; index++) {
       suffix.write(random.nextInt(16).toRadixString(16));
     }
     return RunId(
@@ -46,6 +47,8 @@ extension type const RunId(String value) implements Object {
       'T${_two(time.hour)}${_two(time.minute)}${_two(time.second)}Z-$suffix',
     );
   }
+
+  static const int _suffixLength = 16;
 
   static String _two(int value) => value.toString().padLeft(2, '0');
 }

@@ -1,3 +1,7 @@
+## 3.3.2
+
+* A run id ends with sixteen random hexadecimal characters instead of four, such as `20261127T101530Z-4f9a0c3e81b27d56`: runs started in the same second, as when an app initializes and disposes Logan in a loop, no longer risk the same id, which made `Logan.initialize()` fail. The ids still sort by start time, and the ids of the runs already kept are read as before.
+
 ## 3.3.1
 
 * A view without a pixel ratio yet no longer stops `Logan.initialize()` nor drops the entries of the run: its size and its pixel ratio are left out, and a number that is not finite is stored as `null`.
