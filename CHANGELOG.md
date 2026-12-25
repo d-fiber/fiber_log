@@ -1,3 +1,18 @@
+## 4.0.0
+
+The same code as 3.4.0, released as a major version because 3.4.0 changed the equality of public classes in a minor release.
+
+* Requires `fiber_database` 2.0.1 or later, its latest version.
+
+### Breaking changes
+
+* `LogQuery`, `LogStatistics`, `LogPageRequest`, `LogContext`, `LogAppReading`, `LogBatteryReading`, `LogCpuReading`, `LogHardwareReading`, `LogMemoryReading`, `LogNetworkReading` and `LogStorageReading` take the `==` and `hashCode` of `fiber_parity` 2.0.0, which differ from 3.3.x in three edge cases:
+  * a map keyed by NaN compares its values;
+  * a set or a map with an equality of its own, such as `Map.identity()`, is compared by its contents;
+  * an `int` equals a `double` only when the `double` holds exactly that `int`.
+
+Migration: change the constraint to `fiber_log: ^4.0.0`. No call changes. Code that keeps these values in a set, uses them as map keys, or compares them only needs a look if they hold one of the three cases above, such as a `LogQuery` or a `LogContext` built from values that mix `int` and `double`.
+
 ## 3.4.0
 
 * Requires `fiber_parity` 2.0.0 and `fiber_observable` 3.0.4 or later, their latest versions. `LogQuery`, `LogStatistics`, `LogPageRequest`, `LogContext` and the readings `LogAppReading`, `LogBatteryReading`, `LogCpuReading`, `LogHardwareReading`, `LogMemoryReading`, `LogNetworkReading` and `LogStorageReading` take the equality of `fiber_parity` 2.0.0 in three edge cases:
