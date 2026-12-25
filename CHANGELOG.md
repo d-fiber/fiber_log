@@ -1,3 +1,8 @@
+## 3.3.3
+
+* Requires `fiber_database` 2.0.0 or later, its latest version: key rotations run one after the other, imports refuse values the tables cannot read back, and text matches handle lone surrogates and the NUL character. The logs and their API are unchanged.
+* Requires `fiber_observable` 3.0.3 and `sqlite3` 3.9.4 or later, their latest versions.
+
 ## 3.3.2
 
 * A run id ends with sixteen random hexadecimal characters instead of four, such as `20261127T101530Z-4f9a0c3e81b27d56`: runs started in the same second, as when an app initializes and disposes Logan in a loop, no longer risk the same id, which made `Logan.initialize()` fail. The ids still sort by start time, and the ids of the runs already kept are read as before.
