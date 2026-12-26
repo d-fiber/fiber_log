@@ -21,7 +21,7 @@ Every read and every deletion of `Logan.logs` names its entries with a selector,
 * `Logan.logs.run(run)` now gives the entries of the run, as `ofRun` did, and no longer its summary: code that read `Logan.logs.run(run).value!.entryCount` reads `Logan.logs.runSummary(run).value!.entryCount`.
 * The `toString` of a `LogQuery` names its error filter `isFailed`, the name of its field, instead of `hasError`.
 * The `toString` of `LogQuery`, `LogStatistics`, `LogPageRequest`, `LogContext` and the readings escapes the texts it quotes, as `fiber_parity` 3.0.0 does: a backslash, a quote, a line break or a control character in a text no longer reads as another field. Texts without them print as before.
-* Requires `fiber_database` 3.0.0, `fiber_observable` 4.0.0 and `fiber_parity` 3.0.0, their latest versions.
+* Requires `fiber_database` 3.1.0, `fiber_observable` 4.0.1 and `fiber_parity` 3.0.0, their latest versions.
 
 ### Features
 
