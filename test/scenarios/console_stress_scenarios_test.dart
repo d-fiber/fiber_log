@@ -131,7 +131,6 @@ void main() {
         final options = LogOptions(isPrintingToConsole: isPrintingToConsole);
 
         // Act
-        // ignore: invalid_use_of_internal_member
         final isPrinting = options.printsToConsoleIn(mode);
 
         // Assert
