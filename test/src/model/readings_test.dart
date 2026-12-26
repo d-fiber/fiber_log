@@ -73,7 +73,7 @@ void main() {
     debugDefaultTargetPlatformOverride = null;
 
     // Assert
-    expect(platforms.map((platform) => platform.name), [for (final target in TargetPlatform.values) target.name]);
+    expect(platforms.map((platform) => platform.name), TargetPlatform.values.map((target) => target.name).toList());
   });
 
   test('a run reads back from its JSON', () {

@@ -45,7 +45,7 @@ void main() {
     const kinds = LogNetworkKind.values;
 
     // Act
-    final names = [for (final kind in kinds) kind.name];
+    final names = kinds.map((kind) => kind.name).toList();
 
     // Assert
     expect(names, _storedNetworkKinds);
@@ -56,7 +56,7 @@ void main() {
     const states = LogThermalState.values;
 
     // Act
-    final names = [for (final state in states) state.name];
+    final names = states.map((state) => state.name).toList();
 
     // Assert
     expect(names, _storedThermalStates);
@@ -67,7 +67,7 @@ void main() {
     const architectures = LogCpuArchitecture.values;
 
     // Act
-    final names = [for (final architecture in architectures) architecture.name];
+    final names = architectures.map((architecture) => architecture.name).toList();
 
     // Assert
     expect(names, _storedCpuArchitectures);
@@ -92,28 +92,25 @@ void main() {
     ];
 
     // Act
-    final read = [for (final json in stored) LogContext.fromJson(json)];
+    final read = stored.map(LogContext.fromJson).toList();
 
     // Assert
     expect(
-      [for (final context in read) '${context.network?.name}/${context.thermal?.name}'],
-      [for (final json in stored) '${json['network']}/${json['thermal']}'],
+      read.map((context) => '${context.network?.name}/${context.thermal?.name}').toList(),
+      stored.map((json) => '${json['network']}/${json['thermal']}').toList(),
     );
   });
 
   test('a device writes its processor as before and reads it back', () {
     // Arrange
-    final stored = [
-      for (final architecture in _storedCpuArchitectures)
-        <String, Object?>{'platform': 'macOS', 'cpuArchitecture': architecture},
-    ];
+    final stored = _storedCpuArchitectures
+        .map((architecture) => <String, Object?>{'platform': 'macOS', 'cpuArchitecture': architecture})
+        .toList();
 
     // Act
-    final written = [for (final json in stored) LogDevice.fromJson(json).toJson()];
+    final written = stored.map((json) => LogDevice.fromJson(json).toJson()).toList();
 
     // Assert
-    expect(written, [
-      for (final json in stored) {...json, 'locales': <String>[]},
-    ]);
+    expect(written, stored.map((json) => {...json, 'locales': <String>[]}).toList());
   });
 }

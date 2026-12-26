@@ -60,17 +60,25 @@ final class LogEraser {
   /// The pruning deletes a batch at a time so the app never waits long:
   /// fewer than [limit] deleted means none is left.
   int deleteEntriesBefore({required DateTime cutoff, int? limit}) {
-    final deleted = storage.entries.deleteBefore(cutoff: cutoff, keep: currentRun, limit: limit);
+    final deleted = storage.entries.before(cutoff).delete(keep: currentRun, limit: limit);
     if (deleted > 0) {
       _tellDeleted();
     }
     return deleted;
   }
 
+  /// Deletes the entries of the runs other than [currentRun] that ended
+  /// before [cutoff], even those dated after it by a wrong clock.
+  void deleteEntriesOfRunsEndedBefore(DateTime cutoff) {
+    if (storage.entries.runsEndedBefore(cutoff).delete(keep: currentRun) > 0) {
+      _tellDeleted();
+    }
+  }
+
   /// Deletes the runs other than [currentRun] that ended before [cutoff]
   /// and have no entry left, with their contexts.
   void deleteEmptyRunsEndedBefore(DateTime cutoff) {
-    final deleted = storage.runs.deleteEmpty(keep: currentRun, endedBefore: cutoff);
+    final deleted = storage.runs.empty(keep: currentRun, endedBefore: cutoff).delete();
     if (deleted > 0) {
       feed.runsChanged();
     }
@@ -82,9 +90,9 @@ final class LogEraser {
   ///
   /// [currentRun] and its contexts stay, so that the next entry is written
   /// to it.
-  int deleteAll() => _deleting(() {
-    final deleted = storage.entries.deleteAll();
-    storage.runs.deleteEmpty(keep: currentRun);
+  int delete() => _deleting(() {
+    final deleted = storage.entries.all.delete();
+    storage.runs.empty(keep: currentRun).delete();
     return deleted;
   });
 
@@ -92,9 +100,9 @@ final class LogEraser {
   /// contexts unless it is [currentRun], and returns how many entries it
   /// deleted.
   int deleteRun(RunId run) => _deleting(() {
-    final deleted = storage.entries.deleteRun(run);
+    final deleted = storage.entries.run(run).delete();
     if (run != currentRun) {
-      storage.runs.delete(run);
+      storage.runs.key(run).delete();
     }
     return deleted;
   });

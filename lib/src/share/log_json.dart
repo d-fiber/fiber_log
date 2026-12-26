@@ -62,9 +62,7 @@ final class LogJson {
       'format': 'log',
       'version': version,
       'exportedAt': clock.now().toUtc().toIso8601String(),
-      'runs': [
-        for (final run in runs) {...run.toJson(), 'entries': _entriesJson(byRun[run.id] ?? [])},
-      ],
+      'runs': runs.map((run) => {...run.toJson(), 'entries': _entriesJson(byRun[run.id] ?? [])}).toList(),
     });
   }
 

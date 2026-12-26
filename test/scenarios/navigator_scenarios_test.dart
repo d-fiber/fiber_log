@@ -81,7 +81,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Act
-    navigator.currentState!.pushNamedAndRemoveUntil('/done', (route) => false);
+    navigator.currentState!.pushNamedAndRemoveUntil('/done', (_) => false);
     await tester.pumpAndSettle();
 
     // Assert
@@ -136,7 +136,7 @@ void main() {
     final navigator = await _pumpApp(tester);
 
     // Act
-    unawaited(showDialog<void>(context: navigator.currentContext!, builder: (context) => const Text('Sure?')));
+    unawaited(showDialog<void>(context: navigator.currentContext!, builder: (_) => const Text('Sure?')));
     await tester.pumpAndSettle();
     final onDialog = _routeNow();
     navigator.currentState!.pop();
@@ -154,7 +154,7 @@ void main() {
     final navigator = await _pumpApp(tester);
 
     // Act
-    navigator.currentState!.push(MaterialPageRoute<void>(builder: (context) => const Text('Unnamed')));
+    navigator.currentState!.push(MaterialPageRoute<void>(builder: (_) => const Text('Unnamed')));
     await tester.pumpAndSettle();
 
     // Assert
@@ -171,11 +171,8 @@ void main() {
     outer.currentState!.push(
       MaterialPageRoute<void>(
         settings: const RouteSettings(name: '/shop'),
-        builder: (context) => Navigator(
-          key: inner,
-          observers: [LogNavigatorObserver()],
-          onGenerateRoute: (settings) => _page('/shop/home'),
-        ),
+        builder: (_) =>
+            Navigator(key: inner, observers: [LogNavigatorObserver()], onGenerateRoute: (_) => _page('/shop/home')),
       ),
     );
     await tester.pumpAndSettle();
@@ -230,7 +227,7 @@ Future<GlobalKey<NavigatorState>> _pumpApp(WidgetTester tester) async {
 
 MaterialPageRoute<void> _page(String name) => MaterialPageRoute<void>(
   settings: RouteSettings(name: name),
-  builder: (context) => Text(name),
+  builder: (_) => Text(name),
 );
 
 Route<Object?> _routeNamed({required WidgetTester tester, required String name}) =>

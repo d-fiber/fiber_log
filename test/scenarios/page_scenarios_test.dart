@@ -158,7 +158,7 @@ void main() {
     await Logan.dispose();
     await startLog(database: file.open());
     final first = Logan.logs.page(const LogPageRequest(size: 10)).value;
-    Logan.logs.clearBefore(base.add(const Duration(seconds: 5)));
+    Logan.logs.before(base.add(const Duration(seconds: 5))).delete();
 
     // Act
     final second = Logan.logs.page(first.next!).value;
@@ -212,14 +212,14 @@ void main() {
   test('a page request compares by value', () {
     // Arrange
     const first = LogPageRequest(
-      query: LogQuery(tags: {LogTag('a')}),
+      query: LogQuery(tags: [LogTag('a')]),
       size: 10,
       after: LogCursor(LogId(3)),
     );
 
     // Act
     const second = LogPageRequest(
-      query: LogQuery(tags: {LogTag('a')}),
+      query: LogQuery(tags: [LogTag('a')]),
       size: 10,
       after: LogCursor(LogId(3)),
     );

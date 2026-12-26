@@ -34,15 +34,14 @@ import 'package:meta/meta.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 @isTest
-void testLog({required String description, required Future<void> Function(WidgetTester tester) body}) {
-  testWidgets(description, (tester) async {
-    await startLogForTest(database: sqlite3.openInMemory());
-    try {
-      await body(tester);
-    } finally {
-      await Logan.dispose();
-    }
-  });
-}
+void testLog({required String description, required Future<void> Function(WidgetTester tester) body}) =>
+    testWidgets(description, (tester) async {
+      await startLogForTest(database: sqlite3.openInMemory());
+      try {
+        await body(tester);
+      } finally {
+        await Logan.dispose();
+      }
+    });
 
-List<LogEntry> currentEntries() => Logan.logs.where(LogQuery(runs: {Logan.run!.id}, order: LogOrder.oldestFirst)).value;
+List<LogEntry> currentEntries() => Logan.logs.where(LogQuery(runs: [Logan.run!.id], order: LogOrder.oldestFirst)).value;

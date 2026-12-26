@@ -27,6 +27,8 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'dart:convert';
+
 import 'package:fiber_log/fiber_log.dart';
 import 'package:fiber_log/src/model/json_fields.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -127,5 +129,18 @@ void main() {
 
     // Assert
     expect(known, {'name': 'Shop'});
+  });
+
+  test('a number too large for an int reads as null, so an entry from a hostile export still reads', () {
+    // Arrange
+    final json =
+        jsonDecode('{"id": 1e400, "message": "m", "context": {"batteryLevel": -1e400}}') as Map<String, Object?>;
+
+    // Act
+    final entry = LogEntry.fromJson(json);
+
+    // Assert
+    expect(entry.id, const LogId(0));
+    expect(entry.context.batteryLevel, isNull);
   });
 }

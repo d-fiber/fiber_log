@@ -44,26 +44,27 @@ void main() {
 
   setUp(() async {
     database = sqlite3.openInMemory();
-    storage = await LogStorage.open(database: database);
+    storage = LogStorage();
+    await storage.initialize(database: database);
   });
 
-  tearDown(() => storage.close());
+  tearDown(() => storage.dispose());
 
-  List<String> namesOf(String type) => [
-    for (final row in database.select(
-      "SELECT name FROM sqlite_master WHERE type = ? AND name LIKE 'logan_%' "
-      'ORDER BY name',
-      [type],
-    ))
-      row['name'] as String,
-  ];
+  List<String> namesOf(String type) => database
+      .select(
+        "SELECT name FROM sqlite_master WHERE type = ? AND name LIKE 'logan_%' "
+        'ORDER BY name',
+        [type],
+      )
+      .map((row) => row['name'] as String)
+      .toList();
 
   test('the history of the module log is still at version 3', () {
     // Arrange
     const history = databaseHistory;
 
     // Act
-    final versions = [for (final version in history.versions) version.version];
+    final versions = history.versions.map((version) => version.version).toList();
 
     // Assert
     expect(history.module, 'logan');
@@ -145,8 +146,8 @@ void main() {
       );
 
     // Act
-    final run = storage.runs.find(const RunId('old'));
-    final entry = storage.entries.lastOf(const RunId('old'));
+    final run = storage.runs.key(const RunId('old')).get();
+    final entry = storage.entries.run(const RunId('old')).last();
 
     // Assert
     expect(run?.ending, RunEnding.stoppedInBackground);

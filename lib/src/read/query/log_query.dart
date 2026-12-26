@@ -37,14 +37,17 @@ import 'package:meta/meta.dart';
 /// Which entries a read of `Logan.logs` gives, and in which order.
 ///
 /// Every filter left out matches every entry, and the filters given all
-/// have to match. A set given empty matches no entry.
+/// have to match. A list given empty matches no entry, and a value
+/// listed twice matches as if listed once. Two queries are equal when
+/// their filters are, their lists holding the same values in the same
+/// order.
 ///
 /// ```dart
 /// final problems = Logan.logs.where(
 ///   LogQuery(
-///     runs: {Logan.run!.id},
+///     runs: [Logan.run!.id],
 ///     minSeverity: LogSeverity.warning,
-///     tags: const {AppTags.payment},
+///     tags: const [AppTags.payment],
 ///     text: 'refused',
 ///     limit: 100,
 ///   ),
@@ -58,7 +61,7 @@ import 'package:meta/meta.dart';
 @immutable
 final class LogQuery with Parity {
   /// The runs the entries belong to, every run when `null`.
-  final Set<RunId>? runs;
+  final List<RunId>? runs;
 
   /// The earliest time of an entry, included, without limit when `null`.
   final DateTime? from;
@@ -70,11 +73,11 @@ final class LogQuery with Parity {
   final LogSeverity? minSeverity;
 
   /// The severities an entry has one of, every severity when `null`.
-  final Set<LogSeverity>? severities;
+  final List<LogSeverity>? severities;
 
   /// The tags an entry has one of, every entry, untagged ones included,
   /// when `null`.
-  final Set<LogTag>? tags;
+  final List<LogTag>? tags;
 
   /// The screen an entry was written on, as its `LogContext.route`, every
   /// screen when `null`.
@@ -122,16 +125,16 @@ final class LogQuery with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('runs', runs)
-    ..value('from', from)
-    ..value('to', to)
-    ..value('minSeverity', minSeverity)
-    ..value('severities', severities)
-    ..value('tags', tags)
-    ..value('route', route)
-    ..value('text', text)
-    ..value('hasError', isFailed)
-    ..value('order', order)
-    ..value('limit', limit)
-    ..value('offset', offset);
+    ..value(name: 'runs', value: runs)
+    ..value(name: 'from', value: from)
+    ..value(name: 'to', value: to)
+    ..value(name: 'minSeverity', value: minSeverity)
+    ..value(name: 'severities', value: severities)
+    ..value(name: 'tags', value: tags)
+    ..value(name: 'route', value: route)
+    ..value(name: 'text', value: text)
+    ..value(name: 'isFailed', value: isFailed)
+    ..value(name: 'order', value: order)
+    ..value(name: 'limit', value: limit)
+    ..value(name: 'offset', value: offset);
 }

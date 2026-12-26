@@ -181,18 +181,18 @@ final class LogContext with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('lifecycle', lifecycle)
-    ..value('route', route)
-    ..value('network', network)
-    ..value('isOnline', isOnline)
-    ..value('batteryLevel', batteryLevel)
-    ..value('isCharging', isCharging)
-    ..value('isPowerSaving', isPowerSaving)
-    ..value('memoryAvailableBytes', memoryAvailableBytes)
-    ..value('thermal', thermal)
-    ..value('viewWidth', viewWidth)
-    ..value('viewHeight', viewHeight)
-    ..value('locale', locale)
-    ..value('isDarkMode', isDarkMode)
-    ..value('textScale', textScale);
+    ..value(name: 'lifecycle', value: lifecycle)
+    ..value(name: 'route', value: route)
+    ..value(name: 'network', value: network)
+    ..value(name: 'isOnline', value: isOnline)
+    ..value(name: 'batteryLevel', value: batteryLevel)
+    ..value(name: 'isCharging', value: isCharging)
+    ..value(name: 'isPowerSaving', value: isPowerSaving)
+    ..value(name: 'memoryAvailableBytes', value: memoryAvailableBytes)
+    ..value(name: 'thermal', value: thermal)
+    ..value(name: 'viewWidth', value: viewWidth)
+    ..value(name: 'viewHeight', value: viewHeight)
+    ..value(name: 'locale', value: locale)
+    ..value(name: 'isDarkMode', value: isDarkMode)
+    ..value(name: 'textScale', value: textScale);
 }

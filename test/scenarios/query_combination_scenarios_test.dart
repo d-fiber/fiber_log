@@ -44,7 +44,7 @@ const List<String?> _routes = [null, '/cart', '/home', "/q'uote"];
 final DateTime _base = DateTime.utc(2026, 11, 20);
 
 bool _matches({required LogEntry entry, required LogQuery query}) {
-  bool inSet<T>({required Set<T>? values, required T value}) => values == null || values.contains(value);
+  bool inSet<T>({required List<T>? values, required T value}) => values == null || values.contains(value);
   final text = query.text;
   final from = query.from;
   final to = query.to;
@@ -63,10 +63,10 @@ bool _matches({required LogEntry entry, required LogQuery query}) {
 
 LogQuery _randomQuery({required Random random, required List<RunId> runs}) {
   T? maybe<T>(T Function() value) => random.nextInt(3) == 0 ? value() : null;
-  Set<T> someOf<T>(List<T> values) => {
+  List<T> someOf<T>(List<T> values) => [
     for (final value in values)
       if (random.nextBool()) value,
-  };
+  ];
   final from = maybe(() => _base.add(Duration(minutes: random.nextInt(600))));
   return LogQuery(
     runs: maybe(() => someOf(runs)),
@@ -117,7 +117,7 @@ void main() {
     final queries = [for (var index = 0; index < 300; index++) _randomQuery(random: random, runs: runs)];
 
     // Act
-    final results = [for (final query in queries) Logan.logs.where(query).value];
+    final results = queries.map((query) => Logan.logs.where(query).value).toList();
 
     // Assert
     expect(everything, hasLength(600));
@@ -129,7 +129,7 @@ void main() {
       ];
       final ordered = query.order == LogOrder.oldestFirst ? expected : expected.reversed.toList();
       final reason = 'query $index';
-      expect([for (final entry in results[index]) entry.id], ordered, reason: reason);
+      expect(results[index].map((entry) => entry.id).toList(), ordered, reason: reason);
       expect(Logan.logs.where(query).count.value, expected.length, reason: reason);
       expect(Logan.logs.where(query).isExisting.value, expected.isNotEmpty, reason: reason);
       expect(Logan.logs.where(query).statistics.value.total, expected.length, reason: reason);
@@ -152,19 +152,22 @@ void main() {
     ];
 
     // Act
-    final paged = [
-      for (final query in queries)
-        [
-          for (final page in _pages(query: query, size: 1 + random.nextInt(20)))
-            ...page.entries.map((entry) => entry.id),
-        ],
-    ];
+    final paged = queries
+        .map(
+          (query) => [
+            for (final page in _pages(query: query, size: 1 + random.nextInt(20)))
+              ...page.entries.map((entry) => entry.id),
+          ],
+        )
+        .toList();
 
     // Assert
     for (var index = 0; index < queries.length; index++) {
-      expect(paged[index], [
-        for (final entry in Logan.logs.where(queries[index]).value) entry.id,
-      ], reason: 'query $index');
+      expect(
+        paged[index],
+        Logan.logs.where(queries[index]).value.map((entry) => entry.id).toList(),
+        reason: 'query $index',
+      );
     }
   });
 }

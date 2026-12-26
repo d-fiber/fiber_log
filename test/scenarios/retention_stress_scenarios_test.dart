@@ -63,7 +63,7 @@ void main() {
     await startLog(database: file.open());
     final launch = stopwatch.elapsed;
     final lists = <List<LogEntry>>[];
-    final subscription = Logan.logs.where(LogQuery(runs: {Logan.run!.id})).stream.listen(lists.add);
+    final subscription = Logan.logs.where(LogQuery(runs: [Logan.run!.id])).stream.listen(lists.add);
 
     // Act
     final counts = <int>[];
@@ -85,7 +85,7 @@ void main() {
     expect(stopwatch.elapsed, lessThan(const Duration(seconds: 30)));
     expect(counts.first, greaterThan(counts.last));
     expect(Logan.logs.count.value, 20);
-    expect(Logan.logs.runs.value, hasLength(1));
+    expect(Logan.logs.runSummaries.value, hasLength(1));
     expect(lists.last, hasLength(20));
     await subscription.cancel();
   }, timeout: const Timeout(Duration(minutes: 2)));
@@ -105,7 +105,7 @@ void main() {
 
     // Assert
     expect(messagesOf(Logan.logs.all.value), ['Current.']);
-    expect(Logan.logs.runs.value.single.run.id, Logan.run!.id);
+    expect(Logan.logs.runSummaries.value.single.run.id, Logan.run!.id);
   });
 
   test('a clock gone back a year before the launch deletes nothing of the '
@@ -126,19 +126,19 @@ void main() {
     expect(messagesOf(Logan.logs.all.value), ['Written now.']);
   });
 
-  test('clearBefore while the background pruning runs leaves a consistent '
+  test('before(cutoff).delete() while the background pruning runs leaves a consistent '
       'database', () async {
     // Arrange
     final file = await oldEntries(5000);
     await startLog(database: file.open());
 
     // Act
-    final cleared = Logan.logs.clearBefore(DateTime.now().toUtc());
+    final cleared = Logan.logs.before(DateTime.now().toUtc()).delete();
     await Logan.pruned;
 
     // Assert
     expect(cleared, greaterThanOrEqualTo(0));
     expect(Logan.logs.count.value, 0);
-    expect(Logan.logs.runs.value, hasLength(1));
+    expect(Logan.logs.runSummaries.value, hasLength(1));
   });
 }

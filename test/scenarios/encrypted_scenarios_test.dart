@@ -59,7 +59,7 @@ void main() {
     keys = MemoryKeyStore();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
       _pathProvider,
-      (call) async => folder.path,
+      (_) async => folder.path,
     );
   });
 
@@ -166,7 +166,10 @@ void main() {
     await expectLater(first, corrupt);
     await expectLater(launch(), corrupt);
     await launch(MemoryKeyStore());
-    expect(currentEntries().map((entry) => entry.message), ['Waiting in memory.']);
+    expect(currentEntries().map((entry) => entry.message), [
+      'Waiting in memory.',
+      'The database of the app could not be read and started over empty: the logs kept before are lost.',
+    ]);
   });
 
   test('a key store that refuses the key gives a typed error, and the '

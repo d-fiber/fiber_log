@@ -60,8 +60,8 @@ void main() {
 
     // Assert
     expect(Logan.isInitialized.value, isTrue);
-    expect(messagesOf(Logan.logs.ofCurrentRun.value), ['Last run.']);
-    final runs = Logan.logs.runs.value;
+    expect(messagesOf(Logan.logs.currentRun.value), ['Last run.']);
+    final runs = Logan.logs.runSummaries.value;
     expect(runs.first.run.id, Logan.run!.id);
     expect(runs.skip(1).map((summary) => summary.run.ending), everyElement(RunEnding.closed));
   });

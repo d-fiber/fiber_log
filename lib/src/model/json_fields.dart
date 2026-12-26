@@ -49,7 +49,8 @@ extension type const JsonFields(Map<String, Object?> json) {
 
   /// The field [key] as an `int`, `null` when it is not a number.
   int? integer(String key) => switch (json[key]) {
-    final num value => value.toInt(),
+    final int value => value,
+    final double value when value.isFinite => value.toInt(),
     _ => null,
   };
 
@@ -113,4 +114,4 @@ extension EnumNamedExtension<T extends Enum> on List<T> {
 /// [json] without its `null` values, so that the JSON of a model keeps only
 /// what was known.
 @internal
-Map<String, Object?> withoutNulls(Map<String, Object?> json) => json..removeWhere((key, value) => value == null);
+Map<String, Object?> withoutNulls(Map<String, Object?> json) => json..removeWhere((_, value) => value == null);

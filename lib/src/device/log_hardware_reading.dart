@@ -60,8 +60,8 @@ final class LogHardwareReading with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('osName', osName)
-    ..value('osVersion', osVersion)
-    ..value('manufacturer', manufacturer)
-    ..value('model', model);
+    ..value(name: 'osName', value: osName)
+    ..value(name: 'osVersion', value: osVersion)
+    ..value(name: 'manufacturer', value: manufacturer)
+    ..value(name: 'model', value: model);
 }

@@ -42,7 +42,7 @@
 ///   test('the cart logs its payment', () {
 ///     Logan.info(message: 'Cart paid.');
 ///
-///     expect(Logan.logs.ofCurrentRun.value.single.message, 'Cart paid.');
+///     expect(Logan.logs.currentRun.value.single.message, 'Cart paid.');
 ///   });
 /// }
 /// ```

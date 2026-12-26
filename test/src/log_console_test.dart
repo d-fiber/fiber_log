@@ -148,7 +148,7 @@ void main() {
     await Logan.initializeConsole(isPrintingToConsole: false);
 
     // Act
-    List<LogRunSummary> read() => Logan.logs.runs.value;
+    List<LogRunSummary> read() => Logan.logs.runSummaries.value;
 
     // Assert
     expect(read, throwsA(isA<LogException>().having((failure) => failure.code, 'code', LogErrorCode.notInitialized)));

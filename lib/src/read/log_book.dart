@@ -34,6 +34,7 @@ import 'package:fiber_log/src/feed/listeners/entries_tail.dart';
 import 'package:fiber_log/src/model/log_entry.dart';
 import 'package:fiber_log/src/model/log_severity.dart';
 import 'package:fiber_log/src/model/log_tag.dart';
+import 'package:fiber_log/src/read/deletable_log_selection.dart';
 import 'package:fiber_log/src/read/log_observable.dart';
 import 'package:fiber_log/src/read/log_selection.dart';
 import 'package:fiber_log/src/read/page/log_cursor.dart';
@@ -69,8 +70,8 @@ import 'package:meta/meta.dart';
 /// final errors = Logan.logs.atLeast(LogSeverity.error);
 /// errors.count.stream.listen((count) => print('$count errors'));
 /// final live = Logan.logs.tail(const LogQuery()).listen(print);
-/// final path = await Logan.logs.writeFile(LogQuery(runs: {Logan.run!.id}));
-/// Logan.logs.clear();
+/// final path = await Logan.logs.writeFile(LogQuery(runs: [Logan.run!.id]));
+/// Logan.logs.all.delete();
 /// ```
 ///
 /// Reads are synchronous and give the newest entries first unless the
@@ -89,7 +90,11 @@ final class LogBook {
   const LogBook.internal();
 
   /// The entry [id], `null` when no entry has it, as after it was deleted.
-  LogObservable<LogEntry?> byId(LogId id) => LogObservable.internal(
+  ///
+  /// ```dart
+  /// final entry = Logan.logs.key(id).value;
+  /// ```
+  LogObservable<LogEntry?> key(LogId id) => LogObservable.internal(
     read: () => withCurrentSession(use: (session) => session.reader.entry(id)),
     same: (previous, next) => sameEntry(previous: previous, next: next),
   );
@@ -97,8 +102,16 @@ final class LogBook {
   /// Every entry kept, the newest first.
   ///
   /// A log screen reads a long list with [page] or [latest] rather than
-  /// every entry.
-  LogSelection get all => where(const LogQuery());
+  /// every entry. Its `delete()` deletes every entry, the ones of the
+  /// current run included, and every run but the current one, and returns
+  /// how many entries it deleted: the "clear logs" of a log screen. The
+  /// current run stays, so the next entry is written to it.
+  ///
+  /// ```dart
+  /// final deleted = Logan.logs.all.delete();
+  /// ```
+  DeletableLogSelection get all =>
+      DeletableLogSelection.internal(query: () => const LogQuery(), delete: (eraser) => eraser.delete());
 
   /// How many entries are kept: `all.count`.
   LogObservable<int> get count => all.count;
@@ -128,26 +141,68 @@ final class LogBook {
   /// is before [start]. An [end] equal to [start] gives no entry.
   LogSelection between({required DateTime start, required DateTime end}) => where(LogQuery(from: start, to: end));
 
+  /// The entries written before [cutoff] in the past runs, the newest
+  /// first: the entries of the current run stay out, whatever their time.
+  ///
+  /// Its reads and its `delete()` select the same entries: `value`,
+  /// `count` and `stream` give what `delete()` deletes. `delete()` deletes
+  /// them with the runs left without entries that ended before [cutoff],
+  /// and returns how many entries it deleted. An entry exactly at [cutoff]
+  /// is kept, as with the deletion of the entries older than `keepFor`.
+  ///
+  /// ```dart
+  /// final weekAgo = Logan.logs.before(DateTime.now().subtract(const Duration(days: 7)));
+  /// final shown = weekAgo.count.value;
+  /// final deleted = weekAgo.delete();
+  /// ```
+  DeletableLogSelection before(DateTime cutoff) => DeletableLogSelection.internal(
+    query: () {
+      final session = requireCurrentSession();
+      final current = session.run.id;
+      return LogQuery(
+        to: cutoff,
+        runs: session.reader.plainRuns().map((run) => run.id).where((run) => run != current).toList(),
+      );
+    },
+    delete: (eraser) {
+      final deleted = eraser.deleteEntriesBefore(cutoff: cutoff);
+      eraser.deleteEmptyRunsEndedBefore(cutoff);
+      return deleted;
+    },
+  );
+
   /// The entries of the run [run], the newest first, none when no run has
   /// this id.
-  LogSelection ofRun(RunId run) => where(LogQuery(runs: {run}));
+  ///
+  /// Its `delete()` deletes them, and returns how many it deleted. A past
+  /// run is deleted with them, so it leaves [runSummaries]. The current run
+  /// stays, emptied, so the next entry is written to it. A [run] that no
+  /// run has deletes nothing.
+  ///
+  /// ```dart
+  /// final crashed = Logan.logs.run(Logan.run!.previousRunId!).value;
+  /// ```
+  DeletableLogSelection run(RunId run) => DeletableLogSelection.internal(
+    query: () => LogQuery(runs: [run]),
+    delete: (eraser) => eraser.deleteRun(run),
+  );
 
   /// The entries of the current run, the newest first: the run current when
   /// the read runs.
-  LogSelection get ofCurrentRun => LogSelection.internal(() => LogQuery(runs: {requireCurrentSession().run.id}));
+  LogSelection get currentRun => LogSelection.internal(() => LogQuery(runs: [requireCurrentSession().run.id]));
 
   /// The entries of [severity], the newest first.
-  LogSelection ofSeverity(LogSeverity severity) => where(LogQuery(severities: {severity}));
+  LogSelection severity(LogSeverity severity) => where(LogQuery(severities: [severity]));
 
   /// The entries of [severity] or more serious, the newest first.
   LogSelection atLeast(LogSeverity severity) => where(LogQuery(minSeverity: severity));
 
   /// The entries of [tag], the newest first.
-  LogSelection tagged(LogTag tag) => where(LogQuery(tags: {tag}));
+  LogSelection tag(LogTag tag) => where(LogQuery(tags: [tag]));
 
   /// The entries written on the screen [route], as `LogContext.route` names
   /// it, the newest first.
-  LogSelection onRoute(String route) => where(LogQuery(route: route));
+  LogSelection route(String route) => where(LogQuery(route: route));
 
   /// The entries whose message contains [text], ignoring case, the newest
   /// first.
@@ -202,17 +257,17 @@ final class LogBook {
 
   /// Every run kept, the latest launched first, with how many entries each
   /// holds.
-  LogObservable<List<LogRunSummary>> get runs => LogObservable.internal(
-    read: () => withCurrentSession(use: (session) => session.reader.runs()),
+  LogObservable<List<LogRunSummary>> get runSummaries => LogObservable.internal(
+    read: () => withCurrentSession(use: (session) => session.reader.runSummaries()),
     same: (previous, next) => sameRuns(previous: previous, next: next),
   );
 
   /// The run [run] with how many entries it holds, `null` when no run has
   /// this id.
-  LogObservable<LogRunSummary?> run(RunId run) => LogObservable.internal(
-    read: () => withCurrentSession(use: (session) => session.reader.run(run)),
+  LogObservable<LogRunSummary?> runSummary(RunId run) => LogObservable.internal(
+    read: () => withCurrentSession(use: (session) => session.reader.runSummary(run)),
     same: (previous, next) => sameRun(previous: previous, next: next),
-    relevantTo: () => LogQuery(runs: {run}),
+    relevantTo: () => LogQuery(runs: [run]),
   );
 
   /// The entries [query] matches, every entry when it is left out, as JSON
@@ -228,7 +283,7 @@ final class LogBook {
   /// ```dart
   /// final run = Logan.run!;
   /// final json = Logan.logs.toJson(
-  ///   LogQuery(runs: {run.id, ?run.previousRunId}),
+  ///   LogQuery(runs: [run.id, ?run.previousRunId]),
   /// );
   /// ```
   String toJson([LogQuery query = const LogQuery()]) {
@@ -238,7 +293,7 @@ final class LogBook {
         final reader = session.reader;
         final entries = reader.entries(filter: filter, limit: query.limit, offset: query.offset);
         final runs = query.runs;
-        final withEntries = {for (final entry in entries) entry.runId};
+        final withEntries = entries.map((entry) => entry.runId).toSet();
         return LogJson(
           runs: [
             for (final run in reader.plainRuns())
@@ -265,7 +320,7 @@ final class LogBook {
   /// and `unavailable` when the file cannot be written.
   Future<String> writeFile([LogQuery query = const LogQuery()]) async {
     final json = toJson(query);
-    final runs = query.runs;
+    final runs = query.runs?.toSet();
     final runId = runs != null && runs.length == 1 ? runs.single : requireCurrentSession().run.id;
     try {
       return await writeLogFile(name: logFileNameOf(runId), json: json);
@@ -273,37 +328,6 @@ final class LogBook {
       throwAsLogException(error: failure, stackTrace: failureStack, during: LogOperation.writeFile);
     }
   }
-
-  /// Deletes every entry, the ones of the current run included, and every
-  /// run but the current one, and returns how many entries it deleted: the
-  /// "clear logs" of a log screen.
-  ///
-  /// The current run stays, so the next entry is written to it.
-  int clear() => withCurrentSession(use: (session) => session.eraser.deleteAll(), during: LogOperation.clear);
-
-  /// Deletes the entries written before [cutoff], other than the ones of
-  /// the current run, and the runs left without entries that ended before
-  /// it, and returns how many entries it deleted.
-  ///
-  /// An entry exactly at [cutoff] is kept, as with the deletion of the
-  /// entries older than `keepFor`.
-  int clearBefore(DateTime cutoff) => withCurrentSession(
-    use: (session) {
-      final eraser = session.eraser;
-      final deleted = eraser.deleteEntriesBefore(cutoff: cutoff);
-      eraser.deleteEmptyRunsEndedBefore(cutoff);
-      return deleted;
-    },
-    during: LogOperation.clear,
-  );
-
-  /// Deletes the entries of the run [run], and returns how many it deleted.
-  ///
-  /// A past run is deleted with them, so it leaves [runs]. The current run
-  /// stays, emptied, so the next entry is written to it. A [run] that no
-  /// run has deletes nothing.
-  int clearRun(RunId run) =>
-      withCurrentSession(use: (session) => session.eraser.deleteRun(run), during: LogOperation.clear);
 
   static LogPage _pageOf(LogPageRequest request) {
     final size = request.size;

@@ -30,7 +30,7 @@
 /// The id of an entry, larger for a later entry, so two ids compare in the
 /// order the entries were written.
 ///
-/// After the last entries are deleted, as by `Logan.logs.clear()`, a new
+/// After the last entries are deleted, as by `Logan.logs.all.delete()`, a new
 /// entry can reuse the id of a deleted one: do not keep an id across a
 /// clear.
 extension type const LogId(int value) implements Object {}

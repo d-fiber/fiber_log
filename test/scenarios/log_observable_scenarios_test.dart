@@ -44,7 +44,7 @@ final DateTime _windowEnd = DateTime.utc(2026, 11, 29, 11);
 
 const LogTag _match = LogTag('match');
 
-const LogQuery _matchQuery = LogQuery(tags: {_match});
+const LogQuery _matchQuery = LogQuery(tags: [_match]);
 
 /// Writes an entry every read of the table matches.
 void _writeMatch() {
@@ -65,7 +65,7 @@ void _writeOther() {
 }
 
 /// Tells the streams of a change that changes no result.
-void _changeNothing() => Logan.logs.clearRun(const RunId('missing'));
+void _changeNothing() => Logan.logs.run(const RunId('missing')).delete();
 
 final class _Read {
   final String name;
@@ -83,18 +83,18 @@ final List<_Read> _reads = [
     open: () => Logan.logs.between(start: _windowStart, end: _windowEnd).stream,
     isFiltered: true,
   ),
-  _Read(name: 'ofRun', open: () => Logan.logs.ofRun(Logan.run!.id).stream, isFiltered: false),
-  _Read(name: 'ofCurrentRun', open: () => Logan.logs.ofCurrentRun.stream, isFiltered: false),
-  _Read(name: 'ofSeverity', open: () => Logan.logs.ofSeverity(LogSeverity.error).stream, isFiltered: true),
+  _Read(name: 'run', open: () => Logan.logs.run(Logan.run!.id).stream, isFiltered: false),
+  _Read(name: 'currentRun', open: () => Logan.logs.currentRun.stream, isFiltered: false),
+  _Read(name: 'severity', open: () => Logan.logs.severity(LogSeverity.error).stream, isFiltered: true),
   _Read(name: 'atLeast', open: () => Logan.logs.atLeast(LogSeverity.error).stream, isFiltered: true),
-  _Read(name: 'tagged', open: () => Logan.logs.tagged(_match).stream, isFiltered: true),
-  _Read(name: 'onRoute', open: () => Logan.logs.onRoute('/match').stream, isFiltered: true),
+  _Read(name: 'tag', open: () => Logan.logs.tag(_match).stream, isFiltered: true),
+  _Read(name: 'route', open: () => Logan.logs.route('/match').stream, isFiltered: true),
   _Read(name: 'search', open: () => Logan.logs.search('ÉTÉ').stream, isFiltered: true),
   _Read(name: 'errors', open: () => Logan.logs.errors.stream, isFiltered: true),
   _Read(
     name: 'where',
     open: () => Logan.logs
-        .where(const LogQuery(tags: {_match}, minSeverity: LogSeverity.warning, route: '/match', limit: 100))
+        .where(const LogQuery(tags: [_match], minSeverity: LogSeverity.warning, route: '/match', limit: 100))
         .stream,
     isFiltered: true,
   ),
@@ -104,8 +104,8 @@ final List<_Read> _reads = [
     open: () => Logan.logs.page(const LogPageRequest(query: _matchQuery, size: 2)).stream,
     isFiltered: true,
   ),
-  _Read(name: 'runs', open: () => Logan.logs.runs.stream, isFiltered: false),
-  _Read(name: 'run', open: () => Logan.logs.run(Logan.run!.id).stream, isFiltered: false),
+  _Read(name: 'runSummaries', open: () => Logan.logs.runSummaries.stream, isFiltered: false),
+  _Read(name: 'runSummary', open: () => Logan.logs.runSummary(Logan.run!.id).stream, isFiltered: false),
   _Read(name: 'statistics', open: () => Logan.logs.where(_matchQuery).statistics.stream, isFiltered: true),
 ];
 
@@ -202,15 +202,15 @@ void main() {
     // Arrange
     final opens = [
       for (final read in _reads)
-        if (read.name != 'ofRun' && read.name != 'run') read.open,
+        if (read.name != 'run' && read.name != 'runSummary') read.open,
     ];
 
     // Act
     final streams = [
       for (final open in opens) open(),
-      Logan.logs.byId(const LogId(1)).stream,
-      Logan.logs.ofRun(const RunId('any')).stream,
+      Logan.logs.key(const LogId(1)).stream,
       Logan.logs.run(const RunId('any')).stream,
+      Logan.logs.runSummary(const RunId('any')).stream,
     ];
 
     // Assert
@@ -239,13 +239,13 @@ void main() {
     }
   });
 
-  test('byId(id).stream() gives the entry when it is written, nothing for other '
+  test('key(id).stream() gives the entry when it is written, nothing for other '
       'entries, and null once it is deleted', () async {
     // Arrange
     await startLog();
     Logan.info(message: 'First.');
     final events = <LogEntry?>[];
-    final subscription = Logan.logs.byId(const LogId(2)).stream.listen(events.add);
+    final subscription = Logan.logs.key(const LogId(2)).stream.listen(events.add);
     await settle();
 
     // Act
@@ -253,7 +253,7 @@ void main() {
     await settle();
     Logan.info(message: 'Third.');
     await settle();
-    Logan.logs.clear();
+    Logan.logs.all.delete();
     await settle();
 
     // Assert
@@ -274,7 +274,7 @@ void main() {
     _writeMatch();
     _writeOther();
     await settle();
-    Logan.logs.clear();
+    Logan.logs.all.delete();
     await settle();
 
     // Assert
@@ -282,7 +282,7 @@ void main() {
     await subscription.cancel();
   });
 
-  test('runs.stream() gives a run deleted by clearRun even without an entry', () async {
+  test('runSummaries.stream() gives a run deleted by run(run).delete() even without an entry', () async {
     // Arrange
     final file = DatabaseFile();
     await startLog(database: file.open());
@@ -290,11 +290,11 @@ void main() {
     await Logan.dispose();
     await startLog(database: file.open());
     final events = <List<LogRunSummary>>[];
-    final subscription = Logan.logs.runs.stream.listen(events.add);
+    final subscription = Logan.logs.runSummaries.stream.listen(events.add);
     await settle();
 
     // Act
-    Logan.logs.clearRun(pastRunId);
+    Logan.logs.run(pastRunId).delete();
     await settle();
 
     // Assert
@@ -387,13 +387,13 @@ void main() {
     expect(selection.count.value, 5);
     expect(selection.isExisting.value, isTrue);
     expect(selection.statistics.value.total, 5);
-    expect(Logan.logs.tagged(const LogTag('none')).isExisting.value, isFalse);
+    expect(Logan.logs.tag(const LogTag('none')).isExisting.value, isFalse);
   });
 
-  test('ofCurrentRun reads the run current when it is read', () async {
+  test('currentRun reads the run current when it is read', () async {
     // Arrange
     final file = DatabaseFile();
-    final read = Logan.logs.ofCurrentRun;
+    final read = Logan.logs.currentRun;
     await startLog(database: file.open());
     Logan.info(message: 'First run.');
     await Logan.dispose();

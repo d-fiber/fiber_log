@@ -104,7 +104,7 @@ void main() {
 
     // Act
     final json = Logan.logs.toJson(
-      LogQuery(runs: {run.id, ?run.previousRunId, const RunId('missing')}, minSeverity: LogSeverity.error),
+      LogQuery(runs: [run.id, ?run.previousRunId, const RunId('missing')], minSeverity: LogSeverity.error),
     );
 
     // Assert
@@ -241,7 +241,7 @@ void main() {
       folder = Directory.systemTemp.createTempSync('log_export');
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
         _pathProvider,
-        (call) async => folder.path,
+        (_) async => folder.path,
       );
     });
 
@@ -271,7 +271,7 @@ void main() {
       await startLog();
 
       // Act
-      final path = await Logan.logs.writeFile(const LogQuery(runs: {RunId('../../escape/x')}));
+      final path = await Logan.logs.writeFile(const LogQuery(runs: [RunId('../../escape/x')]));
 
       // Assert
       expect(p.dirname(path), folder.path);
@@ -287,7 +287,7 @@ void main() {
       await startLog(database: file.open());
 
       // Act
-      final path = await Logan.logs.writeFile(LogQuery(runs: {firstRunId}));
+      final path = await Logan.logs.writeFile(LogQuery(runs: [firstRunId]));
 
       // Assert
       expect(p.basename(path), 'log-${firstRunId.value}.json');
@@ -341,16 +341,16 @@ void main() {
     final json = Logan.logs.toJson(const LogQuery(offset: 1, order: LogOrder.oldestFirst));
 
     // Assert
-    expect([for (final entry in _entriesOf(json)) entry['message']], ['Two.', 'Three.']);
+    expect(_entriesOf(json).map((entry) => entry['message']).toList(), ['Two.', 'Three.']);
   });
 }
 
 const MethodChannel _pathProvider = MethodChannel('plugins.flutter.io/path_provider');
 
-List<Map<String, Object?>> _runsOf(String json) => [
-  for (final run in (jsonDecode(json) as Map<String, Object?>)['runs']! as List<Object?>) run! as Map<String, Object?>,
-];
+List<Map<String, Object?>> _runsOf(String json) =>
+    ((jsonDecode(json) as Map<String, Object?>)['runs']! as List<Object?>)
+        .map((run) => run! as Map<String, Object?>)
+        .toList();
 
-List<Map<String, Object?>> _entriesOf(String json) => [
-  for (final entry in _runsOf(json).first['entries']! as List<Object?>) entry! as Map<String, Object?>,
-];
+List<Map<String, Object?>> _entriesOf(String json) =>
+    (_runsOf(json).first['entries']! as List<Object?>).map((entry) => entry! as Map<String, Object?>).toList();

@@ -71,10 +71,10 @@ final class LogStatistics with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('total', total)
-    ..value('withError', withError)
-    ..value('untagged', untagged)
-    ..value('bySeverity', bySeverity)
-    ..value('byTag', byTag)
-    ..value('byRun', byRun);
+    ..value(name: 'total', value: total)
+    ..value(name: 'withError', value: withError)
+    ..value(name: 'untagged', value: untagged)
+    ..value(name: 'bySeverity', value: bySeverity)
+    ..value(name: 'byTag', value: byTag)
+    ..value(name: 'byRun', value: byRun);
 }

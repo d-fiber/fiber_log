@@ -78,6 +78,7 @@ export 'package:fiber_log/src/model/log_platform.dart';
 export 'package:fiber_log/src/model/log_run.dart';
 export 'package:fiber_log/src/model/log_severity.dart';
 export 'package:fiber_log/src/model/log_tag.dart';
+export 'package:fiber_log/src/read/deletable_log_selection.dart';
 export 'package:fiber_log/src/read/log_book.dart';
 export 'package:fiber_log/src/read/log_observable.dart';
 export 'package:fiber_log/src/read/log_selection.dart';

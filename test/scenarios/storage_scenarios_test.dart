@@ -270,7 +270,7 @@ void main() {
     await startLog(database: file.open());
 
     // Assert
-    final first = Logan.logs.run(firstRunId).value!.run;
+    final first = Logan.logs.runSummary(firstRunId).value!.run;
     expect(first.ending, RunEnding.closed);
     expect(first.app.name, isNull);
     expect(first.device.osName, isNull);

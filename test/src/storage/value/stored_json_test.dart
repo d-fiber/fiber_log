@@ -48,7 +48,7 @@ void main() {
     const columns = [StoredJson('not json'), StoredJson('[1, 2]')];
 
     // Act
-    final objects = [for (final column in columns) column.object];
+    final objects = columns.map((column) => column.object).toList();
 
     // Assert
     expect(objects, everyElement(isEmpty));

@@ -27,7 +27,10 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_log/gen/database/tables.g.dart';
+import 'package:fiber_log/src/storage/dao/route_contexts.dart';
+import 'package:fiber_log/src/storage/table/context_row.dart';
 import 'package:fiber_log/src/storage/value/context_id.dart';
 import 'package:fiber_log/src/storage/value/run_id.dart';
 import 'package:meta/meta.dart';
@@ -41,7 +44,8 @@ import 'package:meta/meta.dart';
 ///
 /// ```dart
 /// final context = storage.contexts.insert(run: run, json: '{"route":"/cart"}');
-/// final onCart = storage.contexts.onRoute('/cart');
+/// final onCart = storage.contexts.route('/cart').get();
+/// final total = storage.contexts.all.count();
 /// ```
 final class ContextDao {
   final LoganTables _tables;
@@ -50,14 +54,14 @@ final class ContextDao {
   @internal
   const ContextDao(this._tables);
 
+  /// Every context of every run.
+  ListSelection<ContextRow> get all => ListSelection.of(_tables.contexts.all);
+
+  /// The contexts whose `route` key, in their JSON, is [route].
+  RouteContexts route(String route) => RouteContexts(tables: _tables, route: route);
+
   /// Adds the context [json] to the run [run], and returns its id for the
   /// entries written in it.
   ContextId insert({required RunId run, required String json}) =>
       _tables.contexts.insert(ContextRowDraft(runId: run, json: json)).orThrow().id;
-
-  /// The contexts whose `route` key, in their JSON, is [route].
-  List<ContextId> onRoute(String route) => _tables.logQueries.contextsOnRoute(route);
-
-  /// How many contexts the runs hold.
-  int count() => _tables.contexts.all.count();
 }

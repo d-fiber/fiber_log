@@ -1,3 +1,48 @@
+## 5.0.0
+
+Every read and every deletion of `Logan.logs` names its entries with a selector, then says what to do with them: `Logan.logs.tag(tag).value`, `Logan.logs.run(run).delete()`, `Logan.logs.all.delete()`. Migration: replace each name as the table below says.
+
+### Breaking changes
+
+| Removed | Replacement |
+|---|---|
+| `Logan.logs.byId(id)` | `Logan.logs.key(id)` |
+| `Logan.logs.ofRun(run)` | `Logan.logs.run(run)` |
+| `Logan.logs.ofCurrentRun` | `Logan.logs.currentRun` |
+| `Logan.logs.ofSeverity(severity)` | `Logan.logs.severity(severity)` |
+| `Logan.logs.tagged(tag)` | `Logan.logs.tag(tag)` |
+| `Logan.logs.onRoute(route)` | `Logan.logs.route(route)` |
+| `Logan.logs.run(run)`, the summary of a run | `Logan.logs.runSummary(run)` |
+| `Logan.logs.runs` | `Logan.logs.runSummaries` |
+| `Logan.logs.clear()` | `Logan.logs.all.delete()` |
+| `Logan.logs.clearBefore(cutoff)` | `Logan.logs.before(cutoff).delete()` |
+| `Logan.logs.clearRun(run)` | `Logan.logs.run(run).delete()` |
+| `Set<RunId>? LogQuery.runs` | `List<RunId>? LogQuery.runs` |
+| `Set<LogSeverity>? LogQuery.severities` | `List<LogSeverity>? LogQuery.severities` |
+| `Set<LogTag>? LogQuery.tags` | `List<LogTag>? LogQuery.tags` |
+| `Set<LogContextProvider> Logan.contextProviders` | `List<LogContextProvider> Logan.contextProviders` |
+
+* `Logan.logs.run(run)` now gives the entries of the run, as `ofRun` did, and no longer its summary: code that read `Logan.logs.run(run).value!.entryCount` reads `Logan.logs.runSummary(run).value!.entryCount`.
+* The filters of `LogQuery` and `Logan.contextProviders` are lists: write `LogQuery(runs: [run], tags: const [AppTags.payment])`. A value listed twice filters as if listed once, and a provider added twice is asked once. Two queries are equal when their lists hold the same values in the same order.
+* The `toString` of a `LogQuery` names its error filter `isFailed`, the name of its field, instead of `hasError`.
+* The `toString` of `LogQuery`, `LogStatistics`, `LogPageRequest`, `LogContext` and the readings escapes the texts it quotes, as `fiber_parity` 3.0.0 does: a backslash, a quote, a line break or a control character in a text no longer reads as another field. Texts without them print as before.
+* Requires `fiber_database` 3.1.0, `fiber_observable` 4.0.1 and `fiber_parity` 3.0.0, their latest versions.
+
+### Features
+
+* `Logan.logs.before(cutoff)`, the entries of the past runs written before `cutoff`. Its reads and its `delete()` select the same entries: the current run stays out of both, so `before(cutoff).count.value` is what `before(cutoff).delete()` deletes.
+* `DeletableLogSelection`, the selection of `all`, `run(run)` and `before(cutoff)`, whose `delete()` returns how many entries it deleted. The current run always stays, so the next entry is written to it.
+* When the database of the app could not be read and started over empty, `Logan.initialize` starts the run with a warning entry that says so, once per recovery.
+* The part the builder writes for the `@Log` groups silences only the lints, with `// ignore_for_file: type=lint`: it no longer silences `unused_element`, and it analyzes with no diagnostic.
+
+### Fixes
+
+* The console escapes the control characters of an entry other than the tab, as `\u{..}`, and indents every line after the first, including those of an error description: a carriage return, an ANSI escape or a newline in a message, a tag, a route or an error can no longer forge an entry or move the cursor. Stored entries and exports are unchanged.
+* The pruning also deletes the entries of the runs that ended before the cutoff, whatever their own time: an entry a wrong clock dated in the future is no longer kept past 30 days after its run.
+* A Flutter error whose context cannot be described is written as `Uncaught Flutter error.` and still reaches the handler set before Logan, instead of escaping from `FlutterError.onError`.
+* `LogEntry.fromJson` and the other `fromJson` read a number too large for an `int`, such as `1e400`, as missing instead of throwing.
+* A search finds the text after a NUL character in a message, which `fiber_database` 2.0.0 already allowed; a test now covers it.
+
 ## 4.0.0
 
 The same code as 3.4.0, released as a major version because 3.4.0 changed the equality of public classes in a minor release.

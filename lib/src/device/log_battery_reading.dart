@@ -57,7 +57,7 @@ final class LogBatteryReading with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('level', level)
-    ..value('isCharging', isCharging)
-    ..value('isPowerSaving', isPowerSaving);
+    ..value(name: 'level', value: level)
+    ..value(name: 'isCharging', value: isCharging)
+    ..value(name: 'isPowerSaving', value: isPowerSaving);
 }

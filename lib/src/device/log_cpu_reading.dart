@@ -50,6 +50,6 @@ final class LogCpuReading with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('architecture', architecture)
-    ..value('cores', cores);
+    ..value(name: 'architecture', value: architecture)
+    ..value(name: 'cores', value: cores);
 }

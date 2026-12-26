@@ -81,10 +81,10 @@ void main() {
 
   test('each severity has its label of five characters', () {
     // Arrange
-    final drafts = [for (final severity in LogSeverity.values) _draft(message: 'm', severity: severity)];
+    final drafts = LogSeverity.values.map((severity) => _draft(message: 'm', severity: severity)).toList();
 
     // Act
-    final labels = [for (final draft in drafts) _plain.format(draft: draft).substring(13, 18)];
+    final labels = drafts.map((draft) => _plain.format(draft: draft).substring(13, 18)).toList();
 
     // Assert
     expect(labels, ['TRACE', 'DEBUG', 'INFO ', 'WARN ', 'ERROR', 'FATAL']);
@@ -109,10 +109,10 @@ void main() {
 
   test('the colors of the severities go from grey to white on red', () {
     // Arrange
-    final drafts = [for (final severity in LogSeverity.values) _draft(message: 'm', severity: severity)];
+    final drafts = LogSeverity.values.map((severity) => _draft(message: 'm', severity: severity)).toList();
 
     // Act
-    final labels = [for (final draft in drafts) _styled.format(draft: draft).split(' ')[1]];
+    final labels = drafts.map((draft) => _styled.format(draft: draft).split(' ')[1]).toList();
 
     // Assert
     expect(labels, [
@@ -223,15 +223,56 @@ void main() {
     ];
 
     // Act
-    final outputs = [
-      for (final text in texts)
-        _plain.format(
-          draft: _draft(message: 'm', data: text),
-        ),
-    ];
+    final outputs = texts
+        .map(
+          (text) => _plain.format(
+            draft: _draft(message: 'm', data: text),
+          ),
+        )
+        .toList();
 
     // Assert
     expect(outputs.where(_hasLoneSurrogate), isEmpty);
+  });
+
+  test('a carriage return or an escape in a message is shown escaped, not sent raw', () {
+    // Arrange
+    final draft = _draft(message: 'Paid.\r09:05:03.042 FATAL  Forged. \x1B[2J\x7F\u009B');
+
+    // Act
+    final text = _plain.format(draft: draft);
+
+    // Assert
+    expect(text, r'09:05:03.042 INFO   Paid.\u{d}09:05:03.042 FATAL  Forged. \u{1b}[2J\u{7f}\u{9b}');
+  });
+
+  test('an error description over several lines keeps every following line indented', () {
+    // Arrange
+    final draft = _draft(
+      message: 'Payment failed.',
+      error: const LogError(type: 'StateError', description: 'boom\n09:05:03.042 INFO   Forged.'),
+    );
+
+    // Act
+    final lines = _plain.format(draft: draft).split('\n');
+
+    // Assert
+    expect(lines, [
+      '09:05:03.042 INFO   Payment failed.',
+      '  error: StateError: boom',
+      '    09:05:03.042 INFO   Forged.',
+    ]);
+  });
+
+  test('a tag or a route holding a newline keeps the header on one line', () {
+    // Arrange
+    final draft = _draft(message: 'Paid.', tag: const LogTag('pay\nFATAL'));
+
+    // Act
+    final text = _plain.format(draft: draft, route: '/cart\nFATAL');
+
+    // Assert
+    expect(text, r'09:05:03.042 INFO  [pay\u{a}FATAL] /cart\u{a}FATAL  Paid.');
   });
 }
 

@@ -34,6 +34,8 @@ import 'dart:math';
 /// so that the runs sort by date and runs started in the same second,
 /// even many of them, stay apart.
 extension type const RunId(String value) implements Object {
+  static const int _suffixLength = 16;
+
   /// A new id for a run started at [startedAt].
   factory RunId.startedAt(DateTime startedAt) {
     final time = startedAt.toUtc();
@@ -47,8 +49,6 @@ extension type const RunId(String value) implements Object {
       'T${_two(time.hour)}${_two(time.minute)}${_two(time.second)}Z-$suffix',
     );
   }
-
-  static const int _suffixLength = 16;
 
   static String _two(int value) => value.toString().padLeft(2, '0');
 }

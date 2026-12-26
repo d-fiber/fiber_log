@@ -42,6 +42,6 @@ final class LogExampleApp extends StatelessWidget {
     title: 'Log example',
     theme: ThemeData(colorSchemeSeed: Colors.indigo),
     navigatorObservers: [_observer],
-    routes: {WriteScreen.route: (context) => const WriteScreen(), LogsScreen.route: (context) => const LogsScreen()},
+    routes: {WriteScreen.route: (_) => const WriteScreen(), LogsScreen.route: (_) => const LogsScreen()},
   );
 }

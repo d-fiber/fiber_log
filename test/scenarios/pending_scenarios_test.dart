@@ -190,5 +190,5 @@ void main() {
 
 PageRouteBuilder<void> _route(String name) => PageRouteBuilder<void>(
   settings: RouteSettings(name: name),
-  pageBuilder: (context, animation, secondaryAnimation) => const SizedBox(),
+  pageBuilder: (_, _, _) => const SizedBox(),
 );

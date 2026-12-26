@@ -109,8 +109,6 @@ import 'package:sqlite3/common.dart';
 /// entry is written as given: never put a password, a token or a personal
 /// detail in it.
 final class Logan {
-  const Logan._();
-
   /// How many entries written before [initialize] are kept for the run.
   static const int pendingLimit = 1000;
   static final RunClock _runClock = RunClock();
@@ -125,14 +123,16 @@ final class Logan {
   static Future<void>? _disposing;
   static int _generation = 0;
   static String? _route;
+  static DatabaseRecovery? _reportedRecovery;
 
   /// The extra context added to the `data` of each error and fatal entry,
   /// one key per provider.
   ///
   /// Add a [LogContextProvider] when some state helps understand an error,
   /// and remove it when it no longer applies, such as the last screens and
-  /// taps of the user.
-  static final Set<LogContextProvider> contextProviders = {};
+  /// taps of the user. A provider added twice is asked once, and its key
+  /// written once.
+  static final List<LogContextProvider> contextProviders = [];
   static final ContextCollector _contextCollector = ContextCollector(contextProviders);
 
   /// Told of each error nothing caught, before Logan writes it, while
@@ -154,6 +154,8 @@ final class Logan {
   /// they are not called after it.
   static final List<UncaughtErrorListener> uncaughtListeners = [];
 
+  const Logan._();
+
   /// Starts a new run and writes to it the entries logged before.
   ///
   /// Call it once at launch, before the app runs. [device] is where the
@@ -164,6 +166,10 @@ final class Logan {
   /// longer [keepFor] keeps them for 30 days and writes a warning entry. [isPrintingToConsole]
   /// prints each entry to the console in a debug build, which is the
   /// default; Logan never prints in a profile or release build.
+  ///
+  /// When the database of the app could not be read and started over
+  /// empty, the run starts with a warning entry that says so, once per
+  /// recovery.
   ///
   /// It does not wait for the device to be described: that fills in shortly
   /// after. Calling it again while started, or after [initializeConsole],
@@ -476,17 +482,24 @@ final class Logan {
     }
     final startedAt = _runClock.start();
     _console.isEnabled = options.isConsoleEnabled;
-    final LogStorage storage;
+    final storage = LogStorage();
     try {
-      storage = await LogStorage.open(database: database, keys: keys);
+      await storage.initialize(database: database, keys: keys);
     } on Object catch (failure, failureStack) {
-      throwAsLogException(error: failure, stackTrace: failureStack, during: LogOperation.open);
+      throwAsLogException(error: failure, stackTrace: failureStack, during: LogOperation.initialize);
     }
     try {
       _startRun(storage: storage, startedAt: startedAt, keepFor: options.keptFor, device: device);
     } on Object catch (failure, failureStack) {
-      storage.close();
+      await storage.dispose();
       throwAsLogException(error: failure, stackTrace: failureStack, during: LogOperation.startRun);
+    }
+    if (Database.recovery.value case final recovery? when recovery != _reportedRecovery) {
+      _reportedRecovery = recovery;
+      warning(
+        message: 'The database of the app could not be read and started over empty: the logs kept before are lost.',
+        data: {'reason': recovery.reason.name, 'at': recovery.at.toIso8601String()},
+      );
     }
     if (options.isKeepForCapped) {
       warning(
@@ -536,7 +549,7 @@ final class Logan {
       app: LogApp(buildMode: BuildMode.current),
       device: describer.describeDisplay(),
     );
-    store.insertRun(run);
+    store.startRun(run);
     final session = LogSession(
       storage: storage,
       store: store,

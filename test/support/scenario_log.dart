@@ -51,16 +51,16 @@ Future<void> startLog({
 );
 
 /// The entries of the run [run], the oldest first.
-List<LogEntry> entriesOf(RunId run) => Logan.logs.where(LogQuery(runs: {run}, order: LogOrder.oldestFirst)).value;
+List<LogEntry> entriesOf(RunId run) => Logan.logs.where(LogQuery(runs: [run], order: LogOrder.oldestFirst)).value;
 
 /// The entries of the current run, the oldest first.
 List<LogEntry> currentEntries() => entriesOf(Logan.run!.id);
 
 /// Every run kept, the latest launched first.
-List<LogRun> keptRuns() => [for (final summary in Logan.logs.runs.value) summary.run];
+List<LogRun> keptRuns() => Logan.logs.runSummaries.value.map((summary) => summary.run).toList();
 
 /// The messages of the current run, the oldest first.
-List<String> currentMessages() => [for (final entry in currentEntries()) entry.message];
+List<String> currentMessages() => currentEntries().map((entry) => entry.message).toList();
 
 /// Writes an info entry saying [message] at [time], as the clock of the
 /// device would have it.
@@ -71,7 +71,7 @@ void writeAt({required DateTime time, required String message}) =>
 Future<void> settle() => Future<void>.delayed(Duration.zero);
 
 /// The messages of [entries], in their order.
-List<String> messagesOf(Iterable<LogEntry> entries) => [for (final entry in entries) entry.message];
+List<String> messagesOf(Iterable<LogEntry> entries) => entries.map((entry) => entry.message).toList();
 
 /// A matcher of a [LogException] of [code].
 Matcher isLogException(LogErrorCode code) => isA<LogException>().having((failure) => failure.code, 'code', code);

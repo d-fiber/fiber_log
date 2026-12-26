@@ -43,8 +43,12 @@ const SeverityRank infoRank = SeverityRank(2);
 /// The rank of an error entry.
 const SeverityRank errorRank = SeverityRank(4);
 
-/// The tables of the logs on a database in memory.
-Future<LogStorage> openStorage() => LogStorage.open(database: sqlite3.openInMemory());
+/// The tables of the logs, initialized on a database in memory.
+Future<LogStorage> initializeStorage() async {
+  final storage = LogStorage();
+  await storage.initialize(database: sqlite3.openInMemory());
+  return storage;
+}
 
 /// A run [id] started at [startedAt], running unless [ending] says
 /// otherwise, its app and device described by an empty JSON object.
@@ -80,7 +84,7 @@ EntryRowDraft entryDraft({
 /// and returns their ids in order.
 List<LogId> writeMessages({required LogStorage storage, required RunId run, required List<String> messages}) {
   final context = storage.contexts.insert(run: run, json: '{}');
-  return [
-    for (final message in messages) storage.entries.insert(entryDraft(run: run, context: context, message: message)),
-  ];
+  return messages
+      .map((message) => storage.entries.insert(entryDraft(run: run, context: context, message: message)))
+      .toList();
 }

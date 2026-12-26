@@ -46,14 +46,15 @@ void main() {
   late LogReader reader;
 
   setUp(() async {
-    storage = await LogStorage.open(database: sqlite3.openInMemory());
+    storage = LogStorage();
+    await storage.initialize(database: sqlite3.openInMemory());
     store = LogStore(storage);
     reader = LogReader(storage);
   });
 
-  tearDown(() {
+  tearDown(() async {
     store.close();
-    storage.close();
+    await storage.dispose();
   });
 
   LogEraser eraserKeeping(String currentRun) =>
@@ -66,7 +67,7 @@ void main() {
   );
 
   List<LogEntry> entriesOf(String run) => reader.entries(
-    filter: LogFilter(query: LogQuery(runs: {RunId(run)})),
+    filter: LogFilter(query: LogQuery(runs: [RunId(run)])),
     limit: null,
     offset: 0,
   );
@@ -76,8 +77,8 @@ void main() {
     // Arrange
     final cutoff = DateTime.utc(2026, 11, 20);
     store
-      ..insertRun(runOf(id: 'old', startedAt: DateTime.utc(2026, 11, 10)))
-      ..insertRun(runOf(id: 'new', startedAt: DateTime.utc(2026, 11, 27)));
+      ..startRun(runOf(id: 'old', startedAt: DateTime.utc(2026, 11, 10)))
+      ..startRun(runOf(id: 'new', startedAt: DateTime.utc(2026, 11, 27)));
     writeAt(run: 'old', time: cutoff.subtract(_microsecond));
     writeAt(run: 'old', time: cutoff);
 
@@ -92,7 +93,7 @@ void main() {
   test('deleteEntriesBefore never deletes the entries of the current '
       'run', () {
     // Arrange
-    store.insertRun(runOf(id: 'current', startedAt: DateTime.utc(2026, 11, 27)));
+    store.startRun(runOf(id: 'current', startedAt: DateTime.utc(2026, 11, 27)));
     writeAt(run: 'current', time: DateTime.utc(2001));
 
     // Act
@@ -106,8 +107,8 @@ void main() {
   test('deleteEntriesBefore deletes at most its limit', () {
     // Arrange
     store
-      ..insertRun(runOf(id: 'old', startedAt: DateTime.utc(2026, 11, 10)))
-      ..insertRun(runOf(id: 'new', startedAt: DateTime.utc(2026, 11, 27)));
+      ..startRun(runOf(id: 'old', startedAt: DateTime.utc(2026, 11, 10)))
+      ..startRun(runOf(id: 'new', startedAt: DateTime.utc(2026, 11, 27)));
     for (var day = 1; day <= 5; day++) {
       writeAt(run: 'old', time: DateTime.utc(2026, 11, day));
     }
@@ -123,8 +124,8 @@ void main() {
   test('deleteEntriesBefore without a limit deletes every old entry', () {
     // Arrange
     store
-      ..insertRun(runOf(id: 'old', startedAt: DateTime.utc(2026, 11, 10)))
-      ..insertRun(runOf(id: 'new', startedAt: DateTime.utc(2026, 11, 27)));
+      ..startRun(runOf(id: 'old', startedAt: DateTime.utc(2026, 11, 10)))
+      ..startRun(runOf(id: 'new', startedAt: DateTime.utc(2026, 11, 27)));
     for (var day = 1; day <= 5; day++) {
       writeAt(run: 'old', time: DateTime.utc(2026, 11, day));
     }
@@ -142,8 +143,8 @@ void main() {
     // Arrange
     final cutoff = DateTime.utc(2026, 11, 20);
     store
-      ..insertRun(runOf(id: 'empty', startedAt: DateTime.utc(2026, 11, 10)))
-      ..insertRun(runOf(id: 'new', startedAt: DateTime.utc(2026, 11, 27)))
+      ..startRun(runOf(id: 'empty', startedAt: DateTime.utc(2026, 11, 10)))
+      ..startRun(runOf(id: 'new', startedAt: DateTime.utc(2026, 11, 27)))
       ..insertContext(
         run: const RunId('empty'),
         context: const LogContext(route: '/a'),
@@ -155,7 +156,7 @@ void main() {
 
     // Assert
     expect(reader.plainRuns().map((run) => run.id), [const RunId('new')]);
-    expect(storage.contexts.count(), 0);
+    expect(storage.contexts.all.count(), 0);
   });
 
   test('deleteEmptyRunsEndedBefore keeps the runs with entries, the runs '
@@ -163,9 +164,9 @@ void main() {
     // Arrange
     final cutoff = DateTime.utc(2026, 11, 20);
     store
-      ..insertRun(runOf(id: 'written', startedAt: DateTime.utc(2026, 11, 10)))
-      ..insertRun(runOf(id: 'late', startedAt: DateTime.utc(2026, 11, 19)))
-      ..insertRun(runOf(id: 'current', startedAt: DateTime.utc(2026, 11, 2)))
+      ..startRun(runOf(id: 'written', startedAt: DateTime.utc(2026, 11, 10)))
+      ..startRun(runOf(id: 'late', startedAt: DateTime.utc(2026, 11, 19)))
+      ..startRun(runOf(id: 'current', startedAt: DateTime.utc(2026, 11, 2)))
       ..endRun(run: const RunId('written'), ending: RunEnding.closed, endedAt: DateTime.utc(2026, 11, 11))
       ..endRun(run: const RunId('late'), ending: RunEnding.closed, endedAt: DateTime.utc(2026, 11, 21))
       ..endRun(run: const RunId('current'), ending: RunEnding.closed, endedAt: DateTime.utc(2026, 11, 3));
@@ -181,8 +182,8 @@ void main() {
   test('a run still running is never deleted as empty', () {
     // Arrange
     store
-      ..insertRun(runOf(id: 'running', startedAt: DateTime.utc(2026, 11, 10)))
-      ..insertRun(runOf(id: 'new', startedAt: DateTime.utc(2026, 11, 27)));
+      ..startRun(runOf(id: 'running', startedAt: DateTime.utc(2026, 11, 10)))
+      ..startRun(runOf(id: 'new', startedAt: DateTime.utc(2026, 11, 27)));
 
     // Act
     eraserKeeping('new').deleteEmptyRunsEndedBefore(DateTime.utc(2026, 11, 20));
@@ -191,16 +192,16 @@ void main() {
     expect(reader.plainRuns(), hasLength(2));
   });
 
-  test('deleteAll empties every run and deletes all but the current one', () {
+  test('delete empties every run and deletes all but the current one', () {
     // Arrange
     store
-      ..insertRun(runOf(id: 'old', startedAt: DateTime.utc(2026, 11, 10)))
-      ..insertRun(runOf(id: 'current', startedAt: DateTime.utc(2026, 11, 27)));
+      ..startRun(runOf(id: 'old', startedAt: DateTime.utc(2026, 11, 10)))
+      ..startRun(runOf(id: 'current', startedAt: DateTime.utc(2026, 11, 27)));
     writeAt(run: 'old', time: DateTime.utc(2026, 11, 10));
     writeAt(run: 'current', time: DateTime.utc(2026, 11, 27));
 
     // Act
-    final deleted = eraserKeeping('current').deleteAll();
+    final deleted = eraserKeeping('current').delete();
 
     // Assert
     expect(deleted, 2);
@@ -212,8 +213,8 @@ void main() {
       'current one', () {
     // Arrange
     store
-      ..insertRun(runOf(id: 'old', startedAt: DateTime.utc(2026, 11, 10)))
-      ..insertRun(runOf(id: 'current', startedAt: DateTime.utc(2026, 11, 27)));
+      ..startRun(runOf(id: 'old', startedAt: DateTime.utc(2026, 11, 10)))
+      ..startRun(runOf(id: 'current', startedAt: DateTime.utc(2026, 11, 27)));
     writeAt(run: 'old', time: DateTime.utc(2026, 11, 10));
     writeAt(run: 'current', time: DateTime.utc(2026, 11, 27));
     final eraser = eraserKeeping('current');

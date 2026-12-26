@@ -69,7 +69,7 @@ void main() {
     final stopwatch = Stopwatch()..start();
 
     // Act
-    final json = Logan.logs.toJson(LogQuery(runs: {Logan.run!.id}));
+    final json = Logan.logs.toJson(LogQuery(runs: [Logan.run!.id]));
     stopwatch.stop();
 
     // Assert
@@ -111,7 +111,7 @@ void main() {
     );
     expect(launch, lessThan(const Duration(seconds: 1)));
     expect(stopwatch.elapsed, lessThan(const Duration(seconds: 10)));
-    expect(Logan.logs.runs.value, hasLength(1));
+    expect(Logan.logs.runSummaries.value, hasLength(1));
   }, timeout: const Timeout(Duration(minutes: 2)));
 
   group('on a hundred thousand entries', () {
@@ -139,10 +139,10 @@ void main() {
       // Arrange
       final reads = <String, Object Function()>{
         'latest': () => Logan.logs.latest(100).value,
-        'byId': () => Logan.logs.byId(const LogId(50000)).value!,
-        'ofSeverity': () => Logan.logs.ofSeverity(LogSeverity.fatal).value,
-        'tagged': () => Logan.logs.where(const LogQuery(tags: {LogTag('tag3')}, limit: 100)).value,
-        'onRoute': () => Logan.logs.where(const LogQuery(route: '/screen/500', limit: 100)).value,
+        'key': () => Logan.logs.key(const LogId(50000)).value!,
+        'severity': () => Logan.logs.severity(LogSeverity.fatal).value,
+        'tag': () => Logan.logs.where(const LogQuery(tags: [LogTag('tag3')], limit: 100)).value,
+        'route': () => Logan.logs.where(const LogQuery(route: '/screen/500', limit: 100)).value,
         'between': () => Logan.logs
             .where(
               LogQuery(
@@ -157,7 +157,7 @@ void main() {
         'count': () => Logan.logs.count.value,
         'errors': () => Logan.logs.where(const LogQuery(isFailed: true)).count.value,
         'statistics': () => Logan.logs.statistics.value,
-        'runs': () => Logan.logs.runs.value,
+        'runSummaries': () => Logan.logs.runSummaries.value,
       };
       final timings = <String, Duration>{};
 

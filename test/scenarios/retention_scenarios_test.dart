@@ -274,6 +274,35 @@ void main() {
     expect(Logan.run!.previousRunId, futureRunId);
   });
 
+  test('an entry stamped in the future by a wrong clock is deleted once its run ended before the cutoff', () async {
+    // Arrange
+    final file = DatabaseFile();
+    final wrongRunId = await at(
+      time: _start,
+      body: () async {
+        await startLog(database: file.open());
+        writeAt(time: DateTime.utc(2099), message: 'From a wrong clock.');
+        final runId = Logan.run!.id;
+        now = _start.add(const Duration(days: 3));
+        await Logan.dispose();
+        return runId;
+      },
+    );
+
+    // Act
+    await at(
+      time: _start.add(const Duration(days: 40)),
+      body: () async {
+        await startLog(database: file.open());
+        await Logan.pruned;
+      },
+    );
+
+    // Assert
+    expect(entriesOf(wrongRunId), isEmpty);
+    expect(keptRuns().map((run) => run.id), isNot(contains(wrongRunId)));
+  });
+
   test('the old entries are deleted with the first entry written once a day '
       'has passed', () {
     // Arrange
@@ -351,7 +380,7 @@ void main() {
   });
 
   testWidgets('a widget test that starts Logan and disposes it in a '
-      'tear-down leaves no timer behind', (tester) async {
+      'tear-down leaves no timer behind', (_) async {
     // Arrange
     addTearDown(Logan.dispose);
 
@@ -438,11 +467,11 @@ const List<String> _entryIndexes = [
 List<String> _indexesOf(DatabaseFile file) {
   final reader = file.open();
   addTearDown(reader.close);
-  return [
-    for (final row in reader.select(
-      "SELECT name FROM sqlite_master WHERE type = 'index' "
-      "AND tbl_name = 'logan_entries' ORDER BY name",
-    ))
-      row['name']! as String,
-  ];
+  return reader
+      .select(
+        "SELECT name FROM sqlite_master WHERE type = 'index' "
+        "AND tbl_name = 'logan_entries' ORDER BY name",
+      )
+      .map((row) => row['name']! as String)
+      .toList();
 }

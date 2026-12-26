@@ -59,9 +59,9 @@ void main() {
     ];
 
     // Act
-    final ids = [for (final time in times.reversed) RunId.startedAt(time).value]..sort();
+    final ids = times.reversed.map((time) => RunId.startedAt(time).value).toList()..sort();
 
     // Assert
-    expect(ids, [for (final time in times) startsWith(RunId.startedAt(time).value.substring(0, 16))]);
+    expect(ids, times.map((time) => startsWith(RunId.startedAt(time).value.substring(0, 16))).toList());
   });
 }

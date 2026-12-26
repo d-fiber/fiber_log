@@ -32,59 +32,63 @@ import 'package:fiber_log/gen/database/tables.g.dart';
 import 'package:fiber_log/src/storage/dao/context_dao.dart';
 import 'package:fiber_log/src/storage/dao/entry_dao.dart';
 import 'package:fiber_log/src/storage/dao/run_dao.dart';
+import 'package:fiber_observable/fiber_observable.dart';
 import 'package:sqlite3/common.dart';
 
 /// The tables of the logs in the encrypted database of the app, with the
 /// object that writes and reads each of them.
 ///
-/// Logan opens one when it starts and closes it when it is disposed. The
-/// tables `logan_runs`, `logan_contexts` and `logan_entries` live beside
-/// the tables of the other packages, and are brought up to date when they
-/// open, so the logs a device already holds read back as they were
-/// written.
+/// Logan builds one and initializes it when it starts, and disposes of it
+/// when it is disposed. The tables `logan_runs`, `logan_contexts` and
+/// `logan_entries` live beside the tables of the other packages, and are
+/// brought up to date by [initialize], so the logs a device already holds
+/// read back as they were written.
 ///
 /// ```dart
-/// final storage = await LogStorage.open();
-/// final latest = storage.entries.read(const EntryFilter(), limit: 100);
-/// storage.close();
+/// final storage = LogStorage();
+/// await storage.initialize();
+/// final latest = storage.entries.all.get(limit: 100);
+/// await storage.dispose();
 /// ```
-final class LogStorage {
-  final LoganTables _tables;
+final class LogStorage with Initializable {
+  final LoganTables _tables = LoganTables();
 
   /// The runs, one per launch of the app.
-  final RunDao runs;
+  late final RunDao runs = RunDao(_tables);
 
   /// The contexts the entries were written in.
-  final ContextDao contexts;
+  late final ContextDao contexts = ContextDao(_tables);
 
   /// The entries.
-  final EntryDao entries;
+  late final EntryDao entries = EntryDao(_tables);
 
-  LogStorage._(this._tables) : runs = RunDao(_tables), contexts = ContextDao(_tables), entries = EntryDao(_tables);
+  /// The tables of the logs, which read nothing until [initialize].
+  LogStorage();
 
-  /// Opens the tables, creating or upgrading them first.
+  /// Sets the tables up, creating or upgrading them first: [isInitialized]
+  /// turns `true` once it completes.
   ///
-  /// [database] and [keys] replace the file and the key store of the
-  /// system, in a test. Throws what the database throws when it cannot
-  /// open, such as a file whose key is lost.
-  static Future<LogStorage> open({
-    CommonDatabase? database,
-    DatabaseKeyStore keys = const DatabaseKeyStore.secure(),
-  }) async => LogStorage._(await LoganTables.open(database: database, keys: keys));
+  /// A call while it runs shares the same setup, and a call after it
+  /// completed returns at once, its arguments ignored. [database] and
+  /// [keys] replace the file and the key store of the system, in a test.
+  /// Throws what the database throws when it cannot be set up, such as a
+  /// file whose key is lost; a later call tries again.
+  Future<void> initialize({CommonDatabase? database, DatabaseKeyStore keys = const DatabaseKeyStore.secure()}) =>
+      initializing(() => _tables.initialize(database: database, keys: keys));
 
   /// Runs [action] all or nothing: when it throws, none of its writes
   /// stays.
   ///
   /// ```dart
   /// final deleted = storage.transaction(() {
-  ///   final count = storage.entries.deleteAll();
-  ///   storage.runs.deleteEmpty(keep: current);
+  ///   final count = storage.entries.all.delete();
+  ///   storage.runs.empty(keep: current).delete();
   ///   return count;
   /// });
   /// ```
   R transaction<R>(R Function() action) => _tables.transaction(action);
 
   /// Releases the tables. The file of the database closes once no other
-  /// package uses it.
-  void close() => _tables.close();
+  /// package uses it; [initialize] sets them up again.
+  Future<void> dispose() => disposing(_tables.dispose);
 }

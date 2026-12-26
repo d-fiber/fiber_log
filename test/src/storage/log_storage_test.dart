@@ -28,14 +28,50 @@
 // in legal action.
 
 import 'package:fiber_database/fiber_database.dart';
-import 'package:fiber_log/gen/database/tables.g.dart';
-import 'package:fiber_log/src/storage/table/entry_row.dart';
-import 'package:meta/meta.dart';
+import 'package:fiber_log/src/storage/log_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sqlite3/sqlite3.dart';
 
-/// The entries of the tables of Logan narrowed by conditions.
-@internal
-extension EntriesWhereExtension on LoganTables {
-  /// The entries [conditions] keeps, every entry when it is `null`.
-  FilteredQuery<EntryRow, EntryRowWhere, EntryRowUpdates> entriesWhere(Filter<EntryRowWhere>? conditions) =>
-      conditions == null ? entries.all.entireTable() : entries.where(conditions);
+void main() {
+  test('isInitialized is false until initialize completes and again after dispose', () async {
+    // Arrange
+    final storage = LogStorage();
+    final isInitializedBefore = storage.isInitialized.value;
+
+    // Act
+    await storage.initialize(database: sqlite3.openInMemory());
+    final isInitializedAfter = storage.isInitialized.value;
+    await storage.dispose();
+
+    // Assert
+    expect(isInitializedBefore, isFalse);
+    expect(isInitializedAfter, isTrue);
+    expect(storage.isInitialized.value, isFalse);
+  });
+
+  test('a read before initialize throws a NotInitializedError', () {
+    // Arrange
+    final storage = LogStorage();
+
+    // Act
+    int count() => storage.contexts.all.count();
+
+    // Assert
+    expect(count, throwsA(isA<NotInitializedError>()));
+  });
+
+  test('initialize after dispose sets the tables up again', () async {
+    // Arrange
+    final storage = LogStorage();
+    await storage.initialize(database: sqlite3.openInMemory());
+    await storage.dispose();
+
+    // Act
+    await storage.initialize(database: sqlite3.openInMemory());
+
+    // Assert
+    expect(storage.isInitialized.value, isTrue);
+    expect(storage.contexts.all.count(), 0);
+    await storage.dispose();
+  });
 }

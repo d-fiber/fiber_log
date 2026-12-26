@@ -38,21 +38,21 @@ import 'package:fiber_log/src/store/reading/log_filter.dart';
 import 'package:fiber_log/src/store/reading/log_reader.dart';
 import 'package:meta/meta.dart';
 
-/// The entries of one query, such as `Logan.logs.tagged(AppTags.sync)`: a
+/// The entries of one query, such as `Logan.logs.tag(AppTags.sync)`: a
 /// read of the entries themselves, with the reads of their [count],
 /// whether one [isExisting], and their [statistics].
 ///
 /// ```dart
-/// final sync = Logan.logs.tagged(AppTags.sync);
+/// final sync = Logan.logs.tag(AppTags.sync);
 /// final entries = sync.value;
 /// final count = sync.count.value;
-/// sync.exists.stream.listen((any) => print(any ? 'synced' : 'never'));
+/// sync.isExisting.stream.listen((any) => print(any ? 'synced' : 'never'));
 /// ```
 ///
 /// [value] gives the entries in the order of the query, from its offset and
 /// up to its limit. [count], [isExisting] and [statistics] read its filters,
 /// not its order, limit and offset.
-final class LogSelection extends LogObservable<List<LogEntry>> {
+base class LogSelection extends LogObservable<List<LogEntry>> {
   final LogQuery Function() _query;
 
   /// The entries of the query [query] gives when it is read, which can
@@ -67,17 +67,17 @@ final class LogSelection extends LogObservable<List<LogEntry>> {
       );
 
   /// How many entries match, whatever the limit and the offset.
-  LogObservable<int> get count => _readOfFilter((reader, filter) => reader.count(filter));
+  LogObservable<int> get count => _filterRead((reader, filter) => reader.count(filter));
 
   /// Whether an entry matches, whatever the limit and the offset.
-  LogObservable<bool> get isExisting => _readOfFilter((reader, filter) => reader.exists(filter));
+  LogObservable<bool> get isExisting => _filterRead((reader, filter) => reader.exists(filter));
 
   /// How many entries match, in all and by severity, by tag and by run,
   /// whatever the order, the limit and the offset.
-  LogObservable<LogStatistics> get statistics => _readOfFilter((reader, filter) => reader.statistics(filter));
+  LogObservable<LogStatistics> get statistics => _filterRead((reader, filter) => reader.statistics(filter));
 
   /// A read of what [read] gives for the filter of the query.
-  LogObservable<T> _readOfFilter<T>(_FilterRead<T> read) => LogObservable.internal(
+  LogObservable<T> _filterRead<T>(_FilterRead<T> read) => LogObservable.internal(
     read: () => _readFiltered(query: _query(), read: read),
     relevantTo: _query,
   );

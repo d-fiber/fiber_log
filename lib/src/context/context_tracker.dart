@@ -130,9 +130,7 @@ final class ContextTracker with WidgetsBindingObserver {
   void _onNetwork(LogNetworkReading network) {
     final before = _context;
     _context = _context.copyWith(network: () => network.kind, isOnline: () => network.isOnline);
-    if (before.isOnline == null || (before.network == network.kind && before.isOnline == network.isOnline)) {
-      return;
-    }
+    if (before.isOnline == null || (before.network == network.kind && before.isOnline == network.isOnline)) return;
     final kind = network.kind;
     final reach = network.isOnline ? 'online' : 'offline';
     onChange(LogSeverity.info, LogTag.network, 'The network is ${kind == null ? reach : '${kind.name}, $reach'}.');
