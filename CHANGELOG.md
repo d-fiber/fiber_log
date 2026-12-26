@@ -28,6 +28,7 @@ Every read and every deletion of `Logan.logs` names its entries with a selector,
 * `Logan.logs.before(cutoff)`, the entries written before `cutoff`, read as any selection.
 * `DeletableLogSelection`, the selection of `all`, `run(run)` and `before(cutoff)`, whose `delete()` returns how many entries it deleted. The current run always stays, so the next entry is written to it.
 * When the database of the app could not be read and started over empty, `Logan.initialize` starts the run with a warning entry that says so, once per recovery.
+* The part the builder writes for the `@Log` groups silences only the lints, with `// ignore_for_file: type=lint`: it no longer silences `unused_element`, and it analyzes with no diagnostic.
 
 ### Fixes
 

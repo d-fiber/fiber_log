@@ -74,6 +74,33 @@ List<String> _bannedNamesOf(String code) {
   }).toList();
 }
 
+/// A group with a message of each level, of each shape of value, and with
+/// a default value, an error and a stack trace.
+const String _everyShape = '''
+enum SyncFailure { offline }
+
+@Log(tag: 'sync')
+abstract final class SyncLogs {
+  @TraceLog('Sync of {count} items started.')
+  void started({required int count});
+
+  @DebugLog('Batch {index} of {ratio} sent.')
+  void batchSent({required int index, double? ratio});
+
+  @InfoLog('Sync of {tags} done.')
+  void done({required List<String> tags, int attempts = 1});
+
+  @WarningLog('Sync refused: {reason}.')
+  void refused({required SyncFailure reason, List<SyncFailure>? others, Object? error});
+
+  @ErrorLog('Sync failed.')
+  void failed({Object? error, StackTrace? stackTrace});
+
+  @FatalLog('Store lost.')
+  void storeLost({Object? error, StackTrace? stackTrace});
+}
+''';
+
 void main() {
   late LogFixture fixture;
 
@@ -106,38 +133,48 @@ int get hashCode => Object.hashAll([stopwatch, opener]);
   });
 
   test('the part the builder writes for a group holds no banned name', () async {
-    // Arrange
-    const body = '''
-enum SyncFailure { offline }
-
-@Log(tag: 'sync')
-abstract final class SyncLogs {
-  @TraceLog('Sync of {count} items started.')
-  void started({required int count});
-
-  @DebugLog('Batch {index} sent.')
-  void batchSent({required int index});
-
-  @InfoLog('Sync done.')
-  void done();
-
-  @WarningLog('Sync refused.')
-  void refused({required SyncFailure reason, Object? error});
-
-  @ErrorLog('Sync failed.')
-  void failed({Object? error, StackTrace? stackTrace});
-
-  @FatalLog('Store lost.')
-  void storeLost({Object? error, StackTrace? stackTrace});
-}
-''';
-
     // Act
-    final outcome = await fixture.compile(body: body, name: 'sync_logs');
+    final outcome = await fixture.compile(body: _everyShape, name: 'sync_logs');
 
     // Assert
     expect(outcome.problems, isEmpty, reason: '$outcome');
     expect(_bannedNamesOf(outcome.part!), isEmpty);
+  });
+
+  test('the part the builder writes analyzes with no diagnostic', () async {
+    // Act
+    final outcome = await fixture.compile(body: _everyShape, name: 'shape_logs');
+
+    // Assert
+    expect(outcome.partDiagnostics, isEmpty, reason: '$outcome');
+  });
+
+  test('the part of a group named with a prefix analyzes with no diagnostic', () async {
+    // Act
+    final outcome = await fixture.compile(
+      logImport: "import 'package:fiber_log/write.dart' as log;",
+      body: '''
+@log.Log(tag: 'cache')
+abstract final class CacheLogs {
+  @log.InfoLog('Cache built.')
+  void built();
+}
+''',
+      name: 'cache_logs',
+    );
+
+    // Assert
+    expect(outcome.partDiagnostics, isEmpty, reason: '$outcome');
+  });
+
+  test('the header of the part silences the lints and nothing else', () async {
+    // Act
+    final outcome = await fixture.compile(body: _everyShape, name: 'header_logs');
+
+    // Assert
+    expect(outcome.part!.split('\n').where((line) => line.contains('ignore')).toList(), [
+      '// ignore_for_file: type=lint',
+    ]);
   });
 
   test('the generated libraries hold no watch word, no open of setup and no scoped member', () {

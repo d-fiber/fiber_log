@@ -51,7 +51,16 @@ final class LogBuildOutcome {
   /// The errors and the warnings of the library and of its part.
   final List<String> problems;
 
-  const LogBuildOutcome({required this.part, required this.refusal, required this.problems});
+  /// Every diagnostic of the part, infos included, which its header does
+  /// not silence.
+  final List<String> partDiagnostics;
+
+  const LogBuildOutcome({
+    required this.part,
+    required this.refusal,
+    required this.problems,
+    this.partDiagnostics = const <String>[],
+  });
 
   @override
   String toString() => refusal ?? '${problems.join('\n')}\n$part';
@@ -138,7 +147,8 @@ final class LogFixture {
         for (final diagnostic in await _diagnosticsOf(file))
           if (diagnostic.severity != Severity.info) '${p.basename(file)}: ${diagnostic.message}',
     ];
-    return LogBuildOutcome(part: written, refusal: null, problems: problems);
+    final partDiagnostics = (await _diagnosticsOf(partPath)).map((diagnostic) => diagnostic.message).toList();
+    return LogBuildOutcome(part: written, refusal: null, problems: problems, partDiagnostics: partDiagnostics);
   }
 
   void _write({required String path, required String source}) {
