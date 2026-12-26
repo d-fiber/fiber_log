@@ -48,7 +48,7 @@ final class _CountingRead {
       reads++;
       return Logan.logs.tag(_followed).count.value;
     },
-    relevantTo: () => const LogQuery(tags: {_followed}),
+    relevantTo: () => const LogQuery(tags: [_followed]),
   );
 }
 

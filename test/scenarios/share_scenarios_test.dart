@@ -104,7 +104,7 @@ void main() {
 
     // Act
     final json = Logan.logs.toJson(
-      LogQuery(runs: {run.id, ?run.previousRunId, const RunId('missing')}, minSeverity: LogSeverity.error),
+      LogQuery(runs: [run.id, ?run.previousRunId, const RunId('missing')], minSeverity: LogSeverity.error),
     );
 
     // Assert
@@ -271,7 +271,7 @@ void main() {
       await startLog();
 
       // Act
-      final path = await Logan.logs.writeFile(const LogQuery(runs: {RunId('../../escape/x')}));
+      final path = await Logan.logs.writeFile(const LogQuery(runs: [RunId('../../escape/x')]));
 
       // Assert
       expect(p.dirname(path), folder.path);
@@ -287,7 +287,7 @@ void main() {
       await startLog(database: file.open());
 
       // Act
-      final path = await Logan.logs.writeFile(LogQuery(runs: {firstRunId}));
+      final path = await Logan.logs.writeFile(LogQuery(runs: [firstRunId]));
 
       // Assert
       expect(p.basename(path), 'log-${firstRunId.value}.json');

@@ -67,7 +67,7 @@ void main() {
   );
 
   List<LogEntry> entriesOf(String run) => reader.entries(
-    filter: LogFilter(query: LogQuery(runs: {RunId(run)})),
+    filter: LogFilter(query: LogQuery(runs: [RunId(run)])),
     limit: null,
     offset: 0,
   );

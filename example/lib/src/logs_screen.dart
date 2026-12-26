@@ -43,7 +43,7 @@ final class LogsScreen extends StatefulWidget {
 
 final class _LogsScreenState extends State<LogsScreen> {
   late final Stream<List<LogEntry>> _entries = Logan.logs
-      .where(LogQuery(runs: {Logan.run!.id}, limit: LogsScreen.shownEntries))
+      .where(LogQuery(runs: [Logan.run!.id], limit: LogsScreen.shownEntries))
       .stream;
 
   @override
@@ -82,7 +82,7 @@ final class _LogsScreenState extends State<LogsScreen> {
 
   static Future<void> _showJson(BuildContext context) {
     final run = Logan.run!;
-    final query = LogQuery(runs: {run.id, ?run.previousRunId});
+    final query = LogQuery(runs: [run.id, ?run.previousRunId]);
     final json = Logan.logs.toJson(query);
     final messenger = ScaffoldMessenger.of(context);
     return showDialog<void>(

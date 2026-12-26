@@ -51,7 +51,7 @@ Future<void> startLog({
 );
 
 /// The entries of the run [run], the oldest first.
-List<LogEntry> entriesOf(RunId run) => Logan.logs.where(LogQuery(runs: {run}, order: LogOrder.oldestFirst)).value;
+List<LogEntry> entriesOf(RunId run) => Logan.logs.where(LogQuery(runs: [run], order: LogOrder.oldestFirst)).value;
 
 /// The entries of the current run, the oldest first.
 List<LogEntry> currentEntries() => entriesOf(Logan.run!.id);

@@ -57,7 +57,7 @@ void _writeLast({required LogStore store, required LogSeverity severity, require
 
 List<LogEntry> _entriesOf({required LogReader reader, required RunId run}) => reader.entries(
   filter: LogFilter(
-    query: LogQuery(runs: {run}, order: LogOrder.oldestFirst),
+    query: LogQuery(runs: [run], order: LogOrder.oldestFirst),
   ),
   limit: null,
   offset: 0,

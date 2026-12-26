@@ -44,7 +44,7 @@ const List<String?> _routes = [null, '/cart', '/home', "/q'uote"];
 final DateTime _base = DateTime.utc(2026, 11, 20);
 
 bool _matches({required LogEntry entry, required LogQuery query}) {
-  bool inSet<T>({required Set<T>? values, required T value}) => values == null || values.contains(value);
+  bool inSet<T>({required List<T>? values, required T value}) => values == null || values.contains(value);
   final text = query.text;
   final from = query.from;
   final to = query.to;
@@ -63,10 +63,10 @@ bool _matches({required LogEntry entry, required LogQuery query}) {
 
 LogQuery _randomQuery({required Random random, required List<RunId> runs}) {
   T? maybe<T>(T Function() value) => random.nextInt(3) == 0 ? value() : null;
-  Set<T> someOf<T>(List<T> values) => {
+  List<T> someOf<T>(List<T> values) => [
     for (final value in values)
       if (random.nextBool()) value,
-  };
+  ];
   final from = maybe(() => _base.add(Duration(minutes: random.nextInt(600))));
   return LogQuery(
     runs: maybe(() => someOf(runs)),

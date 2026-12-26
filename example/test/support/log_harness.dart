@@ -44,4 +44,4 @@ void testLog({required String description, required Future<void> Function(Widget
       }
     });
 
-List<LogEntry> currentEntries() => Logan.logs.where(LogQuery(runs: {Logan.run!.id}, order: LogOrder.oldestFirst)).value;
+List<LogEntry> currentEntries() => Logan.logs.where(LogQuery(runs: [Logan.run!.id], order: LogOrder.oldestFirst)).value;

@@ -47,15 +47,32 @@ void main() {
     expect(stored.tags, isNull);
   });
 
+  test('a value listed twice in the query is given to the tables once', () {
+    // Arrange
+    const query = LogQuery(
+      runs: [RunId('a'), RunId('b'), RunId('a')],
+      severities: [LogSeverity.error, LogSeverity.error],
+      tags: [LogTag.network, LogTag.network],
+    );
+
+    // Act
+    final stored = LogFilter(query: query).stored;
+
+    // Assert
+    expect(stored.runs, [const RunId('a'), const RunId('b')]);
+    expect(stored.severities, [SeverityRank(LogSeverity.error.index)]);
+    expect(stored.tags, ['network']);
+  });
+
   test('every condition of the query is given to the tables', () {
     // Arrange
     final query = LogQuery(
-      runs: const {RunId('a')},
+      runs: const [RunId('a')],
       from: DateTime.utc(2026),
       to: DateTime.utc(2027),
       minSeverity: LogSeverity.warning,
-      severities: const {LogSeverity.error, LogSeverity.fatal},
-      tags: const {LogTag.network},
+      severities: const [LogSeverity.error, LogSeverity.fatal],
+      tags: const [LogTag.network],
       route: '/cart',
       text: 'paid',
       isFailed: true,
@@ -82,7 +99,7 @@ void main() {
 
   test('an empty set stays a condition that keeps no entry', () {
     // Arrange
-    const query = LogQuery(tags: {}, severities: {});
+    const query = LogQuery(tags: [], severities: []);
 
     // Act
     final stored = LogFilter(query: query).stored;

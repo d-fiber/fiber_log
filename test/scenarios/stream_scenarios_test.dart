@@ -232,7 +232,7 @@ void main() {
       await startLog();
       Logan.info(message: 'Before the tail.');
       final entries = <LogEntry>[];
-      final subscription = Logan.logs.tail(const LogQuery(tags: {LogTag('live')})).listen(entries.add);
+      final subscription = Logan.logs.tail(const LogQuery(tags: [LogTag('live')])).listen(entries.add);
       await settle();
 
       // Act

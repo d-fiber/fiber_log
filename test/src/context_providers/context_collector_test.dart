@@ -51,10 +51,10 @@ final class _Provider implements LogContextProvider {
 void main() {
   test('each provider adds what it knows under its key', () {
     // Arrange
-    final collector = ContextCollector({
+    final collector = ContextCollector([
       _Provider(name: 'cart', describing: () => const LogContextData({'items': 2})),
       _Provider(name: 'user', describing: () => const LogContextData({'isSignedIn': true})),
-    });
+    ]);
 
     // Act
     final data = collector.addTo({'attempt': 1});
@@ -71,7 +71,7 @@ void main() {
       'provider is not asked', () {
     // Arrange
     final provider = _Provider(name: 'cart', describing: () => const LogContextData({'a': 1}));
-    final collector = ContextCollector({provider});
+    final collector = ContextCollector([provider]);
 
     // Act
     final data = collector.addTo({'cart': 'given'});
@@ -83,10 +83,10 @@ void main() {
 
   test('a provider that throws or gives nothing is left out', () {
     // Arrange
-    final collector = ContextCollector({
+    final collector = ContextCollector([
       _Provider(name: 'broken', describing: () => throw StateError('gone')),
       _Provider(name: 'empty', describing: () => null),
-    });
+    ]);
     final given = {'attempt': 1};
 
     // Act
@@ -100,7 +100,7 @@ void main() {
     // Arrange
     final loop = <String, Object?>{};
     loop['self'] = loop;
-    final collector = ContextCollector({_Provider(name: 'loop', describing: () => LogContextData(loop))});
+    final collector = ContextCollector([_Provider(name: 'loop', describing: () => LogContextData(loop))]);
 
     // Act
     final data = collector.addTo(null);
@@ -111,7 +111,7 @@ void main() {
 
   test('no provider leaves the data as given, the same map', () {
     // Arrange
-    final collector = ContextCollector({});
+    final collector = ContextCollector([]);
     final given = {'attempt': 1};
 
     // Act
@@ -119,5 +119,20 @@ void main() {
 
     // Assert
     expect(data, same(given));
+  });
+
+  test('a provider listed twice is asked once', () {
+    // Arrange
+    final provider = _Provider(name: 'cart', describing: () => const LogContextData({'items': 2}));
+    final collector = ContextCollector([provider, provider]);
+
+    // Act
+    final data = collector.addTo(null);
+
+    // Assert
+    expect(provider.calls, 1);
+    expect(data, {
+      'cart': {'items': 2},
+    });
   });
 }

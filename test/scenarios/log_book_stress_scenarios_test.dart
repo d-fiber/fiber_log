@@ -352,7 +352,7 @@ void main() {
       // Arrange
       await startLog();
       final lists = <List<LogEntry>>[];
-      final subscription = Logan.logs.where(const LogQuery(tags: {LogTag('rare')})).stream.listen(lists.add);
+      final subscription = Logan.logs.where(const LogQuery(tags: [LogTag('rare')])).stream.listen(lists.add);
       await settle();
 
       // Act

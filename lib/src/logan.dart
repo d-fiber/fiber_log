@@ -130,8 +130,9 @@ final class Logan {
   ///
   /// Add a [LogContextProvider] when some state helps understand an error,
   /// and remove it when it no longer applies, such as the last screens and
-  /// taps of the user.
-  static final Set<LogContextProvider> contextProviders = {};
+  /// taps of the user. A provider added twice is asked once, and its key
+  /// written once.
+  static final List<LogContextProvider> contextProviders = [];
   static final ContextCollector _contextCollector = ContextCollector(contextProviders);
 
   /// Told of each error nothing caught, before Logan writes it, while

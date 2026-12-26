@@ -44,11 +44,11 @@ import 'package:meta/meta.dart';
 @internal
 final class ContextCollector {
   /// The providers asked, read again for each entry.
-  final Set<LogContextProvider> providers;
+  final List<LogContextProvider> providers;
   bool _isCollecting = false;
 
-  /// A collector asking [providers], the set an app adds to and removes
-  /// from.
+  /// A collector asking [providers], the list an app adds to and removes
+  /// from. A provider listed twice is asked once.
   ContextCollector(this.providers);
 
   /// [data] with what each provider gives added under its key, [data]
@@ -61,7 +61,7 @@ final class ContextCollector {
     _isCollecting = true;
     try {
       Map<String, Object?>? withContext;
-      for (final provider in [...providers]) {
+      for (final provider in providers.toSet()) {
         final key = provider.key.value;
         if (data?.containsKey(key) ?? false) continue;
         if (_describe(provider) case final context?) {

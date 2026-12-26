@@ -63,7 +63,7 @@ void main() {
     await startLog(database: file.open());
     final launch = stopwatch.elapsed;
     final lists = <List<LogEntry>>[];
-    final subscription = Logan.logs.where(LogQuery(runs: {Logan.run!.id})).stream.listen(lists.add);
+    final subscription = Logan.logs.where(LogQuery(runs: [Logan.run!.id])).stream.listen(lists.add);
 
     // Act
     final counts = <int>[];

@@ -59,16 +59,16 @@ final class LogFilter {
     return LogFilter._(
       query: query,
       stored: EntryFilter(
-        runs: query.runs?.toList(),
+        runs: query.runs?.toSet().toList(),
         from: query.from,
         to: query.to,
         minSeverity: query.minSeverity?.rank,
         severities: switch (query.severities) {
-          final severities? => severities.map((severity) => severity.rank).toList(),
+          final severities? => severities.map((severity) => severity.rank).toSet().toList(),
           null => null,
         },
         tags: switch (query.tags) {
-          final tags? => tags.map((tag) => tag.name).toList(),
+          final tags? => tags.map((tag) => tag.name).toSet().toList(),
           null => null,
         },
         route: query.route,

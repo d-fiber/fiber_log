@@ -139,7 +139,7 @@ void main() {
 
     // Act
     final entries = Logan.logs
-        .where(LogQuery(runs: {Logan.run!.id}, minSeverity: LogSeverity.error, order: LogOrder.oldestFirst))
+        .where(LogQuery(runs: [Logan.run!.id], minSeverity: LogSeverity.error, order: LogOrder.oldestFirst))
         .value;
 
     // Assert

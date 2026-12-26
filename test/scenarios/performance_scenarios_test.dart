@@ -69,7 +69,7 @@ void main() {
     final stopwatch = Stopwatch()..start();
 
     // Act
-    final json = Logan.logs.toJson(LogQuery(runs: {Logan.run!.id}));
+    final json = Logan.logs.toJson(LogQuery(runs: [Logan.run!.id]));
     stopwatch.stop();
 
     // Assert
@@ -141,7 +141,7 @@ void main() {
         'latest': () => Logan.logs.latest(100).value,
         'key': () => Logan.logs.key(const LogId(50000)).value!,
         'severity': () => Logan.logs.severity(LogSeverity.fatal).value,
-        'tag': () => Logan.logs.where(const LogQuery(tags: {LogTag('tag3')}, limit: 100)).value,
+        'tag': () => Logan.logs.where(const LogQuery(tags: [LogTag('tag3')], limit: 100)).value,
         'route': () => Logan.logs.where(const LogQuery(route: '/screen/500', limit: 100)).value,
         'between': () => Logan.logs
             .where(

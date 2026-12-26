@@ -31,24 +31,23 @@ import 'package:fiber_log/fiber_log.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('two queries of the same filters are equal, whatever the order of '
-      'their sets', () {
+  test('two queries of the same filters, their lists in the same order, are equal', () {
     // Arrange
     final first = LogQuery(
-      runs: const {RunId('a'), RunId('b')},
+      runs: const [RunId('a'), RunId('b')],
       from: DateTime.utc(2026),
-      severities: const {LogSeverity.error, LogSeverity.fatal},
-      tags: const {LogTag('x'), LogTag('y')},
+      severities: const [LogSeverity.error, LogSeverity.fatal],
+      tags: const [LogTag('x'), LogTag('y')],
       text: 'paid',
       limit: 10,
     );
 
     // Act
     final second = LogQuery(
-      runs: const {RunId('b'), RunId('a')},
+      runs: const [RunId('a'), RunId('b')],
       from: DateTime.utc(2026),
-      severities: const {LogSeverity.fatal, LogSeverity.error},
-      tags: const {LogTag('y'), LogTag('x')},
+      severities: const [LogSeverity.error, LogSeverity.fatal],
+      tags: const [LogTag('x'), LogTag('y')],
       text: 'paid',
       limit: 10,
     );
@@ -66,7 +65,7 @@ void main() {
     final others = [
       const LogQuery(),
       const LogQuery(minSeverity: LogSeverity.error),
-      const LogQuery(minSeverity: LogSeverity.warning, tags: {}),
+      const LogQuery(minSeverity: LogSeverity.warning, tags: []),
       const LogQuery(minSeverity: LogSeverity.warning, order: LogOrder.oldestFirst),
       const LogQuery(minSeverity: LogSeverity.warning, offset: 1),
     ];

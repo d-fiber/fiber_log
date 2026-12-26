@@ -44,7 +44,7 @@ final DateTime _windowEnd = DateTime.utc(2026, 11, 29, 11);
 
 const LogTag _match = LogTag('match');
 
-const LogQuery _matchQuery = LogQuery(tags: {_match});
+const LogQuery _matchQuery = LogQuery(tags: [_match]);
 
 /// Writes an entry every read of the table matches.
 void _writeMatch() {
@@ -94,7 +94,7 @@ final List<_Read> _reads = [
   _Read(
     name: 'where',
     open: () => Logan.logs
-        .where(const LogQuery(tags: {_match}, minSeverity: LogSeverity.warning, route: '/match', limit: 100))
+        .where(const LogQuery(tags: [_match], minSeverity: LogSeverity.warning, route: '/match', limit: 100))
         .stream,
     isFiltered: true,
   ),

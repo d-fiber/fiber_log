@@ -466,11 +466,11 @@ void main() {
     final found = Logan.logs
         .where(
           LogQuery(
-            runs: {Logan.run!.id},
+            runs: [Logan.run!.id],
             from: DateTime.utc(2001),
             minSeverity: LogSeverity.warning,
-            severities: const {LogSeverity.error, LogSeverity.warning},
-            tags: const {payment},
+            severities: const [LogSeverity.error, LogSeverity.warning],
+            tags: const [payment],
             route: '/cart',
             text: 'REFUSED',
             order: LogOrder.oldestFirst,
@@ -490,9 +490,9 @@ void main() {
 
     // Act
     final found = [
-      Logan.logs.where(const LogQuery(runs: {})).value,
-      Logan.logs.where(const LogQuery(severities: {})).value,
-      Logan.logs.where(const LogQuery(tags: {})).value,
+      Logan.logs.where(const LogQuery(runs: [])).value,
+      Logan.logs.where(const LogQuery(severities: [])).value,
+      Logan.logs.where(const LogQuery(tags: [])).value,
     ];
 
     // Assert

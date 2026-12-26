@@ -175,6 +175,31 @@ void main() {
       expect(Logan.logs.runSummary(pastRunId).value, isNotNull);
     });
 
+    test('before(cutoff) reads the entries its delete() deletes, never those of the current run', () async {
+      // Arrange
+      final file = DatabaseFile();
+      await startLog(database: file.open());
+      writeAt(time: DateTime.utc(2026, 11, 2), message: 'Old.');
+      writeAt(time: DateTime.utc(2026, 11, 3), message: 'Old too.');
+      writeAt(time: DateTime.utc(2026, 11, 12), message: 'Recent.');
+      await Logan.dispose();
+      await startLog(database: file.open());
+      writeAt(time: DateTime.utc(2026, 10, 2), message: 'Current, dated earlier.');
+      final before = Logan.logs.before(DateTime.utc(2026, 11, 10));
+      final read = messagesOf(before.value);
+      final counted = before.count.value;
+
+      // Act
+      final deleted = before.delete();
+
+      // Assert
+      expect(read, ['Old too.', 'Old.']);
+      expect(counted, 2);
+      expect(deleted, counted);
+      expect(before.value, isEmpty);
+      expect(messagesOf(Logan.logs.all.value), ['Current, dated earlier.', 'Recent.']);
+    });
+
     test('run(run).delete() deletes a past run with its entries', () async {
       // Arrange
       final file = DatabaseFile();

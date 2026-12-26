@@ -212,14 +212,14 @@ void main() {
   test('a page request compares by value', () {
     // Arrange
     const first = LogPageRequest(
-      query: LogQuery(tags: {LogTag('a')}),
+      query: LogQuery(tags: [LogTag('a')]),
       size: 10,
       after: LogCursor(LogId(3)),
     );
 
     // Act
     const second = LogPageRequest(
-      query: LogQuery(tags: {LogTag('a')}),
+      query: LogQuery(tags: [LogTag('a')]),
       size: 10,
       after: LogCursor(LogId(3)),
     );

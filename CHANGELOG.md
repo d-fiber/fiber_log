@@ -17,15 +17,20 @@ Every read and every deletion of `Logan.logs` names its entries with a selector,
 | `Logan.logs.clear()` | `Logan.logs.all.delete()` |
 | `Logan.logs.clearBefore(cutoff)` | `Logan.logs.before(cutoff).delete()` |
 | `Logan.logs.clearRun(run)` | `Logan.logs.run(run).delete()` |
+| `Set<RunId>? LogQuery.runs` | `List<RunId>? LogQuery.runs` |
+| `Set<LogSeverity>? LogQuery.severities` | `List<LogSeverity>? LogQuery.severities` |
+| `Set<LogTag>? LogQuery.tags` | `List<LogTag>? LogQuery.tags` |
+| `Set<LogContextProvider> Logan.contextProviders` | `List<LogContextProvider> Logan.contextProviders` |
 
 * `Logan.logs.run(run)` now gives the entries of the run, as `ofRun` did, and no longer its summary: code that read `Logan.logs.run(run).value!.entryCount` reads `Logan.logs.runSummary(run).value!.entryCount`.
+* The filters of `LogQuery` and `Logan.contextProviders` are lists: write `LogQuery(runs: [run], tags: const [AppTags.payment])`. A value listed twice filters as if listed once, and a provider added twice is asked once. Two queries are equal when their lists hold the same values in the same order.
 * The `toString` of a `LogQuery` names its error filter `isFailed`, the name of its field, instead of `hasError`.
 * The `toString` of `LogQuery`, `LogStatistics`, `LogPageRequest`, `LogContext` and the readings escapes the texts it quotes, as `fiber_parity` 3.0.0 does: a backslash, a quote, a line break or a control character in a text no longer reads as another field. Texts without them print as before.
 * Requires `fiber_database` 3.1.0, `fiber_observable` 4.0.1 and `fiber_parity` 3.0.0, their latest versions.
 
 ### Features
 
-* `Logan.logs.before(cutoff)`, the entries written before `cutoff`, read as any selection.
+* `Logan.logs.before(cutoff)`, the entries of the past runs written before `cutoff`. Its reads and its `delete()` select the same entries: the current run stays out of both, so `before(cutoff).count.value` is what `before(cutoff).delete()` deletes.
 * `DeletableLogSelection`, the selection of `all`, `run(run)` and `before(cutoff)`, whose `delete()` returns how many entries it deleted. The current run always stays, so the next entry is written to it.
 * When the database of the app could not be read and started over empty, `Logan.initialize` starts the run with a warning entry that says so, once per recovery.
 * The part the builder writes for the `@Log` groups silences only the lints, with `// ignore_for_file: type=lint`: it no longer silences `unused_element`, and it analyzes with no diagnostic.
