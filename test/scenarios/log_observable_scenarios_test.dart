@@ -202,7 +202,7 @@ void main() {
     // Arrange
     final opens = [
       for (final read in _reads)
-        if (read.name != 'ofRun' && read.name != 'run') read.open,
+        if (read.name != 'run' && read.name != 'runSummary') read.open,
     ];
 
     // Act
@@ -239,7 +239,7 @@ void main() {
     }
   });
 
-  test('byId(id).stream() gives the entry when it is written, nothing for other '
+  test('key(id).stream() gives the entry when it is written, nothing for other '
       'entries, and null once it is deleted', () async {
     // Arrange
     await startLog();
@@ -282,7 +282,7 @@ void main() {
     await subscription.cancel();
   });
 
-  test('runs.stream() gives a run deleted by clearRun even without an entry', () async {
+  test('runSummaries.stream() gives a run deleted by run(run).delete() even without an entry', () async {
     // Arrange
     final file = DatabaseFile();
     await startLog(database: file.open());
@@ -390,7 +390,7 @@ void main() {
     expect(Logan.logs.tag(const LogTag('none')).isExisting.value, isFalse);
   });
 
-  test('ofCurrentRun reads the run current when it is read', () async {
+  test('currentRun reads the run current when it is read', () async {
     // Arrange
     final file = DatabaseFile();
     final read = Logan.logs.currentRun;

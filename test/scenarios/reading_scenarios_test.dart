@@ -117,7 +117,7 @@ void main() {
     });
   });
 
-  test('byId gives the entry of an id, and null for an id no entry has', () async {
+  test('key gives the entry of an id, and null for an id no entry has', () async {
     // Arrange
     await startLog();
     Logan.info(message: 'First.');
@@ -264,7 +264,7 @@ void main() {
     });
   });
 
-  test('ofRun gives the entries of one run, and nothing for an unknown '
+  test('run gives the entries of one run, and nothing for an unknown '
       'run', () async {
     // Arrange
     final file = DatabaseFile();
@@ -285,7 +285,7 @@ void main() {
     expect(Logan.logs.all.value, hasLength(2));
   });
 
-  test('ofSeverity gives one severity and atLeast gives it and the more '
+  test('severity gives one severity and atLeast gives it and the more '
       'serious ones', () async {
     // Arrange
     await startLog();
@@ -302,7 +302,7 @@ void main() {
     expect(messagesOf(atLeastWarning), ['fatal', 'error', 'warning']);
   });
 
-  test('tagged gives the entries of a tag, never the untagged ones', () async {
+  test('tag gives the entries of a tag, never the untagged ones', () async {
     // Arrange
     await startLog();
     Logan.info(message: 'Paid.', tag: const LogTag('payment'));
@@ -317,7 +317,7 @@ void main() {
     expect(Logan.logs.tag(const LogTag('unknown')).value, isEmpty);
   });
 
-  test('onRoute gives the entries written on a screen', () async {
+  test('route gives the entries written on a screen', () async {
     // Arrange
     await startLog();
     Logan.info(message: 'Before any screen.');

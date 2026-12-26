@@ -66,11 +66,11 @@ void main() {
       ..insert(run: _runId, json: '{}');
 
     // Act
-    final onCart = storage.contexts.route('/cart');
+    final onCart = storage.contexts.route('/cart').get();
 
     // Assert
     expect(onCart, [cart]);
-    expect(storage.contexts.route('/nowhere'), isEmpty);
+    expect(storage.contexts.route('/nowhere').get(), isEmpty);
   });
 
   test('a context of a run that does not exist is refused', () {

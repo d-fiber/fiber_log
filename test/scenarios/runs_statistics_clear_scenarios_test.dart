@@ -155,7 +155,7 @@ void main() {
       expect(messagesOf(Logan.logs.all.value), ['Written after the clear.']);
     });
 
-    test('clearBefore deletes the older entries, never the current run', () async {
+    test('before(cutoff).delete() deletes the older entries, never the current run', () async {
       // Arrange
       final file = DatabaseFile();
       await startLog(database: file.open());
@@ -175,7 +175,7 @@ void main() {
       expect(Logan.logs.runSummary(pastRunId).value, isNotNull);
     });
 
-    test('clearRun deletes a past run with its entries', () async {
+    test('run(run).delete() deletes a past run with its entries', () async {
       // Arrange
       final file = DatabaseFile();
       final pastRunId = await pastRun(file: file, messages: ['Past 1.', 'Past 2.']);
@@ -191,7 +191,7 @@ void main() {
       expect(messagesOf(Logan.logs.all.value), ['Current.']);
     });
 
-    test('clearRun of the current run empties it and keeps it', () async {
+    test('run(run).delete() of the current run empties it and keeps it', () async {
       // Arrange
       await startLog();
       Logan.info(message: 'Current.');
@@ -206,7 +206,7 @@ void main() {
       expect(messagesOf(Logan.logs.currentRun.value), ['Written after.']);
     });
 
-    test('clearRun of an unknown run deletes nothing', () async {
+    test('run(run).delete() of an unknown run deletes nothing', () async {
       // Arrange
       await startLog();
       Logan.info(message: 'Kept.');

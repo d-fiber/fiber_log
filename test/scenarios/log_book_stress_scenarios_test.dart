@@ -390,7 +390,7 @@ void main() {
       await subscription.cancel();
     });
 
-    test('a tail follows the entries written after a clearRun of the current '
+    test('a tail follows the entries written after a run(run).delete() of the current '
         'run', () async {
       // Arrange
       await startLog();
@@ -514,7 +514,7 @@ void main() {
   });
 
   group('deletion', () {
-    test('clearBefore a date far ahead keeps the current run and all its '
+    test('before(cutoff).delete() of a date far ahead keeps the current run and all its '
         'entries', () async {
       // Arrange
       await startLog();

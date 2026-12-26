@@ -62,9 +62,12 @@ List<String> _wordsOf(String identifier) => identifier
     .toList();
 
 /// The names of [code] that break the naming rules: a word of the watch
-/// family, an `open` of setup, or a member named after its scope.
+/// family, an `open` of setup, or a member named after its scope. The
+/// texts of the messages are left out: they are words of the app, not
+/// names of the code.
 List<String> _bannedNamesOf(String code) {
-  final identifiers = RegExp(r'[A-Za-z_$][A-Za-z0-9_$]*').allMatches(code).map((match) => match[0]!).toSet();
+  final names = code.replaceAll(RegExp(r"'(?:[^'\\\n]|\\.)*'"), "''");
+  final identifiers = RegExp(r'[A-Za-z_$][A-Za-z0-9_$]*').allMatches(names).map((match) => match[0]!).toSet();
   return identifiers.where((identifier) {
     final words = _wordsOf(identifier);
     final isRetiredStreamWord = words.any(_retiredStreamWords.contains);

@@ -62,13 +62,12 @@ void main() {
 
   test('initialize after dispose sets the tables up again', () async {
     // Arrange
-    final database = sqlite3.openInMemory();
     final storage = LogStorage();
-    await storage.initialize(database: database);
+    await storage.initialize(database: sqlite3.openInMemory());
     await storage.dispose();
 
     // Act
-    await storage.initialize(database: database);
+    await storage.initialize(database: sqlite3.openInMemory());
 
     // Assert
     expect(storage.isInitialized.value, isTrue);
