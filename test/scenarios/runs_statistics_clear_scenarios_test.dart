@@ -57,7 +57,7 @@ void main() {
       Logan.fatal(message: 'Broken.');
 
       // Act
-      final runs = Logan.logs.runs.value;
+      final runs = Logan.logs.runSummaries.value;
 
       // Assert
       expect(runs.map((summary) => summary.run.id), [Logan.run!.id, firstRunId]);
@@ -76,13 +76,13 @@ void main() {
       Logan.info(message: 'One.');
 
       // Act
-      final summary = Logan.logs.run(Logan.run!.id).value;
+      final summary = Logan.logs.runSummary(Logan.run!.id).value;
 
       // Assert
       expect(summary!.run.id, Logan.run!.id);
       expect(summary.entryCount, 1);
       expect(summary.errorCount, 0);
-      expect(Logan.logs.run(const RunId('missing')).value, isNull);
+      expect(Logan.logs.runSummary(const RunId('missing')).value, isNull);
     });
   });
 
@@ -145,12 +145,12 @@ void main() {
       Logan.info(message: 'Current.');
 
       // Act
-      final deleted = Logan.logs.clear();
+      final deleted = Logan.logs.all.delete();
 
       // Assert
       expect(deleted, 2);
       expect(Logan.logs.all.value, isEmpty);
-      expect(Logan.logs.runs.value.single.run.id, Logan.run!.id);
+      expect(Logan.logs.runSummaries.value.single.run.id, Logan.run!.id);
       Logan.info(message: 'Written after the clear.');
       expect(messagesOf(Logan.logs.all.value), ['Written after the clear.']);
     });
@@ -167,12 +167,12 @@ void main() {
       writeAt(time: DateTime.utc(2026, 10, 2), message: 'Current, dated earlier.');
 
       // Act
-      final deleted = Logan.logs.clearBefore(DateTime.utc(2026, 11, 10));
+      final deleted = Logan.logs.before(DateTime.utc(2026, 11, 10)).delete();
 
       // Assert
       expect(deleted, 1);
       expect(messagesOf(Logan.logs.all.value), ['Current, dated earlier.', 'At the cutoff.']);
-      expect(Logan.logs.run(pastRunId).value, isNotNull);
+      expect(Logan.logs.runSummary(pastRunId).value, isNotNull);
     });
 
     test('clearRun deletes a past run with its entries', () async {
@@ -183,11 +183,11 @@ void main() {
       Logan.info(message: 'Current.');
 
       // Act
-      final deleted = Logan.logs.clearRun(pastRunId);
+      final deleted = Logan.logs.run(pastRunId).delete();
 
       // Assert
       expect(deleted, 2);
-      expect(Logan.logs.run(pastRunId).value, isNull);
+      expect(Logan.logs.runSummary(pastRunId).value, isNull);
       expect(messagesOf(Logan.logs.all.value), ['Current.']);
     });
 
@@ -197,13 +197,13 @@ void main() {
       Logan.info(message: 'Current.');
 
       // Act
-      final deleted = Logan.logs.clearRun(Logan.run!.id);
+      final deleted = Logan.logs.run(Logan.run!.id).delete();
 
       // Assert
       expect(deleted, 1);
-      expect(Logan.logs.run(Logan.run!.id).value!.entryCount, 0);
+      expect(Logan.logs.runSummary(Logan.run!.id).value!.entryCount, 0);
       Logan.info(message: 'Written after.');
-      expect(messagesOf(Logan.logs.ofCurrentRun.value), ['Written after.']);
+      expect(messagesOf(Logan.logs.currentRun.value), ['Written after.']);
     });
 
     test('clearRun of an unknown run deletes nothing', () async {
@@ -212,7 +212,7 @@ void main() {
       Logan.info(message: 'Kept.');
 
       // Act
-      final deleted = Logan.logs.clearRun(const RunId('missing'));
+      final deleted = Logan.logs.run(const RunId('missing')).delete();
 
       // Assert
       expect(deleted, 0);

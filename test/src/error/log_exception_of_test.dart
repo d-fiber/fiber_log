@@ -35,7 +35,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 LogException _thrownFor({required Object error, required StackTrace stackTrace}) {
   try {
-    throwAsLogException(error: error, stackTrace: stackTrace, during: LogOperation.open);
+    throwAsLogException(error: error, stackTrace: stackTrace, during: LogOperation.initialize);
   } on LogException catch (thrown) {
     return thrown;
   }
@@ -109,7 +109,7 @@ void main() {
     ];
 
     // Act
-    final messages = [for (final cause in causes) _thrownFor(error: cause, stackTrace: stackTrace).message];
+    final messages = causes.map((cause) => _thrownFor(error: cause, stackTrace: stackTrace).message).toList();
 
     // Assert
     for (final message in messages) {

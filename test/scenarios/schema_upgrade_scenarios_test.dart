@@ -47,13 +47,13 @@ const Map<int, List<String>> _missingIndexes = {
 List<String> _schemaOf(DatabaseFile file) {
   final connection = file.open();
   try {
-    return [
-      for (final row in connection.select(
-        "SELECT type, name, sql FROM sqlite_master WHERE name LIKE 'logan_%' "
-        'ORDER BY type, name',
-      ))
-        '${row['type']} ${row['name']}: ${row['sql']}',
-    ];
+    return connection
+        .select(
+          "SELECT type, name, sql FROM sqlite_master WHERE name LIKE 'logan_%' "
+          'ORDER BY type, name',
+        )
+        .map((row) => '${row['type']} ${row['name']}: ${row['sql']}')
+        .toList();
   } finally {
     connection.close();
   }
@@ -98,11 +98,11 @@ void main() {
 
       // Assert
       expect(_schemaOf(file), freshSchema);
-      final old = Logan.logs.ofRun(runId).value;
+      final old = Logan.logs.run(runId).value;
       expect(old, hasLength(LogSeverity.values.length));
       expect(old.map((entry) => entry.context.route), everyElement('/old'));
-      expect(Logan.logs.runs.value, hasLength(2));
-      expect(Logan.logs.tagged(const LogTag('old')).value, hasLength(6));
+      expect(Logan.logs.runSummaries.value, hasLength(2));
+      expect(Logan.logs.tag(const LogTag('old')).value, hasLength(6));
     });
   }
 

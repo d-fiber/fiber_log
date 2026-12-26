@@ -35,20 +35,20 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/scenario_log.dart';
 
-const LogTag _watched = LogTag('watched');
+const LogTag _followed = LogTag('followed');
 
 const LogTag _elsewhere = LogTag('elsewhere');
 
-/// A read of the count of the entries tagged [_watched] that counts how
+/// A read of the count of the entries tagged [_followed] that counts how
 /// many times it reads the database.
 final class _CountingRead {
   int reads = 0;
   late final LogObservable<int> read = LogObservable<int>.internal(
     read: () {
       reads++;
-      return Logan.logs.tagged(_watched).count.value;
+      return Logan.logs.tag(_followed).count.value;
     },
-    relevantTo: () => const LogQuery(tags: {_watched}),
+    relevantTo: () => const LogQuery(tags: {_followed}),
   );
 }
 
@@ -156,8 +156,8 @@ void main() {
 
       // Act
       Logan.info(message: 'Elsewhere.', tag: _elsewhere);
-      Logan.info(message: 'Watched.', tag: _watched);
-      Logan.info(message: 'Watched again.', tag: _watched);
+      Logan.info(message: 'Watched.', tag: _followed);
+      Logan.info(message: 'Watched again.', tag: _followed);
       await settle();
       Logan.info(message: 'Elsewhere again.', tag: _elsewhere);
       await settle();
@@ -172,14 +172,14 @@ void main() {
       // Arrange
       await startLog();
       await Logan.described;
-      Logan.info(message: 'Watched.', tag: _watched);
+      Logan.info(message: 'Watched.', tag: _followed);
       final counting = _CountingRead();
       final counts = <int>[];
       final subscription = counting.read.stream.listen(counts.add);
       await settle();
 
       // Act
-      Logan.logs.clear();
+      Logan.logs.all.delete();
       await settle();
 
       // Assert

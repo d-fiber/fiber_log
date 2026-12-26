@@ -169,7 +169,7 @@ void main() {
     final observer = LogNavigatorObserver();
     final route = PageRouteBuilder<void>(
       settings: const RouteSettings(name: '/cart'),
-      pageBuilder: (context, animation, secondaryAnimation) => const SizedBox(),
+      pageBuilder: (_, _, _) => const SizedBox(),
     );
 
     // Act
@@ -246,7 +246,7 @@ void main() {
 
   test('runs throws before initialize', () {
     // Arrange
-    List<LogRunSummary> read() => Logan.logs.runs.value;
+    List<LogRunSummary> read() => Logan.logs.runSummaries.value;
 
     // Act
     final reading = expectLater(
@@ -400,7 +400,7 @@ void main() {
   });
 
   testWidgets('initialize and dispose complete in the fake time of a widget '
-      'test', (tester) async {
+      'test', (_) async {
     // Arrange
     await startLogForTest(database: sqlite3.openInMemory());
 

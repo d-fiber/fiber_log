@@ -63,14 +63,18 @@ final class EntrySelection {
   /// [offset] of them and giving at most [limit], all of them when [limit]
   /// is `null`.
   List<EntryInContext> get({int? limit, int offset = 0}) {
-    final onRoute = _contextsOnRoute();
-    final found = _search.find(filter: _filter, onRoute: onRoute, needed: limit == null ? null : offset + limit);
+    final routeContexts = _contextsOnRoute();
+    final found = _search.find(
+      filter: _filter,
+      routeContexts: routeContexts,
+      needed: limit == null ? null : offset + limit,
+    );
     var query = _tables.entriesWithContexts;
     if (_filter.isFiltering) {
       query = query.where((first, second) {
         _filter.writeTo(entries: first, found: found);
-        if (onRoute != null) {
-          second.id.isIn(onRoute);
+        if (routeContexts != null) {
+          second.id.isIn(routeContexts);
         }
       });
     }
@@ -85,13 +89,13 @@ final class EntrySelection {
   }
 
   /// How many entries are selected.
-  int count() => switch (_search.find(filter: _filter, onRoute: _contextsOnRoute())) {
+  int count() => switch (_search.find(filter: _filter, routeContexts: _contextsOnRoute())) {
     final found? => found.length,
     null => _tables.entriesWhere(_conditions()).count(),
   };
 
   /// Whether an entry is selected, which stops at the first one found.
-  bool exists() => switch (_search.find(filter: _filter, onRoute: _contextsOnRoute(), needed: 1)) {
+  bool exists() => switch (_search.find(filter: _filter, routeContexts: _contextsOnRoute(), needed: 1)) {
     final found? => found.isNotEmpty,
     null => _tables.entriesWhere(_conditions()).exists(),
   };
@@ -117,9 +121,9 @@ final class EntrySelection {
   /// whose message holds it.
   Filter<EntryRowWhere>? _conditions() {
     if (!_filter.isFiltering) return null;
-    final onRoute = _contextsOnRoute();
-    final found = _search.find(filter: _filter, onRoute: onRoute);
-    return (entries) => _filter.writeTo(entries: entries, onRoute: onRoute, found: found);
+    final routeContexts = _contextsOnRoute();
+    final found = _search.find(filter: _filter, routeContexts: routeContexts);
+    return (entries) => _filter.writeTo(entries: entries, routeContexts: routeContexts, found: found);
   }
 
   /// The contexts of the route of the filter, `null` when it has none.

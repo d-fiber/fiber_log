@@ -33,7 +33,6 @@ import 'package:material_ui/material_ui.dart';
 
 final class LogsScreen extends StatefulWidget {
   static const String route = '/logs';
-
   static const int shownEntries = 50;
 
   const LogsScreen({super.key});
@@ -53,12 +52,12 @@ final class _LogsScreenState extends State<LogsScreen> {
       title: const Text('Latest entries'),
       actions: [
         IconButton(onPressed: () => _showJson(context), tooltip: 'Share', icon: const Icon(Icons.ios_share)),
-        IconButton(onPressed: Logan.logs.clear, tooltip: 'Clear', icon: const Icon(Icons.delete_sweep)),
+        IconButton(onPressed: Logan.logs.all.delete, tooltip: 'Clear', icon: const Icon(Icons.delete_sweep)),
       ],
     ),
     body: StreamBuilder<List<LogEntry>>(
       stream: _entries,
-      builder: (context, snapshot) {
+      builder: (_, snapshot) {
         final entries = snapshot.data ?? const <LogEntry>[];
         return ListView(
           children: [
@@ -88,7 +87,7 @@ final class _LogsScreenState extends State<LogsScreen> {
     final messenger = ScaffoldMessenger.of(context);
     return showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (_) => AlertDialog(
         title: Text('${json.length} characters of JSON'),
         content: SingleChildScrollView(child: SelectableText(json)),
         actions: [

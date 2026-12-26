@@ -54,17 +54,17 @@ final class FoldedTextSearch {
   /// the order of [filter], `null` when its text is plain ASCII, which the
   /// database matches on its own.
   ///
-  /// [onRoute] holds the contexts of the route of [filter], `null` without
+  /// [routeContexts] holds the contexts of the route of [filter], `null` without
   /// a route. With [needed], the search stops once [needed] entries are
   /// found, reading the messages by growing batches.
-  List<LogId>? find({required EntryFilter filter, required List<ContextId>? onRoute, int? needed}) {
+  List<LogId>? find({required EntryFilter filter, required List<ContextId>? routeContexts, int? needed}) {
     final text = filter.foldedText;
     if (text == null) return null;
     final found = <LogId>[];
     var size = needed?.clamp(1, batchSize);
     LogId? last;
     while (needed == null || found.length < needed) {
-      final batch = _messages(filter: filter, onRoute: onRoute, after: last, limit: size);
+      final batch = _messages(filter: filter, routeContexts: routeContexts, after: last, limit: size);
       for (final row in batch) {
         if (EntryFilter.fold(row.second).contains(text)) {
           found.add(row.first);
@@ -83,7 +83,7 @@ final class FoldedTextSearch {
   /// at most [limit] of them when it is given.
   List<Selected2<LogId, String>> _messages({
     required EntryFilter filter,
-    required List<ContextId>? onRoute,
+    required List<ContextId>? routeContexts,
     required LogId? after,
     required int? limit,
   }) {
@@ -95,7 +95,7 @@ final class FoldedTextSearch {
       );
     }
     final filtered = entries.where((entries) {
-      filter.writeTo(entries: entries, onRoute: onRoute);
+      filter.writeTo(entries: entries, routeContexts: routeContexts);
       if (after != null) {
         filter.isNewestFirst ? entries.id.lt(after) : entries.id.gt(after);
       }

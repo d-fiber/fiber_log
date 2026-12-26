@@ -58,14 +58,11 @@ void main() {
       'there', () {
     // Arrange
     final endings = [
-      for (final state in [
-        AppLifecycleState.inactive,
-        AppLifecycleState.hidden,
-        AppLifecycleState.paused,
-        AppLifecycleState.detached,
-      ])
-        runEndingAfter(_lastEntry(severity: LogSeverity.error, lifecycle: state)),
-    ];
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.detached,
+    ].map((state) => runEndingAfter(_lastEntry(severity: LogSeverity.error, lifecycle: state))).toList();
 
     // Act
     final distinct = endings.toSet();

@@ -360,7 +360,7 @@ abstract final class TaskLogs {
     final name = 'logs${index++}';
     test('the builder refuses $name with: $message', () async {
       // Act
-      final outcome = await fixture.compile(body, name: name);
+      final outcome = await fixture.compile(body: body, name: name);
 
       // Assert
       expect(outcome.refusal, contains(message));
@@ -370,7 +370,7 @@ abstract final class TaskLogs {
   test('a file without its part is told the line to add', () async {
     // Act
     final outcome = await fixture.compile(
-      '''
+      body: '''
 @Log(tag: 'tasks')
 abstract final class TaskLogs {
   @InfoLog('Loaded.')
@@ -392,7 +392,7 @@ abstract final class TaskLogs {
   test('a part in another folder of gen/log is told the right one', () async {
     // Act
     final outcome = await fixture.compile(
-      '''
+      body: '''
 @Log(tag: 'tasks')
 abstract final class TaskLogs {
   @InfoLog('Loaded.')
@@ -415,7 +415,7 @@ abstract final class TaskLogs {
   test('a file that hides the writer is told how to import it', () async {
     // Act
     final outcome = await fixture.compile(
-      '''
+      body: '''
 @Log(tag: 'tasks')
 abstract final class TaskLogs {
   @InfoLog('Loaded.')
@@ -446,7 +446,7 @@ abstract final class TaskLogs {
 
     // Act
     final outcome = await fixture.compile(
-      '''
+      body: '''
 @Log(tag: 'tasks')
 abstract final class TaskLogs {
   @InfoLog('Loaded.')
@@ -475,7 +475,7 @@ abstract final class TaskLogs {
 
     // Act
     final outcome = await fixture.compile(
-      '''
+      body: '''
 @Log(tag: 'tasks')
 abstract final class TaskLogs {
   @InfoLog('Loaded.')

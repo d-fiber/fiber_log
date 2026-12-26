@@ -33,7 +33,6 @@ import 'package:material_ui/material_ui.dart';
 
 final class WriteScreen extends StatelessWidget {
   static const String route = '/';
-
   static const LogTag tag = LogTag('example');
 
   const WriteScreen({super.key});

@@ -69,84 +69,85 @@ void main() {
   late LogReader reader;
 
   setUp(() async {
-    storage = await LogStorage.open(database: sqlite3.openInMemory());
+    storage = LogStorage();
+    await storage.initialize(database: sqlite3.openInMemory());
     store = LogStore(storage);
     reader = LogReader(storage);
   });
 
-  tearDown(() {
+  tearDown(() async {
     store.close();
-    storage.close();
+    await storage.dispose();
   });
 
   test('a run that stopped on a fatal entry ended crashed at its time', () {
     // Arrange
-    store.insertRun(runOf(id: 'a', startedAt: DateTime.utc(2026, 11, 27, 9)));
+    store.startRun(runOf(id: 'a', startedAt: DateTime.utc(2026, 11, 27, 9)));
     _writeLast(store: store, severity: LogSeverity.fatal, lifecycle: AppLifecycleState.resumed);
 
     // Act
     store.settleUnfinished(const RunId('b'));
 
     // Assert
-    final run = reader.run(const RunId('a'))?.run;
+    final run = reader.runSummary(const RunId('a'))?.run;
     expect(run?.ending, RunEnding.crashed);
     expect(run?.endedAt, DateTime.utc(2026, 11, 27, 10));
   });
 
   test('a run that stopped in the background ended there', () {
     // Arrange
-    store.insertRun(runOf(id: 'a', startedAt: DateTime.utc(2026, 11, 27, 9)));
+    store.startRun(runOf(id: 'a', startedAt: DateTime.utc(2026, 11, 27, 9)));
     _writeLast(store: store, severity: LogSeverity.info, lifecycle: AppLifecycleState.paused);
 
     // Act
     store.settleUnfinished(const RunId('b'));
 
     // Assert
-    expect(reader.run(const RunId('a'))?.run.ending, RunEnding.stoppedInBackground);
+    expect(reader.runSummary(const RunId('a'))?.run.ending, RunEnding.stoppedInBackground);
   });
 
   test('a run that stopped in the foreground without a fatal entry ended '
       'there', () {
     // Arrange
-    store.insertRun(runOf(id: 'a', startedAt: DateTime.utc(2026, 11, 27, 9)));
+    store.startRun(runOf(id: 'a', startedAt: DateTime.utc(2026, 11, 27, 9)));
     _writeLast(store: store, severity: LogSeverity.info, lifecycle: AppLifecycleState.resumed);
 
     // Act
     store.settleUnfinished(const RunId('b'));
 
     // Assert
-    expect(reader.run(const RunId('a'))?.run.ending, RunEnding.stoppedInForeground);
+    expect(reader.runSummary(const RunId('a'))?.run.ending, RunEnding.stoppedInForeground);
   });
 
   test('a run that stopped without an entry ended in the foreground at its '
       'start', () {
     // Arrange
     final startedAt = DateTime.utc(2026, 11, 27, 9);
-    store.insertRun(runOf(id: 'a', startedAt: startedAt));
+    store.startRun(runOf(id: 'a', startedAt: startedAt));
 
     // Act
     store.settleUnfinished(const RunId('b'));
 
     // Assert
-    final run = reader.run(const RunId('a'))?.run;
+    final run = reader.runSummary(const RunId('a'))?.run;
     expect(run?.ending, RunEnding.stoppedInForeground);
     expect(run?.endedAt, startedAt);
   });
 
   test('settling leaves the current run running', () {
     // Arrange
-    store.insertRun(runOf(id: 'current', startedAt: DateTime.utc(2026, 11, 27, 9)));
+    store.startRun(runOf(id: 'current', startedAt: DateTime.utc(2026, 11, 27, 9)));
 
     // Act
     store.settleUnfinished(const RunId('current'));
 
     // Assert
-    expect(reader.run(const RunId('current'))?.run.ending, RunEnding.running);
+    expect(reader.runSummary(const RunId('current'))?.run.ending, RunEnding.running);
   });
 
   test('the entries written in the same context share it', () {
     // Arrange
-    store.insertRun(runOf(id: 'a', startedAt: DateTime.utc(2026, 11, 27)));
+    store.startRun(runOf(id: 'a', startedAt: DateTime.utc(2026, 11, 27)));
     final context = store.insertContext(
       run: const RunId('a'),
       context: const LogContext(route: '/cart'),
@@ -170,22 +171,23 @@ void main() {
 
   test('each entry is read back with the id its insert gave', () {
     // Arrange
-    store.insertRun(runOf(id: 'a', startedAt: DateTime.utc(2026, 11, 27)));
+    store.startRun(runOf(id: 'a', startedAt: DateTime.utc(2026, 11, 27)));
     final context = store.insertContext(
       run: const RunId('a'),
       context: const LogContext(route: '/cart'),
     );
 
     // Act
-    final ids = [
-      for (final message in ['First.', 'Second.'])
-        insertDraft(
-          store: store,
-          draft: draftOf(message: message),
-          run: const RunId('a'),
-          context: context,
-        ),
-    ];
+    final ids = ['First.', 'Second.']
+        .map(
+          (message) => insertDraft(
+            store: store,
+            draft: draftOf(message: message),
+            run: const RunId('a'),
+            context: context,
+          ),
+        )
+        .toList();
 
     // Assert
     final entries = _entriesOf(reader: reader, run: const RunId('a'));
@@ -195,7 +197,7 @@ void main() {
 
   test('an entry keeps its error and its data as written', () {
     // Arrange
-    store.insertRun(runOf(id: 'a', startedAt: DateTime.utc(2026, 11, 27)));
+    store.startRun(runOf(id: 'a', startedAt: DateTime.utc(2026, 11, 27)));
     final draft = EntryDraft(
       severity: LogSeverity.error,
       message: 'Sync failed.',

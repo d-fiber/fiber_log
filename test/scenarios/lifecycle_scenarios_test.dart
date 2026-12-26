@@ -160,8 +160,8 @@ void main() {
     await Logan.dispose();
 
     // Assert
-    expect(() => Logan.logs.runs.value, throwsA(_notInitialized));
-    expect(() => Logan.logs.ofRun(const RunId('any')).value, throwsA(_notInitialized));
+    expect(() => Logan.logs.runSummaries.value, throwsA(_notInitialized));
+    expect(() => Logan.logs.run(const RunId('any')).value, throwsA(_notInitialized));
     expect(Logan.logs.toJson, throwsA(_notInitialized));
     expect(Logan.logs.writeFile, throwsA(_notInitialized));
     expect(Logan.run, isNull);

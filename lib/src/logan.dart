@@ -123,6 +123,7 @@ final class Logan {
   static Future<void>? _disposing;
   static int _generation = 0;
   static String? _route;
+  static DatabaseRecovery? _reportedRecovery;
 
   /// The extra context added to the `data` of each error and fatal entry,
   /// one key per provider.
@@ -164,6 +165,10 @@ final class Logan {
   /// longer [keepFor] keeps them for 30 days and writes a warning entry. [isPrintingToConsole]
   /// prints each entry to the console in a debug build, which is the
   /// default; Logan never prints in a profile or release build.
+  ///
+  /// When the database of the app could not be read and started over
+  /// empty, the run starts with a warning entry that says so, once per
+  /// recovery.
   ///
   /// It does not wait for the device to be described: that fills in shortly
   /// after. Calling it again while started, or after [initializeConsole],
@@ -487,6 +492,13 @@ final class Logan {
     } on Object catch (failure, failureStack) {
       await storage.dispose();
       throwAsLogException(error: failure, stackTrace: failureStack, during: LogOperation.startRun);
+    }
+    if (Database.recovery.value case final recovery? when recovery != _reportedRecovery) {
+      _reportedRecovery = recovery;
+      warning(
+        message: 'The database of the app could not be read and started over empty: the logs kept before are lost.',
+        data: {'reason': recovery.reason.name, 'at': recovery.at.toIso8601String()},
+      );
     }
     if (options.isKeepForCapped) {
       warning(

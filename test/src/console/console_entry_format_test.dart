@@ -81,10 +81,10 @@ void main() {
 
   test('each severity has its label of five characters', () {
     // Arrange
-    final drafts = [for (final severity in LogSeverity.values) _draft(message: 'm', severity: severity)];
+    final drafts = LogSeverity.values.map((severity) => _draft(message: 'm', severity: severity)).toList();
 
     // Act
-    final labels = [for (final draft in drafts) _plain.format(draft: draft).substring(13, 18)];
+    final labels = drafts.map((draft) => _plain.format(draft: draft).substring(13, 18)).toList();
 
     // Assert
     expect(labels, ['TRACE', 'DEBUG', 'INFO ', 'WARN ', 'ERROR', 'FATAL']);
@@ -109,10 +109,10 @@ void main() {
 
   test('the colors of the severities go from grey to white on red', () {
     // Arrange
-    final drafts = [for (final severity in LogSeverity.values) _draft(message: 'm', severity: severity)];
+    final drafts = LogSeverity.values.map((severity) => _draft(message: 'm', severity: severity)).toList();
 
     // Act
-    final labels = [for (final draft in drafts) _styled.format(draft: draft).split(' ')[1]];
+    final labels = drafts.map((draft) => _styled.format(draft: draft).split(' ')[1]).toList();
 
     // Assert
     expect(labels, [
@@ -223,12 +223,13 @@ void main() {
     ];
 
     // Act
-    final outputs = [
-      for (final text in texts)
-        _plain.format(
-          draft: _draft(message: 'm', data: text),
-        ),
-    ];
+    final outputs = texts
+        .map(
+          (text) => _plain.format(
+            draft: _draft(message: 'm', data: text),
+          ),
+        )
+        .toList();
 
     // Assert
     expect(outputs.where(_hasLoneSurrogate), isEmpty);

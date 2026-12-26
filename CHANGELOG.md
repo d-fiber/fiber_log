@@ -1,4 +1,35 @@
-## 4.0.1
+## 5.0.0
+
+Every read and every deletion of `Logan.logs` names its entries with a selector, then says what to do with them: `Logan.logs.tag(tag).value`, `Logan.logs.run(run).delete()`, `Logan.logs.all.delete()`. Migration: replace each name as the table below says.
+
+### Breaking changes
+
+| Removed | Replacement |
+|---|---|
+| `Logan.logs.byId(id)` | `Logan.logs.key(id)` |
+| `Logan.logs.ofRun(run)` | `Logan.logs.run(run)` |
+| `Logan.logs.ofCurrentRun` | `Logan.logs.currentRun` |
+| `Logan.logs.ofSeverity(severity)` | `Logan.logs.severity(severity)` |
+| `Logan.logs.tagged(tag)` | `Logan.logs.tag(tag)` |
+| `Logan.logs.onRoute(route)` | `Logan.logs.route(route)` |
+| `Logan.logs.run(run)`, the summary of a run | `Logan.logs.runSummary(run)` |
+| `Logan.logs.runs` | `Logan.logs.runSummaries` |
+| `Logan.logs.clear()` | `Logan.logs.all.delete()` |
+| `Logan.logs.clearBefore(cutoff)` | `Logan.logs.before(cutoff).delete()` |
+| `Logan.logs.clearRun(run)` | `Logan.logs.run(run).delete()` |
+
+* `Logan.logs.run(run)` now gives the entries of the run, as `ofRun` did, and no longer its summary: code that read `Logan.logs.run(run).value!.entryCount` reads `Logan.logs.runSummary(run).value!.entryCount`.
+* The `toString` of a `LogQuery` names its error filter `isFailed`, the name of its field, instead of `hasError`.
+* The `toString` of `LogQuery`, `LogStatistics`, `LogPageRequest`, `LogContext` and the readings escapes the texts it quotes, as `fiber_parity` 3.0.0 does: a backslash, a quote, a line break or a control character in a text no longer reads as another field. Texts without them print as before.
+* Requires `fiber_database` 3.0.0, `fiber_observable` 4.0.0 and `fiber_parity` 3.0.0, their latest versions.
+
+### Features
+
+* `Logan.logs.before(cutoff)`, the entries written before `cutoff`, read as any selection.
+* `DeletableLogSelection`, the selection of `all`, `run(run)` and `before(cutoff)`, whose `delete()` returns how many entries it deleted. The current run always stays, so the next entry is written to it.
+* When the database of the app could not be read and started over empty, `Logan.initialize` starts the run with a warning entry that says so, once per recovery.
+
+### Fixes
 
 * The console escapes the control characters of an entry other than the tab, as `\u{..}`, and indents every line after the first, including those of an error description: a carriage return, an ANSI escape or a newline in a message, a tag, a route or an error can no longer forge an entry or move the cursor. Stored entries and exports are unchanged.
 * The pruning also deletes the entries of the runs that ended before the cutoff, whatever their own time: an entry a wrong clock dated in the future is no longer kept past 30 days after its run.

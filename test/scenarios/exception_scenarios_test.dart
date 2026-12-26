@@ -91,9 +91,9 @@ void main() {
     // Act
     final failures = <Object?>[];
     for (final clear in <int Function()>[
-      Logan.logs.clear,
-      () => Logan.logs.clearRun(Logan.run!.id),
-      () => Logan.logs.clearBefore(DateTime.utc(3000)),
+      Logan.logs.all.delete,
+      () => Logan.logs.run(Logan.run!.id).delete(),
+      () => Logan.logs.before(DateTime.utc(3000)).delete(),
     ]) {
       try {
         clear();
@@ -122,13 +122,13 @@ void main() {
     await startLog(database: file.open());
     file.execute('DROP TABLE logan_entries');
     final reads = <Object? Function()>[
-      () => Logan.logs.byId(const LogId(1)).value,
+      () => Logan.logs.key(const LogId(1)).value,
       () => Logan.logs.all.value,
       () => Logan.logs.count.value,
       () => Logan.logs.isExisting.value,
       () => Logan.logs.page(const LogPageRequest()).value,
-      () => Logan.logs.runs.value,
-      () => Logan.logs.run(Logan.run!.id).value,
+      () => Logan.logs.runSummaries.value,
+      () => Logan.logs.runSummary(Logan.run!.id).value,
       () => Logan.logs.statistics.value,
       () => Logan.logs.toJson(),
     ];
@@ -169,7 +169,7 @@ void main() {
     ];
 
     // Act
-    final codes = {for (final failure in failures) failure.code};
+    final codes = failures.map((failure) => failure.code).toSet();
 
     // Assert
     expect(codes, hasLength(failures.length));

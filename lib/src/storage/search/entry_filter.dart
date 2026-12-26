@@ -137,14 +137,14 @@ final class EntryFilter {
       newerThan != null;
 
   /// Writes the conditions of this filter to [entries]: those of the
-  /// entries in [onRoute], the contexts of [route], and in [found], the
+  /// entries in [routeContexts], the contexts of [route], and in [found], the
   /// entries whose message holds [foldedText], when they are given.
   ///
   /// The text outside ASCII adds no condition when [found] is `null`, as
   /// when the search looks for it among the entries of the other
   /// conditions. Returns [entries].
   @internal
-  EntryRowWhere writeTo({required EntryRowWhere entries, List<ContextId>? onRoute, List<LogId>? found}) {
+  EntryRowWhere writeTo({required EntryRowWhere entries, List<ContextId>? routeContexts, List<LogId>? found}) {
     if (runs case final runs?) {
       entries.runId.isIn(runs);
     }
@@ -163,8 +163,8 @@ final class EntryFilter {
     if (tags case final tags?) {
       entries.tag.isIn(tags);
     }
-    if (onRoute != null) {
-      entries.contextId.isIn(onRoute);
+    if (routeContexts != null) {
+      entries.contextId.isIn(routeContexts);
     }
     if (text case final text? when text.isNotEmpty && _isAscii(text)) {
       entries.message.containsIgnoringCase(text);

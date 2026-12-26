@@ -70,16 +70,17 @@ void main() {
     final counts = [for (var index = 0; index < 200; index++) random.nextInt(40)];
 
     // Act
-    final drained = [
-      for (final count in counts)
-        () {
-          final pending = PendingEntries(10);
-          for (var index = 0; index < count; index++) {
-            pending.add(_draft('$index'));
-          }
-          return [for (final draft in pending.drain()) draft.message];
-        }(),
-    ];
+    final drained = counts
+        .map(
+          (count) => () {
+            final pending = PendingEntries(10);
+            for (var index = 0; index < count; index++) {
+              pending.add(_draft('$index'));
+            }
+            return pending.drain().map((draft) => draft.message).toList();
+          }(),
+        )
+        .toList();
 
     // Assert
     for (var index = 0; index < counts.length; index++) {

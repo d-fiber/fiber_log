@@ -42,15 +42,15 @@ void main() {
   late LogStorage storage;
 
   setUp(() async {
-    storage = await openStorage();
+    storage = await initializeStorage();
     storage.runs.insert(runRow(id: _runId.value, startedAt: DateTime.utc(2026, 11, 27)));
   });
 
-  tearDown(() => storage.close());
+  tearDown(() => storage.dispose());
 
   List<LogId> write(List<String> messages) => writeMessages(storage: storage, run: _runId, messages: messages);
 
-  List<String> read(EntryFilter filter) => [for (final row in storage.entries.read(filter)) row.entry.message];
+  List<String> read(EntryFilter filter) => storage.entries.where(filter).get().map((row) => row.entry.message).toList();
 
   test('an empty filter has no condition and reads the newest first', () {
     // Arrange
@@ -126,8 +126,8 @@ void main() {
     const filter = EntryFilter(text: 'été');
 
     // Act
-    final rows = storage.entries.read(filter, limit: 5, offset: FoldedTextSearch.batchSize);
-    final count = storage.entries.count(filter);
+    final rows = storage.entries.where(filter).get(limit: 5, offset: FoldedTextSearch.batchSize);
+    final count = storage.entries.where(filter).count();
 
     // Assert
     expect(count, FoldedTextSearch.batchSize + 2);

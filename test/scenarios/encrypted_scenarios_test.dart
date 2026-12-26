@@ -59,7 +59,7 @@ void main() {
     keys = MemoryKeyStore();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
       _pathProvider,
-      (call) async => folder.path,
+      (_) async => folder.path,
     );
   });
 

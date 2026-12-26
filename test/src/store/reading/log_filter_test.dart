@@ -102,7 +102,12 @@ void main() {
     ];
 
     // Act
-    final checks = [for (final query in queries) () => LogFilter(query: query)];
+    final checks = queries
+        .map(
+          (query) =>
+              () => LogFilter(query: query),
+        )
+        .toList();
 
     // Assert
     for (final check in checks) {

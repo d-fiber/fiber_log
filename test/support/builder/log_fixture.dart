@@ -93,20 +93,13 @@ final class LogFixture {
   /// Deletes the package.
   void dispose() => Directory(root).deleteSync(recursive: true);
 
-  /// The `.g.dart` the builder writes for [body], below the import of
-  /// `fiber_log` and the part, or the message of its refusal.
-  Future<String> build(String body, {bool isPartWritten = true}) async {
-    final outcome = await compile(body, isPartWritten: isPartWritten, isWritingPart: false);
-    return outcome.part ?? outcome.refusal ?? 'no part';
-  }
-
   /// Runs the builder on [body], below [logImport], [imports] and the part
   /// [part], or the part the builder expects when [part] is null, then
   /// writes the part and collects the errors of the library. [others] are
   /// the groups of the other files of the package. The library is
   /// `lib/<folder>/<name>.dart`, with a new name when [name] is null.
-  Future<LogBuildOutcome> compile(
-    String body, {
+  Future<LogBuildOutcome> compile({
+    required String body,
     String? name,
     String folder = 'src',
     bool isPartWritten = true,
@@ -129,18 +122,14 @@ final class LogFixture {
     );
     await _context.applyPendingFileChanges();
     final result = await _context.currentSession.getResolvedLibrary(path);
-    if (result is! ResolvedLibraryResult) {
-      return LogBuildOutcome(part: null, refusal: '$result', problems: const []);
-    }
+    if (result is! ResolvedLibraryResult) return LogBuildOutcome(part: null, refusal: '$result', problems: const []);
     final String? written;
     try {
       written = logPartOf(library: result.element, path: relativePath, others: others);
     } on InvalidGenerationSourceError catch (error) {
       return LogBuildOutcome(part: null, refusal: error.message, problems: const []);
     }
-    if (!isWritingPart || written == null) {
-      return LogBuildOutcome(part: written, refusal: null, problems: const []);
-    }
+    if (!isWritingPart || written == null) return LogBuildOutcome(part: written, refusal: null, problems: const []);
     final partPath = p.joinAll(<String>[root, ...p.posix.split(relativePartPath)]);
     _write(path: partPath, source: written);
     await _context.applyPendingFileChanges();

@@ -34,7 +34,7 @@ import 'package:fiber_log/src/storage/value/run_ending.dart';
 import 'package:fiber_log/src/storage/value/run_id.dart';
 
 /// One launch of the app, from its start to its stop, with the app and the
-/// device it ran on. Its entries are read with `Logan.logs.ofRun(id)`.
+/// device it ran on. Its entries are read with `Logan.logs.run(id)`.
 final class LogRun {
   /// The id of the run, made of the time it started.
   final RunId id;

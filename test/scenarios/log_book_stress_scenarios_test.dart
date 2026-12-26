@@ -70,7 +70,7 @@ void main() {
       for (var index = 0; index < 500; index++) {
         Logan.info(message: 'Before $index.');
       }
-      final before = {for (final entry in Logan.logs.all.value) entry.id};
+      final before = Logan.logs.all.value.map((entry) => entry.id).toSet();
       var isWriting = true;
       final writer = () async {
         var index = 0;
@@ -263,9 +263,7 @@ void main() {
       await startLog();
       final second = <LogEntry>[];
       late StreamSubscription<LogEntry> secondSubscription;
-      final firstSubscription = Logan.logs.tail().listen((entry) {
-        unawaited(secondSubscription.cancel());
-      });
+      final firstSubscription = Logan.logs.tail().listen((_) => unawaited(secondSubscription.cancel()));
       secondSubscription = Logan.logs.tail().listen(second.add);
       await settle();
 
@@ -309,7 +307,7 @@ void main() {
       final counts = List.filled(200, 0);
       final subscriptions = [
         for (var index = 0; index < 200; index++)
-          Logan.logs.where(const LogQuery(limit: 1)).stream.listen((list) => counts[index]++),
+          Logan.logs.where(const LogQuery(limit: 1)).stream.listen((_) => counts[index]++),
       ];
       await settle();
 
@@ -402,7 +400,7 @@ void main() {
       await settle();
 
       // Act
-      Logan.logs.clearRun(Logan.run!.id);
+      Logan.logs.run(Logan.run!.id).delete();
       Logan.info(message: 'After.');
       await settle();
 
@@ -427,11 +425,11 @@ void main() {
       Logan.logs.latest(5),
       Logan.logs.atLeast(LogSeverity.error),
       Logan.logs.atLeast(LogSeverity.error).count,
-      Logan.logs.tagged(const LogTag('a')).isExisting,
+      Logan.logs.tag(const LogTag('a')).isExisting,
       Logan.logs.statistics,
-      Logan.logs.runs,
-      Logan.logs.run(pastRunId),
-      Logan.logs.byId(const LogId(3)),
+      Logan.logs.runSummaries,
+      Logan.logs.runSummary(pastRunId),
+      Logan.logs.key(const LogId(3)),
       Logan.logs.page(const LogPageRequest(size: 3)),
     ];
     final last = List<Object?>.filled(reads.length, null);
@@ -444,11 +442,11 @@ void main() {
     for (var turn = 0; turn < 200; turn++) {
       switch (random.nextInt(10)) {
         case 0:
-          Logan.logs.clear();
+          Logan.logs.all.delete();
         case 1:
-          Logan.logs.clearRun(Logan.run!.id);
+          Logan.logs.run(Logan.run!.id).delete();
         case 2:
-          Logan.logs.clearRun(pastRunId);
+          Logan.logs.run(pastRunId).delete();
         default:
           for (var index = random.nextInt(5); index >= 0; index--) {
             Logan.log(
@@ -523,11 +521,11 @@ void main() {
       Logan.info(message: 'Current.');
 
       // Act
-      final deleted = Logan.logs.clearBefore(DateTime.utc(3000));
+      final deleted = Logan.logs.before(DateTime.utc(3000)).delete();
 
       // Assert
       expect(deleted, 0);
-      expect(messagesOf(Logan.logs.ofCurrentRun.value), ['Current.']);
+      expect(messagesOf(Logan.logs.currentRun.value), ['Current.']);
     });
 
     test('after a clear, the next entry is written in the same context and '
@@ -538,7 +536,7 @@ void main() {
       Logan.info(message: 'Before the clear.');
 
       // Act
-      Logan.logs.clear();
+      Logan.logs.all.delete();
       Logan.info(message: 'After the clear.');
 
       // Assert
@@ -551,10 +549,10 @@ void main() {
       // Arrange
       await startLog();
       Logan.info(message: 'Once.');
-      Logan.logs.clear();
+      Logan.logs.all.delete();
 
       // Act
-      final deleted = Logan.logs.clear();
+      final deleted = Logan.logs.all.delete();
 
       // Assert
       expect(deleted, 0);
@@ -569,7 +567,7 @@ void main() {
       connection.execute('BEGIN');
 
       // Act
-      Logan.logs.clear();
+      Logan.logs.all.delete();
       connection.execute('ROLLBACK');
 
       // Assert
@@ -597,7 +595,7 @@ void main() {
       final notAFolder = File('${folder.path}/file')..writeAsStringSync('');
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
         _pathProvider,
-        (call) async => notAFolder.path,
+        (_) async => notAFolder.path,
       );
       await startLog();
 
@@ -613,7 +611,7 @@ void main() {
       // Arrange
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
         _pathProvider,
-        (call) async => throw PlatformException(code: 'none'),
+        (_) async => throw PlatformException(code: 'none'),
       );
       await startLog();
 

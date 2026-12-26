@@ -380,7 +380,7 @@ void main() {
   });
 
   testWidgets('a widget test that starts Logan and disposes it in a '
-      'tear-down leaves no timer behind', (tester) async {
+      'tear-down leaves no timer behind', (_) async {
     // Arrange
     addTearDown(Logan.dispose);
 
@@ -467,11 +467,11 @@ const List<String> _entryIndexes = [
 List<String> _indexesOf(DatabaseFile file) {
   final reader = file.open();
   addTearDown(reader.close);
-  return [
-    for (final row in reader.select(
-      "SELECT name FROM sqlite_master WHERE type = 'index' "
-      "AND tbl_name = 'logan_entries' ORDER BY name",
-    ))
-      row['name']! as String,
-  ];
+  return reader
+      .select(
+        "SELECT name FROM sqlite_master WHERE type = 'index' "
+        "AND tbl_name = 'logan_entries' ORDER BY name",
+      )
+      .map((row) => row['name']! as String)
+      .toList();
 }

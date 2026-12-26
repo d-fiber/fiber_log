@@ -131,7 +131,7 @@ void main() {
       await settle();
 
       // Act
-      Logan.logs.clear();
+      Logan.logs.all.delete();
       Logan.info(message: 'After the clear.');
       await settle();
 
@@ -260,7 +260,7 @@ void main() {
       await settle();
 
       // Act
-      Logan.logs.clear();
+      Logan.logs.all.delete();
       Logan.info(message: 'After the clear.');
       await settle();
 

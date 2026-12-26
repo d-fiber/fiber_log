@@ -40,16 +40,17 @@ void main() {
 
   group('before initialize', () {
     final reads = <String, Object? Function()>{
-      'byId': () => Logan.logs.byId(const LogId(1)).value,
+      'key': () => Logan.logs.key(const LogId(1)).value,
       'all': () => Logan.logs.all.value,
       'latest': () => Logan.logs.latest(1).value,
       'between': () => Logan.logs.between(start: DateTime.utc(2026), end: DateTime.utc(2027)).value,
-      'ofRun': () => Logan.logs.ofRun(const RunId('any')).value,
-      'ofCurrentRun': () => Logan.logs.ofCurrentRun.value,
-      'ofSeverity': () => Logan.logs.ofSeverity(LogSeverity.info).value,
+      'before': () => Logan.logs.before(DateTime.utc(2026)).value,
+      'run': () => Logan.logs.run(const RunId('any')).value,
+      'currentRun': () => Logan.logs.currentRun.value,
+      'severity': () => Logan.logs.severity(LogSeverity.info).value,
       'atLeast': () => Logan.logs.atLeast(LogSeverity.info).value,
-      'tagged': () => Logan.logs.tagged(LogTag.route).value,
-      'onRoute': () => Logan.logs.onRoute('/').value,
+      'tag': () => Logan.logs.tag(LogTag.route).value,
+      'route': () => Logan.logs.route('/').value,
       'search': () => Logan.logs.search('a').value,
       'errors': () => Logan.logs.errors.value,
       'where': () => Logan.logs.where(const LogQuery()).value,
@@ -57,14 +58,14 @@ void main() {
       'exists': () => Logan.logs.isExisting.value,
       'page': () => Logan.logs.page(const LogPageRequest()).value,
       'tail': () => Logan.logs.tail(),
-      'runs': () => Logan.logs.runs.value,
-      'run': () => Logan.logs.run(const RunId('any')).value,
+      'runSummaries': () => Logan.logs.runSummaries.value,
+      'runSummary': () => Logan.logs.runSummary(const RunId('any')).value,
       'statistics': () => Logan.logs.statistics.value,
       'toJson': () => Logan.logs.toJson(),
       'writeFile': () => Logan.logs.writeFile(),
-      'clear': () => Logan.logs.clear(),
-      'clearBefore': () => Logan.logs.clearBefore(DateTime.utc(2026)),
-      'clearRun': () => Logan.logs.clearRun(const RunId('any')),
+      'all.delete': () => Logan.logs.all.delete(),
+      'before.delete': () => Logan.logs.before(DateTime.utc(2026)).delete(),
+      'run.delete': () => Logan.logs.run(const RunId('any')).delete(),
     };
     for (final MapEntry(key: name, value: read) in reads.entries) {
       test('$name throws a notInitialized LogException', () {
@@ -103,16 +104,16 @@ void main() {
       // Assert
       expect(all, isEmpty);
       expect(Logan.logs.latest(10).value, isEmpty);
-      expect(Logan.logs.ofCurrentRun.value, isEmpty);
+      expect(Logan.logs.currentRun.value, isEmpty);
       expect(Logan.logs.search('anything').value, isEmpty);
       expect(Logan.logs.errors.value, isEmpty);
-      expect(Logan.logs.byId(const LogId(1)).value, isNull);
+      expect(Logan.logs.key(const LogId(1)).value, isNull);
       expect(Logan.logs.count.value, 0);
       expect(Logan.logs.isExisting.value, isFalse);
       expect(Logan.logs.page(const LogPageRequest()).value.entries, isEmpty);
       expect(Logan.logs.page(const LogPageRequest()).value.isMoreAvailable, isFalse);
       expect(Logan.logs.statistics.value.total, 0);
-      expect(Logan.logs.runs.value.single.entryCount, 0);
+      expect(Logan.logs.runSummaries.value.single.entryCount, 0);
     });
   });
 
@@ -124,13 +125,13 @@ void main() {
     final second = Logan.logs.latest(1).value.single;
 
     // Act
-    final read = Logan.logs.byId(second.id).value;
+    final read = Logan.logs.key(second.id).value;
 
     // Assert
     expect(read!.message, 'Second.');
     expect(read.severity, LogSeverity.warning);
     expect(read.runId, Logan.run!.id);
-    expect(Logan.logs.byId(LogId(second.id.value + 1)).value, isNull);
+    expect(Logan.logs.key(LogId(second.id.value + 1)).value, isNull);
   });
 
   test('all gives every entry, the newest first', () async {
@@ -275,12 +276,12 @@ void main() {
     Logan.info(message: 'In the second run.');
 
     // Act
-    final first = Logan.logs.ofRun(firstRunId).value;
+    final first = Logan.logs.run(firstRunId).value;
 
     // Assert
     expect(messagesOf(first), ['In the first run.']);
-    expect(messagesOf(Logan.logs.ofCurrentRun.value), ['In the second run.']);
-    expect(Logan.logs.ofRun(const RunId('missing')).value, isEmpty);
+    expect(messagesOf(Logan.logs.currentRun.value), ['In the second run.']);
+    expect(Logan.logs.run(const RunId('missing')).value, isEmpty);
     expect(Logan.logs.all.value, hasLength(2));
   });
 
@@ -293,7 +294,7 @@ void main() {
     }
 
     // Act
-    final warnings = Logan.logs.ofSeverity(LogSeverity.warning).value;
+    final warnings = Logan.logs.severity(LogSeverity.warning).value;
     final atLeastWarning = Logan.logs.atLeast(LogSeverity.warning).value;
 
     // Assert
@@ -309,11 +310,11 @@ void main() {
     Logan.info(message: 'Untagged.');
 
     // Act
-    final payments = Logan.logs.tagged(const LogTag('payment')).value;
+    final payments = Logan.logs.tag(const LogTag('payment')).value;
 
     // Assert
     expect(messagesOf(payments), ['Paid.']);
-    expect(Logan.logs.tagged(const LogTag('unknown')).value, isEmpty);
+    expect(Logan.logs.tag(const LogTag('unknown')).value, isEmpty);
   });
 
   test('onRoute gives the entries written on a screen', () async {
@@ -328,11 +329,11 @@ void main() {
     Logan.info(message: 'Back on the cart.');
 
     // Act
-    final cart = Logan.logs.onRoute('/cart').value;
+    final cart = Logan.logs.route('/cart').value;
 
     // Assert
     expect(messagesOf(cart), ['Back on the cart.', 'On the cart.']);
-    expect(Logan.logs.onRoute("/cart' OR '1'='1").value, isEmpty);
+    expect(Logan.logs.route("/cart' OR '1'='1").value, isEmpty);
   });
 
   group('search', () {
@@ -403,7 +404,7 @@ void main() {
       const texts = [r'\', "O'B"];
 
       // Act
-      final found = [for (final text in texts) messagesOf(Logan.logs.search(text).value)];
+      final found = texts.map((text) => messagesOf(Logan.logs.search(text).value)).toList();
 
       // Assert
       expect(found, [
@@ -554,7 +555,7 @@ void main() {
     await startLog();
 
     // Assert
-    expect(messagesOf(Logan.logs.ofCurrentRun.value), ['Before initialize.']);
+    expect(messagesOf(Logan.logs.currentRun.value), ['Before initialize.']);
   });
 
   test('a search finds a word written after a NUL character', () async {

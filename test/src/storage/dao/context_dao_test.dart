@@ -39,11 +39,11 @@ void main() {
   late LogStorage storage;
 
   setUp(() async {
-    storage = await openStorage();
+    storage = await initializeStorage();
     storage.runs.insert(runRow(id: _runId.value, startedAt: DateTime.utc(2026, 11, 27)));
   });
 
-  tearDown(() => storage.close());
+  tearDown(() => storage.dispose());
 
   test('each context inserted gets an id of its own', () {
     // Arrange
@@ -55,10 +55,10 @@ void main() {
 
     // Assert
     expect(first, isNot(second));
-    expect(storage.contexts.count(), 2);
+    expect(storage.contexts.all.count(), 2);
   });
 
-  test('onRoute finds the contexts by the route of their JSON', () {
+  test('route(route).get() finds the contexts by the route of their JSON', () {
     // Arrange
     final cart = storage.contexts.insert(run: _runId, json: '{"route":"/cart","battery":42}');
     storage.contexts
@@ -66,11 +66,11 @@ void main() {
       ..insert(run: _runId, json: '{}');
 
     // Act
-    final onCart = storage.contexts.onRoute('/cart');
+    final onCart = storage.contexts.route('/cart');
 
     // Assert
     expect(onCart, [cart]);
-    expect(storage.contexts.onRoute('/nowhere'), isEmpty);
+    expect(storage.contexts.route('/nowhere'), isEmpty);
   });
 
   test('a context of a run that does not exist is refused', () {

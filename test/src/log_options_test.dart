@@ -50,7 +50,7 @@ void main() {
     const options = [LogOptions(), LogOptions(isPrintingToConsole: true), LogOptions(isPrintingToConsole: false)];
 
     // Act
-    final printing = [for (final option in options) option.printsToConsoleIn(BuildMode.debug)];
+    final printing = options.map((option) => option.printsToConsoleIn(BuildMode.debug)).toList();
 
     // Assert
     expect(printing, [true, true, false]);
@@ -84,7 +84,7 @@ void main() {
     const options = [LogOptions(keepFor: Duration(days: 3)), LogOptions()];
 
     // Act
-    final keptFor = [for (final option in options) option.keptFor];
+    final keptFor = options.map((option) => option.keptFor).toList();
 
     // Assert
     expect(keptFor, const [Duration(days: 3), Duration(days: 30)]);

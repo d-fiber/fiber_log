@@ -68,6 +68,16 @@ log.info(message: 'Page shown.');
 final latest = Logan.recentEntries.value.last; // Page shown.
 ```
 
+The logs are read through `Logan.logs`: a selector says which entries, then `value`, `stream` or `delete()` says what to do with them:
+
+```dart
+final errors = Logan.logs.atLeast(LogSeverity.error).value;
+Logan.logs.tag(const LogTag('sync')).count.stream.listen(print);
+final crashed = Logan.logs.run(Logan.run!.previousRunId!).value;
+Logan.logs.before(DateTime.now().subtract(const Duration(days: 7))).delete();
+Logan.logs.all.delete();
+```
+
 ## Documentation
 
 - [API reference](https://pub.dev/documentation/fiber_log/latest/) for `Logan`, the levels, the tags and the export.
