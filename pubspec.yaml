@@ -17,11 +17,8 @@ dependencies:
   fiber_database:
     git:
       url: https://github.com/d-fiber/fiber_database.git
-      ref: 1c95c34d7c43c5b2fee620c5c6e7384faba45f1f
-  fiber_observable:
-    git:
-      url: https://github.com/d-fiber/fiber_observable.git
-      ref: 3252454e3b607eda29053873f0b21b4ad5c290d0
+      ref: f40b20c0a974dda13c32e2e2bcdb4e45aa5e4ed3
+  fiber_observable: ^4.0.0
   fiber_parity: ^3.0.0
   flutter:
     sdk: flutter
@@ -38,12 +35,6 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   material_ui: ^1.14.0
-
-dependency_overrides:
-  fiber_observable:
-    git:
-      url: https://github.com/d-fiber/fiber_observable.git
-      ref: 3252454e3b607eda29053873f0b21b4ad5c290d0
 
 hooks:
   user_defines:

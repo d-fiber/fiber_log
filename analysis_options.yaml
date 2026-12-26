@@ -3,7 +3,7 @@ formatter:
   page_width: 120
 plugins:
   fiber_lint:
-    version: ^1.6.1
+    version: ^1.6.2
     diagnostics:
       no_watch_word: true
       no_scoped_verb: true
