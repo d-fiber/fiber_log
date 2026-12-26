@@ -1,3 +1,7 @@
+## 5.0.1
+
+* Requires `fiber_database` 3.2.1 or later, its latest version.
+
 ## 5.0.0
 
 Every read and every deletion of `Logan.logs` names its entries with a selector, then says what to do with them: `Logan.logs.tag(tag).value`, `Logan.logs.run(run).delete()`, `Logan.logs.all.delete()`. Migration: replace each name as the table below says.
