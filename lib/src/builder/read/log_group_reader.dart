@@ -170,9 +170,7 @@ LogMessageSpec _message({required String className, required MethodElement metho
   for (final annotation in method.metadata.annotations) {
     final value = annotation.computeConstantValue();
     final type = value?.type?.element;
-    if (type == null || !'${type.library?.uri}'.startsWith('package:fiber_log/')) {
-      continue;
-    }
+    if (type == null || !'${type.library?.uri}'.startsWith('package:fiber_log/')) continue;
     final level = LogMessageLevel.ofAnnotation(type.name!);
     if (level == null) continue;
     levels.add(level);
@@ -211,9 +209,9 @@ LogMessageSpec _message({required String className, required MethodElement metho
       element: method,
     );
   }
-  final parameters = <LogParameterSpec>[
-    for (final parameter in method.formalParameters) _parameter(name: name, level: level, parameter: parameter),
-  ];
+  final parameters = method.formalParameters
+      .map((parameter) => _parameter(name: name, level: level, parameter: parameter))
+      .toList();
   for (final match in logPlaceholder.allMatches(template)) {
     final placeholder = match[1]!;
     final parameter = parameters.where((parameter) => parameter.name == placeholder).firstOrNull;
@@ -328,9 +326,7 @@ String _withArticle(String type) => '${'AEIOUaeiou'.contains(type.isEmpty ? 'x' 
 /// keeps.
 LogValueShape? _shapeOf(DartType declared) {
   final type = declared.extensionTypeErasure;
-  if (_isValue(type)) {
-    return _isEnum(type) ? LogValueShape.enumValue : LogValueShape.plain;
-  }
+  if (_isValue(type)) return _isEnum(type) ? LogValueShape.enumValue : LogValueShape.plain;
   if (type is InterfaceType && type.isDartCoreList && type.typeArguments.length == 1) {
     final item = type.typeArguments.single;
     if (!_isValue(item)) return null;

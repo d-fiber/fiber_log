@@ -169,7 +169,7 @@ final class LogSession {
       _print(message: 'The run could not be marked as closed.', failure: failure, stack: failureStack);
     } finally {
       store.close();
-      storage.close();
+      await storage.dispose();
     }
   }
 

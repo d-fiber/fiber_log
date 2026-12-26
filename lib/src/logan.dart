@@ -109,8 +109,6 @@ import 'package:sqlite3/common.dart';
 /// entry is written as given: never put a password, a token or a personal
 /// detail in it.
 final class Logan {
-  const Logan._();
-
   /// How many entries written before [initialize] are kept for the run.
   static const int pendingLimit = 1000;
   static final RunClock _runClock = RunClock();
@@ -153,6 +151,8 @@ final class Logan {
   /// when one before it throws. [initializeConsole] catches no error, so
   /// they are not called after it.
   static final List<UncaughtErrorListener> uncaughtListeners = [];
+
+  const Logan._();
 
   /// Starts a new run and writes to it the entries logged before.
   ///
@@ -476,16 +476,16 @@ final class Logan {
     }
     final startedAt = _runClock.start();
     _console.isEnabled = options.isConsoleEnabled;
-    final LogStorage storage;
+    final storage = LogStorage();
     try {
-      storage = await LogStorage.open(database: database, keys: keys);
+      await storage.initialize(database: database, keys: keys);
     } on Object catch (failure, failureStack) {
-      throwAsLogException(error: failure, stackTrace: failureStack, during: LogOperation.open);
+      throwAsLogException(error: failure, stackTrace: failureStack, during: LogOperation.initialize);
     }
     try {
       _startRun(storage: storage, startedAt: startedAt, keepFor: options.keptFor, device: device);
     } on Object catch (failure, failureStack) {
-      storage.close();
+      await storage.dispose();
       throwAsLogException(error: failure, stackTrace: failureStack, during: LogOperation.startRun);
     }
     if (options.isKeepForCapped) {
@@ -536,7 +536,7 @@ final class Logan {
       app: LogApp(buildMode: BuildMode.current),
       device: describer.describeDisplay(),
     );
-    store.insertRun(run);
+    store.startRun(run);
     final session = LogSession(
       storage: storage,
       store: store,

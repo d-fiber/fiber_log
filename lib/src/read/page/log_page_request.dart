@@ -65,7 +65,7 @@ final class LogPageRequest with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('query', query)
-    ..value('size', size)
-    ..value('after', after);
+    ..value(name: 'query', value: query)
+    ..value(name: 'size', value: size)
+    ..value(name: 'after', value: after);
 }

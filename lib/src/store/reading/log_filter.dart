@@ -64,11 +64,11 @@ final class LogFilter {
         to: query.to,
         minSeverity: query.minSeverity?.rank,
         severities: switch (query.severities) {
-          final severities? => [for (final severity in severities) severity.rank],
+          final severities? => severities.map((severity) => severity.rank).toList(),
           null => null,
         },
         tags: switch (query.tags) {
-          final tags? => [for (final tag in tags) tag.name],
+          final tags? => tags.map((tag) => tag.name).toList(),
           null => null,
         },
         route: query.route,

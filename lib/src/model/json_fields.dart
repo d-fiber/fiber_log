@@ -114,4 +114,4 @@ extension EnumNamedExtension<T extends Enum> on List<T> {
 /// [json] without its `null` values, so that the JSON of a model keeps only
 /// what was known.
 @internal
-Map<String, Object?> withoutNulls(Map<String, Object?> json) => json..removeWhere((key, value) => value == null);
+Map<String, Object?> withoutNulls(Map<String, Object?> json) => json..removeWhere((_, value) => value == null);

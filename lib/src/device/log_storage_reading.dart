@@ -51,6 +51,6 @@ final class LogStorageReading with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('totalBytes', totalBytes)
-    ..value('freeBytes', freeBytes);
+    ..value(name: 'totalBytes', value: totalBytes)
+    ..value(name: 'freeBytes', value: freeBytes);
 }

@@ -53,6 +53,6 @@ final class LogMemoryReading with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('totalBytes', totalBytes)
-    ..value('availableBytes', availableBytes);
+    ..value(name: 'totalBytes', value: totalBytes)
+    ..value(name: 'availableBytes', value: availableBytes);
 }

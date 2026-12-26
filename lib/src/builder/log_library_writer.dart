@@ -49,9 +49,7 @@ const String logPartsFolder = 'gen/log';
 /// `lib/` nor in `test/`.
 String? logPartPath(String path) {
   final parts = p.posix.split(path);
-  if (parts.length < 2 || !(parts.first == 'lib' || parts.first == 'test')) {
-    return null;
-  }
+  if (parts.length < 2 || !(parts.first == 'lib' || parts.first == 'test')) return null;
   final folders = parts.sublist(1, parts.length - 1);
   final isSrc = folders.isNotEmpty && folders.first == 'src';
   final isFeatures = isSrc && folders.length > 1 && folders[1] == 'features';

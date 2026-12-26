@@ -112,7 +112,7 @@ final class RunDescriber {
       storageTotalBytes: storage?.totalBytes,
       storageFreeBytes: storage?.freeBytes,
       timeZone: timeZone,
-      locales: [for (final locale in dispatcher.locales) locale.toLanguageTag()],
+      locales: dispatcher.locales.map((locale) => locale.toLanguageTag()).toList(),
       screenWidth: size?.width,
       screenHeight: size?.height,
       pixelRatio: dispatcher.firstViewPixelRatio,

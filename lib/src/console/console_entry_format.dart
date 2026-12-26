@@ -102,7 +102,7 @@ final class ConsoleEntryFormat {
   static List<String> _indented(List<String> lines) => [lines.first, for (final line in lines.skip(1)) '$_indent$line'];
 
   /// The lines of [text], each with its control characters escaped.
-  static List<String> _linesOf(String text) => [for (final line in text.split('\n')) _escaped(line)];
+  static List<String> _linesOf(String text) => text.split('\n').map(_escaped).toList();
 
   /// [text] with each control character but the tab written as `\u{..}`,
   /// so that a carriage return, a newline or an ANSI escape from a message,

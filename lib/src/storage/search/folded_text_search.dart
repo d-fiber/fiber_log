@@ -29,8 +29,8 @@
 
 import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_log/gen/database/tables.g.dart';
-import 'package:fiber_log/src/storage/dao/entries_where.dart';
 import 'package:fiber_log/src/storage/search/entry_filter.dart';
+import 'package:fiber_log/src/storage/table/entry_row.dart';
 import 'package:fiber_log/src/storage/value/context_id.dart';
 import 'package:fiber_log/src/storage/value/log_id.dart';
 import 'package:meta/meta.dart';
@@ -87,21 +87,32 @@ final class FoldedTextSearch {
     required LogId? after,
     required int? limit,
   }) {
-    final query = _tables
-        .entriesWhere(
-          filter.isFilteringBesideFoldedText || after != null
-              ? (entries) {
-                  filter.writeTo(entries: entries, onRoute: onRoute);
-                  if (after != null) {
-                    filter.isNewestFirst ? entries.id.lt(after) : entries.id.gt(after);
-                  }
-                  return entries;
-                }
-              : null,
-        )
-        .order(column: (entries) => entries.id, isDescending: filter.isNewestFirst);
-    return (limit == null ? query : query.limit(limit))
-        .select2(first: (entries) => entries.id, second: (entries) => entries.message)
-        .get();
+    final entries = _tables.entries;
+    if (!filter.isFilteringBesideFoldedText && after == null) {
+      return _read(
+        query: entries.order(column: (entries) => entries.id, isDescending: filter.isNewestFirst),
+        limit: limit,
+      );
+    }
+    final filtered = entries.where((entries) {
+      filter.writeTo(entries: entries, onRoute: onRoute);
+      if (after != null) {
+        filter.isNewestFirst ? entries.id.lt(after) : entries.id.gt(after);
+      }
+      return entries;
+    });
+    return _read(
+      query: filtered.order(column: (entries) => entries.id, isDescending: filter.isNewestFirst),
+      limit: limit,
+    );
   }
+
+  /// The ids and the messages [query] reads, at most [limit] of them when
+  /// it is given.
+  static List<Selected2<LogId, String>> _read<Q extends QueryBase<EntryRow, EntryRowWhere, EntryRowUpdates, Q>>({
+    required Q query,
+    required int? limit,
+  }) => (limit == null ? query : query.limit(limit))
+      .select2(first: (entries) => entries.id, second: (entries) => entries.message)
+      .get();
 }

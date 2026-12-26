@@ -30,27 +30,27 @@
 /// The severity of a message, by the annotation that gives it.
 enum LogMessageLevel {
   /// `@TraceLog`.
-  trace(annotation: 'TraceLog'),
+  trace('TraceLog'),
 
   /// `@DebugLog`.
-  debug(annotation: 'DebugLog'),
+  debug('DebugLog'),
 
   /// `@InfoLog`.
-  info(annotation: 'InfoLog'),
+  info('InfoLog'),
 
   /// `@WarningLog`.
-  warning(annotation: 'WarningLog'),
+  warning('WarningLog'),
 
   /// `@ErrorLog`.
-  error(annotation: 'ErrorLog'),
+  error('ErrorLog'),
 
   /// `@FatalLog`.
-  fatal(annotation: 'FatalLog');
+  fatal('FatalLog');
 
   /// The name of the annotation, such as `InfoLog`.
   final String annotation;
 
-  const LogMessageLevel({required this.annotation});
+  const LogMessageLevel(this.annotation);
 
   /// Whether a message of this severity may take an error and its stack
   /// trace, as the methods of the writer of the same name do.
@@ -62,7 +62,7 @@ enum LogMessageLevel {
 
   /// The methods of `LogGroupWriter`, which the class generated for a group
   /// extends, so that no message can take their names.
-  static List<String> get writeMethods => <String>[for (final level in values) level.writeMethod];
+  static List<String> get writeMethods => values.map((level) => level.writeMethod).toList();
 
   /// The level of the annotation named [name], or null.
   static LogMessageLevel? ofAnnotation(String name) {
@@ -75,7 +75,7 @@ enum LogMessageLevel {
   /// The annotations of the levels, as a message names them:
   /// `@TraceLog, @DebugLog, ... or @FatalLog`.
   static String get annotations {
-    final names = <String>[for (final level in values) '@${level.annotation}'];
+    final names = values.map((level) => '@${level.annotation}').toList();
     return '${names.take(names.length - 1).join(', ')} or ${names.last}';
   }
 }

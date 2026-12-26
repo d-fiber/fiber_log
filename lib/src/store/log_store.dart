@@ -62,8 +62,8 @@ final class LogStore {
   /// The store of [_storage].
   LogStore(this._storage);
 
-  /// Adds [run].
-  void insertRun(LogRun run) => _storage.runs.insert(run.toRow());
+  /// Adds [run], the run of this launch.
+  void startRun(LogRun run) => _storage.runs.insert(run.toRow());
 
   /// Replaces the app and the device of the run [run], once the platform
   /// has described them, and tells [feed] that the runs changed.
@@ -109,7 +109,7 @@ final class LogStore {
   /// last entry tells, at the time of that entry, or as stopped in the
   /// foreground at its start when it has none.
   void settleUnfinished(RunId currentRun) {
-    for (final run in _storage.runs.unfinished(except: currentRun)) {
+    for (final run in _storage.runs.unfinished(currentRun).get()) {
       switch (_lastEntryOf(run.id)) {
         case final last?:
           endRun(run: run.id, ending: runEndingAfter(last), endedAt: last.time);
@@ -121,13 +121,13 @@ final class LogStore {
 
   /// The id of the run launched before [currentRun], `null` on the first
   /// launch.
-  RunId? previousRunId(RunId currentRun) => _storage.runs.before(currentRun);
+  RunId? previousRunId(RunId currentRun) => _storage.runs.previous(currentRun);
 
-  /// Closes [feed]. The tables are closed by the session.
+  /// Closes [feed]. The tables are disposed of by the session.
   void close() => feed.close();
 
   /// The entry written last in the run [run], `null` when it has none.
-  LogEntry? _lastEntryOf(RunId run) => switch (_storage.entries.lastOf(run)) {
+  LogEntry? _lastEntryOf(RunId run) => switch (_storage.entries.run(run).last()) {
     final row? => row.entry.toEntry(row.context.toContext()),
     null => null,
   };

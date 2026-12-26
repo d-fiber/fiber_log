@@ -68,9 +68,7 @@ final class LogBuilder implements Builder {
     final input = buildStep.inputId;
     if (input.path.endsWith('.g.dart')) return;
     final source = await buildStep.readAsString(input);
-    if (!_groupAnnotation.hasMatch(source) || !await buildStep.resolver.isLibrary(input)) {
-      return;
-    }
+    if (!_groupAnnotation.hasMatch(source) || !await buildStep.resolver.isLibrary(input)) return;
     final library = await buildStep.resolver.libraryFor(input);
     final part = logPartOf(library: library, path: input.path, others: await _othersOf(buildStep));
     final partPath = logPartPath(input.path);
@@ -88,7 +86,7 @@ final class LogBuilder implements Builder {
       if (asset == input || asset.path.endsWith('.g.dart')) continue;
       final source = await buildStep.readAsString(asset);
       if (!_groupAnnotation.hasMatch(source)) continue;
-      others.addAll(LogGroupDeclaration.readAll(source: source, path: asset.path));
+      others.addAll(LogGroupDeclaration.read(source: source, path: asset.path));
     }
     return others;
   }

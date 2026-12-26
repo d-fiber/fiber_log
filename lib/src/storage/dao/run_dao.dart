@@ -29,6 +29,7 @@
 
 import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_log/gen/database/tables.g.dart';
+import 'package:fiber_log/src/storage/dao/empty_runs.dart';
 import 'package:fiber_log/src/storage/table/run_row.dart';
 import 'package:fiber_log/src/storage/value/run_ending.dart';
 import 'package:fiber_log/src/storage/value/run_id.dart';
@@ -44,7 +45,8 @@ import 'package:meta/meta.dart';
 /// ```dart
 /// storage.runs.insert(row);
 /// storage.runs.end(run: row.id, ending: RunEnding.closed, endedAt: now);
-/// final runs = storage.runs.latest();
+/// final run = storage.runs.key(row.id).get();
+/// storage.runs.key(row.id).delete();
 /// ```
 final class RunDao {
   final LoganTables _tables;
@@ -52,6 +54,21 @@ final class RunDao {
   /// The runs of [_tables], given by `LogStorage.runs`.
   @internal
   const RunDao(this._tables);
+
+  /// The run [run]: its `get()` is `null` when there is none, and its
+  /// `delete()` deletes it with its contexts and its entries.
+  KeySelection<RunRow> key(RunId run) => KeySelection.of(_tables.runs.key(run));
+
+  /// The runs still marked [RunEnding.running] other than [except]: the
+  /// ones the system stopped before they could end.
+  ListSelection<RunRow> unfinished(RunId except) =>
+      ListSelection.of(_tables.runs.where((runs) => runs.ending.eq(RunEnding.running)..id.neq(except)));
+
+  /// The runs other than [keep] that hold no entry, only those that ended
+  /// before [endedBefore] when it is given: a run that ended later may
+  /// still be read by the user, even empty.
+  EmptyRuns empty({required RunId keep, DateTime? endedBefore}) =>
+      EmptyRuns(tables: _tables, keep: keep, endedBefore: endedBefore);
 
   /// Adds [row].
   ///
@@ -62,54 +79,16 @@ final class RunDao {
   /// Replaces the [app] and the [device] of the run [run], each the JSON
   /// the platform described.
   void describe({required RunId run, required String app, required String device}) =>
-      _where(run).update((runs) => runs.app(app)..device(device)).orThrow();
+      _tables.runs.key(run).update((runs) => runs.app(app)..device(device)).orThrow();
 
   /// Ends the run [run] with [ending] at [endedAt].
   void end({required RunId run, required RunEnding ending, required DateTime endedAt}) =>
-      _where(run).update((runs) => runs.ending(ending)..endedAt(endedAt)).orThrow();
-
-  /// The runs still marked [RunEnding.running] other than [except]: the
-  /// ones the system stopped before they could end.
-  List<RunRow> unfinished({required RunId except}) =>
-      _tables.runs.where((runs) => runs.ending.eq(RunEnding.running)..id.neq(except)).get();
+      _tables.runs.key(run).update((runs) => runs.ending(ending)..endedAt(endedAt)).orThrow();
 
   /// The run launched last other than [current], `null` when there is
   /// none: at launch, the run before [current].
-  RunId? before(RunId current) => _tables.logQueries.runBefore(current);
+  RunId? previous(RunId current) => _tables.logQueries.runBefore(current);
 
   /// Every run, the latest launched first.
   List<RunRow> latest() => _tables.logQueries.latestRuns();
-
-  /// The run [run], `null` when there is none.
-  RunRow? find(RunId run) => _tables.runs.find(run);
-
-  /// Deletes the runs other than [keep] that hold no entry, with their
-  /// contexts, and returns how many it deleted.
-  ///
-  /// With [endedBefore], only the runs that ended before it go: a run that
-  /// ended later may still be read by the user, even empty.
-  int deleteEmpty({required RunId keep, DateTime? endedBefore}) {
-    final candidates = _tables.runs
-        .where((runs) {
-          runs.id.neq(keep);
-          if (endedBefore != null) {
-            runs.endedAt.lt(endedBefore);
-          }
-          return runs;
-        })
-        .select((runs) => runs.id)
-        .get();
-    final empty = [
-      for (final run in candidates)
-        if (!_tables.entries.where((entries) => entries.runId.eq(run)).exists()) run,
-    ];
-    if (empty.isEmpty) return 0;
-    return _tables.runs.where((runs) => runs.id.isIn(empty)).delete().orThrow();
-  }
-
-  /// Deletes the run [run] with its contexts and its entries, and returns
-  /// how many runs it deleted, 0 when there was none.
-  int delete(RunId run) => _where(run).delete().orThrow();
-
-  FilteredQuery<RunRow, RunRowWhere, RunRowUpdates> _where(RunId run) => _tables.runs.where((runs) => runs.id.eq(run));
 }

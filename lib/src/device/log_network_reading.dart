@@ -54,6 +54,6 @@ final class LogNetworkReading with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('kind', kind)
-    ..value('isOnline', isOnline);
+    ..value(name: 'kind', value: kind)
+    ..value(name: 'isOnline', value: isOnline);
 }

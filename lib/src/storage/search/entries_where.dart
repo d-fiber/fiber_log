@@ -29,13 +29,21 @@
 
 import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_log/gen/database/tables.g.dart';
+import 'package:fiber_log/src/storage/table/context_row.dart';
 import 'package:fiber_log/src/storage/table/entry_row.dart';
 import 'package:meta/meta.dart';
 
-/// The entries of the tables of Logan narrowed by conditions.
+/// The entries of the tables of Logan narrowed by conditions, alone or
+/// side by side with their contexts.
 @internal
 extension EntriesWhereExtension on LoganTables {
   /// The entries [conditions] keeps, every entry when it is `null`.
-  FilteredQuery<EntryRow, EntryRowWhere, EntryRowUpdates> entriesWhere(Filter<EntryRowWhere>? conditions) =>
-      conditions == null ? entries.all.entireTable() : entries.where(conditions);
+  QueryBase<EntryRow, EntryRowWhere, EntryRowUpdates, Object?> entriesWhere(Filter<EntryRowWhere>? conditions) {
+    if (conditions == null) return entries.all;
+    return entries.where(conditions);
+  }
+
+  /// The entries side by side with the context each one was written in.
+  JoinQuery2<EntryRow, EntryRowWhere, ContextRow, ContextRowWhere> get entriesWithContexts =>
+      entries.join(other: contexts, on: (first, second) => first.contextId.eqColumn(second.id));
 }

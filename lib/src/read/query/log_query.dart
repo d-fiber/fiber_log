@@ -122,16 +122,16 @@ final class LogQuery with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('runs', runs)
-    ..value('from', from)
-    ..value('to', to)
-    ..value('minSeverity', minSeverity)
-    ..value('severities', severities)
-    ..value('tags', tags)
-    ..value('route', route)
-    ..value('text', text)
-    ..value('hasError', isFailed)
-    ..value('order', order)
-    ..value('limit', limit)
-    ..value('offset', offset);
+    ..value(name: 'runs', value: runs)
+    ..value(name: 'from', value: from)
+    ..value(name: 'to', value: to)
+    ..value(name: 'minSeverity', value: minSeverity)
+    ..value(name: 'severities', value: severities)
+    ..value(name: 'tags', value: tags)
+    ..value(name: 'route', value: route)
+    ..value(name: 'text', value: text)
+    ..value(name: 'isFailed', value: isFailed)
+    ..value(name: 'order', value: order)
+    ..value(name: 'limit', value: limit)
+    ..value(name: 'offset', value: offset);
 }

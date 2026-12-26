@@ -34,8 +34,9 @@ import 'package:meta/meta.dart';
 /// "The logs could not be read on this device."
 @internal
 enum LogOperation {
-  /// Opening the database of the app, at `Logan.initialize()`.
-  open('be opened'),
+  /// Setting up the tables of the logs in the database of the app, at
+  /// `Logan.initialize()`.
+  initialize('be opened'),
 
   /// Starting the run of this launch, at `Logan.initialize()`.
   startRun('start a new run'),
